@@ -1,20 +1,19 @@
-import React, { useEffect, useState } from "react";
+import { RuntimeBootstrap, RuntimeError } from './src/components/onboarding/RuntimeStartupSurface';
+import type { PublicFailureCodeV1 } from './src/contracts/publicFailureCodesV1';
+import React, { useCallback, useEffect, useRef } from "react";
 import {
-  ScrollView,
   StyleSheet,
   View,
 } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 
 import { PrivacyCurtain } from "./src/components/runtime/PrivacyCurtain";
-import { PublicFailureCard } from "./src/components/runtime/PublicFailureCard";
 import { SecureRuntimeGate } from "./src/components/runtime/SecureRuntimeGate";
-import type { PublicFailureCodeV1 } from "./src/contracts/publicFailureCodesV1";
 import { useReducedMotionPreference } from "./src/hooks/useReducedMotionPreference";
 import { useVeilRuntimeLifecycle } from "./src/hooks/useVeilRuntimeLifecycle";
-import { colors, radii, spacing } from "./src/lib/theme";
+import { colors } from "./src/lib/theme";
 import type { VeilMobileRuntimeSnapshot } from "./src/native/runtime";
 import { setAuthenticatedContentReady } from "./src/native/screenCapture";
 import ChatListScreen from "./src/screens/ChatListScreen";
@@ -32,23 +31,28 @@ import {
 import { useMobileSettingsStore } from "./src/stores/settings";
 import { AccountAppearanceProvider } from './src/presentation/appearance/AccountAppearance';
 import { ModalBlurBoundary } from './src/interfacePreview/LiveBlur';
-import { VeilState } from './src/interfacePreview/VeilState';
 import { usePresentation } from './src/interfacePreview/PresentationContext';
 import { AccessibilityFocusBoundary } from './src/interfacePreview/AccessibilityFocusBoundary';
-import { Button } from './src/interfacePreview/Primitives';
 import { accountStartupState } from './src/presenters/accountStartup';
+import { AccountLanguageProvider } from './src/presentation/localization/AccountLanguage';
+import { ReadyEntrance } from './src/components/onboarding/ReadyEntrance';
+import { AccountSessionCommandsProvider } from './src/presentation/account/AccountSessionCommands';
 
 export default function App() {
-  return <AccountAppearanceProvider><AccessibilityFocusBoundary><ModalBlurBoundary>
+  return <AccountLanguageProvider><AccountAppearanceProvider><AccessibilityFocusBoundary><ModalBlurBoundary>
     <RuntimeApplication />
-  </ModalBlurBoundary></AccessibilityFocusBoundary></AccountAppearanceProvider>;
+  </ModalBlurBoundary></AccessibilityFocusBoundary></AccountAppearanceProvider></AccountLanguageProvider>;
 }
 function RuntimeApplication() {
+  const { c } = usePresentation();
+  const enteredAccounts = useRef(new Set<string>());
   const runtime = useVeilRuntimeLifecycle();
   const verifyIdentityPresence = runtime.verifyIdentityPresence;
   const retryIdentityBootstrap = runtime.retryBootstrap;
   const reducedMotion = useReducedMotionPreference();
   const phase = useRuntimeGateStore((state) => state.phase);
+  const epoch = useRuntimeGateStore((state) => state.epoch);
+  const endSession = useCallback(() => runtime.endSession(epoch), [runtime, epoch]);
   const snapshot = useRuntimeGateStore((state) => state.snapshot);
   const curtainVisible = useRuntimeGateStore((state) => state.curtainVisible);
   const requiresExplicitReopen = useRuntimeGateStore((state) => state.requiresExplicitReopen);
@@ -130,10 +134,11 @@ function RuntimeApplication() {
 
   let content: React.ReactNode;
   if (identityReconciliation === "checking") {
-    content = <RuntimeBootstrap onRetry={() => void runtime.retryBootstrap()} />;
+    content = <RuntimeBootstrap reducedMotion={reducedMotion} onRetry={() => void runtime.retryBootstrap()} />;
   } else if (identityReconciliation === "blocked") {
     content = (
       <RuntimeError
+        reducedMotion={reducedMotion}
         code="VEIL-SETUP-002"
         onRetry={() => {
           retryIdentitySetupReconciliation();
@@ -142,10 +147,11 @@ function RuntimeApplication() {
       />
     );
   } else if (phase === "bootstrapping" || phase === "privacy") {
-    content = <RuntimeBootstrap onRetry={() => void runtime.retryBootstrap()} />;
+    content = <RuntimeBootstrap reducedMotion={reducedMotion} onRetry={() => void runtime.retryBootstrap()} />;
   } else if (phase === "error" || !snapshot) {
     content = (
       <RuntimeError
+        reducedMotion={reducedMotion}
         code={publicFailureCode ?? "VEIL-LOCAL-003"}
         onRetry={() => void runtime.retryBootstrap()}
       />
@@ -162,14 +168,17 @@ function RuntimeApplication() {
   } else if (!snapshot.identityExists) {
     content = (
       <RuntimeError
+        reducedMotion={reducedMotion}
         code={publicFailureCode ?? "VEIL-LOCAL-003"}
         onRetry={() => void runtime.retryBootstrap()}
       />
     );
   } else if (chatReady) {
+    const scope = JSON.stringify([snapshot.binding?.canonicalServerOrigin, snapshot.binding?.userId]);
     content = (
       <View testID="chat-runtime-ready" style={styles.flex}>
-        <ChatListScreen />
+        <ReadyEntrance key={scope} c={c} reducedMotion={reducedMotion} showIntro={!enteredAccounts.current.has(scope)}
+          onEntered={() => enteredAccounts.current.add(scope)}><ChatListScreen /></ReadyEntrance>
       </View>
     );
   } else {
@@ -200,7 +209,7 @@ function RuntimeApplication() {
           pointerEvents={curtainVisible ? "none" : "auto"}
           importantForAccessibility={curtainVisible ? "no-hide-descendants" : "auto"}
         >
-          {content}
+          <AccountSessionCommandsProvider endSession={endSession}>{content}</AccountSessionCommandsProvider>
         </View>
         {curtainVisible ? <PrivacyCurtain reducedMotion={reducedMotion} /> : null}
       </SafeAreaProvider>
@@ -227,80 +236,7 @@ export function canStartNativeIdentitySetup(
     && publicFailureCode === null;
 }
 
-function RuntimeBootstrap({ onRetry }: { onRetry: () => void }) {
-  const { c } = usePresentation();
-  const [slow, setSlow] = useState(false);
-  useEffect(() => { const timer = setTimeout(() => setSlow(true), 10000); return () => clearTimeout(timer); }, []);
-  return <View testID="runtime-bootstrap" accessibilityLabel="Проверяем защищённую сессию Veil" style={[styles.flex, {backgroundColor:c.bg}]}>
-    <VeilState c={c} kind={slow ? 'unavailable' : 'loading'} title="Проверка защищённой сессии"
-      detail={slow ? 'Проверка занимает больше времени. Аккаунт пока не открыт.' : 'Ожидаем состояние native runtime. Переписка ещё недоступна.'}
-      action={slow ? {label:'Повторить защищённую проверку', onPress:onRetry} : undefined} />
-  </View>;
-}
-
-function RuntimeError({
-  code,
-  onRetry,
-}: {
-  code: PublicFailureCodeV1;
-  onRetry: () => void;
-}) {
-  const { c } = usePresentation();
-  return (
-    <SafeAreaView testID="runtime-error" style={[styles.runtimeErrorRoot, {backgroundColor:c.bg}]} edges={["top", "bottom", "left", "right"]}>
-      <ScrollView
-        testID="runtime-error-scroll"
-        contentContainerStyle={styles.runtimeErrorContent}
-        showsVerticalScrollIndicator
-      >
-        <View style={styles.errorCard}>
-          <PublicFailureCard code={code} />
-          <Button label="Повторить защищённую проверку" onPress={onRetry} c={c} />
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  centered: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.background,
-    padding: spacing.xxl,
-  },
-  bootstrapText: {
-    color: colors.textMd,
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: "center",
-    marginTop: spacing.md,
-  },
-  runtimeErrorRoot: { flex: 1, backgroundColor: colors.background },
-  runtimeErrorContent: {
-    flexGrow: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxl,
-  },
-  errorCard: {
-    width: "100%",
-    maxWidth: 460,
-  },
-  retryButton: {
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radii.md,
-    backgroundColor: colors.primaryDeep,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    marginTop: spacing.xl,
-  },
-  retryPressed: { opacity: 0.78 },
-  retryText: { color: "#fff", fontSize: 15, fontWeight: "800", textAlign: "center" },
 });

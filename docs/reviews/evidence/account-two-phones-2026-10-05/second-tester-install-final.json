@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-05T18:35:24.381Z",
+  "model": "SM-S948B",
+  "android": "17",
+  "packageLine": "package: name='io.veil.mobile.tester' versionCode='2026100514' versionName='0.1.0-tester.20261005.onboarding.1' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'\r",
+  "certificateSha256": "f5df868d3f517c0853225840e2c4f67f2d7b20d05b183bf1ab396e530fc3f250",
+  "existingTesterCertificateMatched": true,
+  "apkSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "appDataRead": false
+}

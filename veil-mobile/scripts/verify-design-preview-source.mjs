@@ -15,6 +15,11 @@ export const allowedSources = [
   'src/interfacePreview/KeyboardFrame.tsx',
   'src/interfacePreview/messageActions.ts', 'src/interfacePreview/MessageActionsPanel.tsx',
   'src/interfacePreview/MessageQuote.tsx', 'src/interfacePreview/MessageRow.tsx',
+  'src/interfacePreview/MessageBody.tsx', 'src/interfacePreview/webLinks.ts',
+  'src/interfacePreview/HistorySearchPanel.tsx', 'src/interfacePreview/availableHistorySearch.ts',
+  'src/interfacePreview/conversationCopy.ts',
+  'src/interfacePreview/localization.tsx', 'src/interfacePreview/LanguagePicker.tsx',
+  'src/interfacePreview/productCopy.ts', 'src/interfacePreview/appearanceCopy.ts', 'src/interfacePreview/demoCopy.ts',
   'src/interfacePreview/useMessageInteractions.ts', 'src/interfacePreview/useQuoteNavigation.ts',
   'src/interfacePreview/clipboardBridge.ts',
   'src/interfacePreview/deliveryPresentation.ts',
@@ -37,6 +42,15 @@ export const allowedSources = [
   'src/interfacePreview/profileStyles.ts', 'src/interfacePreview/ProfileEntry.tsx', 'src/interfacePreview/ProfilePanelFrame.tsx',
   'src/interfacePreview/WallpaperSurface.tsx',
   'src/interfacePreview/messageActionCapabilities.ts',
+  'src/interfacePreview/StartupPreview.tsx',
+  'src/components/onboarding/StartupFrame.tsx',
+  'src/components/onboarding/StartupVisuals.tsx',
+  'src/components/onboarding/startupTokens.ts',
+  'src/components/onboarding/IdentityWelcomeSurface.tsx',
+  'src/components/onboarding/ReadyEntrance.tsx',
+  'src/components/onboarding/StartupGlow.tsx',
+  'src/components/brand/PhaseShiftMark.tsx',
+  'src/presentation/copy/welcome.ts',
 ];
 export function verifyPreviewSource() {
   const visited = new Set();

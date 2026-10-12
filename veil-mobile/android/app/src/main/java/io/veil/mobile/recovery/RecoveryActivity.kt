@@ -17,6 +17,8 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.Button
 import android.widget.GridLayout
 import android.widget.LinearLayout
@@ -48,6 +50,11 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   private var provisioner: NativeIdentityProvisioner? = null
   private var sensitiveRoot: ViewGroup? = null
   private var secureScroll: ScrollView? = null
+  private var stageFooter: LinearLayout? = null
+  private var cancelPrompt = false
+  private var reviewAcknowledged = false
+  private var wordsVisible = true
+  private var detailsVisible = false
   private var renderedStage: RecoveryStage? = null
   private var activeRenderGeneration = 0L
   private var backCallback: Any? = null
@@ -320,6 +327,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     val flow = controller ?: return
     val words = dictionary ?: return
     val stage = flow.stage
+    val stageChanged = renderedStage != stage
     val retainedScrollY = RecoveryUiSafety.retainedScrollY(
       previousStage = renderedStage,
       nextStage = stage,
@@ -332,7 +340,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     val island = newStageIsland()
     root.addView(island, islandLayout())
 
-    when (stage) {
+    if (cancelPrompt) renderCancelConfirmation(island, generation) else when (stage) {
       RecoveryStage.CREATE_REVIEW -> renderCreateReview(island, flow, words, generation)
       RecoveryStage.CREATE_CHALLENGE -> renderCreateChallenge(island, flow, words, generation)
       RecoveryStage.RESTORE_ENTRY -> renderRestoreEntry(island, flow, words, generation)
@@ -343,7 +351,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     }
 
     renderedStage = stage
-    installSecureRoot(root, retainedScrollY)
+    installSecureRoot(root, retainedScrollY, animateEntrance = stageChanged)
   }
 
   private fun ensureSetupInitialized(): Boolean {
@@ -394,14 +402,17 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   /** Registers the root before any secret child or callback can be constructed. */
   private fun beginSecureRoot(): LinearLayout {
     clearSensitiveViews()
-    return newSecureRoot().also { root -> sensitiveRoot = root }
+    return newSecureRoot().also { root ->
+      sensitiveRoot = root
+      stageFooter = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(12), 0, 0); isSaveEnabled = false }
+    }
   }
 
   @Suppress("DEPRECATION")
   private fun View.applyRecoveryInsets() {
     val baseHorizontal = dp(ROOT_HORIZONTAL_INSET_DP)
-    val baseTop = dp(20)
-    val baseBottom = dp(40)
+    val baseTop = dp(0)
+    val baseBottom = dp(8)
     setPadding(baseHorizontal, baseTop, baseHorizontal, baseBottom)
     setOnApplyWindowInsetsListener { view, insets ->
       val left: Int
@@ -440,8 +451,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   ).apply {
     id = R.id.recovery_stage_island
     orientation = LinearLayout.VERTICAL
-    setPadding(dp(20), dp(22), dp(20), dp(22))
-    background = roundedSurface(R.color.recoverySurface, 20, R.color.recoveryBorder)
+    setPadding(0, dp(16), 0, dp(16))
     excludeFromAutofill(hideDescendants = true)
     excludeFromContentCapture(hideDescendants = true)
     filterTouchesWhenObscured = true
@@ -454,25 +464,22 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     gravity = Gravity.CENTER_HORIZONTAL
   }
 
-  private fun installSecureRoot(root: LinearLayout, retainedScrollY: Int = 0) {
+  private fun installSecureRoot(root: LinearLayout, retainedScrollY: Int = 0, animateEntrance: Boolean = true) {
     check(sensitiveRoot === root) { "secure recovery root ownership changed" }
+    val body = root.findViewById<LinearLayout>(R.id.recovery_stage_island)
+    val bodyIndex = root.indexOfChild(body)
+    root.removeView(body)
     val scroll = ScrollView(this).apply {
-      id = R.id.recovery_secure_scroll
-      isFillViewport = true
-      isSaveEnabled = false
-      isVerticalScrollBarEnabled = false
-      overScrollMode = View.OVER_SCROLL_NEVER
-      addView(
-        root,
-        ViewGroup.LayoutParams(
-          ViewGroup.LayoutParams.MATCH_PARENT,
-          ViewGroup.LayoutParams.WRAP_CONTENT,
-        ),
-      )
+      id = R.id.recovery_secure_scroll; isFillViewport = true; isSaveEnabled = false
+      isVerticalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER
+      addView(body, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
     secureScroll = scroll
-    setContentView(scroll)
+    root.addView(scroll, bodyIndex, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    stageFooter?.let { root.addView(it, fullWidthCell()) }
+    setContentView(root)
     restoreScrollBeforeFirstDraw(scroll, retainedScrollY)
+    if (animateEntrance) RecoveryOnboardingMotion.enter(body)
   }
 
   private fun restoreScrollBeforeFirstDraw(scroll: ScrollView, retainedScrollY: Int) {
@@ -494,24 +501,28 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     )
   }
 
-  private fun renderCreateReview(
-    root: LinearLayout,
-    flow: RecoveryFlowController,
-    words: RecoveryWordDictionary,
-    generation: Long,
-  ) {
-    root.addView(titleText(getString(R.string.recovery_create_title)))
-    root.addView(bodyText(getString(R.string.recovery_create_intro)))
-    root.addView(space(18))
-    addRecoveryWordGrid(root, flow, words)
-    root.addView(space(12))
-    root.addView(privacyNotice())
-    root.addView(space(24))
-    root.addOwnedButton(primaryButton(getString(R.string.recovery_continue)) {
-      performAdvancingSetupAction(generation) { flow.continueFromCreateReview() }
+  private fun renderCreateReview(root: LinearLayout, flow: RecoveryFlowController, words: RecoveryWordDictionary, generation: Long) {
+    root.addView(titleText(getString(R.string.recovery_create_title, flow.wordCount())))
+    root.addView(bodyText(getString(R.string.recovery_create_intro, flow.wordCount())))
+    root.addView(space(16))
+    root.addOwnedButton(secondaryButton(getString(if (wordsVisible) R.string.recovery_hide else R.string.recovery_show)) {
+      performSetupAction(generation) { wordsVisible = !wordsVisible }
     })
-    root.addView(space(10))
-    root.addOwnedButton(cancelSetupButton(generation))
+    addRecoveryWordGrid(root, flow, words)
+    root.addView(space(12)); root.addView(privacyNotice())
+    val continueButton = primaryButton(getString(R.string.recovery_continue)) {
+      performAdvancingSetupAction(generation) { if (reviewAcknowledged) flow.continueFromCreateReview() }
+    }.apply { isEnabled = reviewAcknowledged; alpha = if (reviewAcknowledged) 1f else 0.45f }
+    root.addView(CheckBox(this).apply {
+      text = getString(R.string.recovery_acknowledge, flow.wordCount()); textSize = 14f
+      setTextColor(color(R.color.recoveryText)); buttonTintList = android.content.res.ColorStateList.valueOf(color(R.color.recoveryAccent))
+      minHeight = dp(48); isSaveEnabled = false; filterTouchesWhenObscured = true; isChecked = reviewAcknowledged
+      setOnCheckedChangeListener { _, checked ->
+        if (!RecoveryUiSafety.isCurrentGeneration(generation, activeRenderGeneration) || !interactive) return@setOnCheckedChangeListener
+        reviewAcknowledged = checked; continueButton.isEnabled = checked; continueButton.alpha = if (checked) 1f else 0.45f
+      }
+    })
+    addFooterButton(continueButton)
   }
 
   private fun renderCreateChallenge(
@@ -521,18 +532,25 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     generation: Long,
   ) {
     root.addView(titleText(getString(R.string.recovery_challenge_title)))
+    val progress = flow.challengeProgress()
+    root.addView(eyebrowText(getString(R.string.recovery_challenge_progress, progress.first, progress.second)))
     root.addView(
-      bodyText(
+      waitingIsland(
         getString(R.string.recovery_challenge_prompt, flow.challengePosition() + 1),
-      ),
+      ).apply { minHeight = dp(120); textSize = 28f; setTextColor(color(R.color.recoveryAccent)) },
     )
     if (flow.issue == RecoveryIssue.WRONG_CHALLENGE_WORD) {
       root.addView(issueText(getString(R.string.recovery_wrong_word)))
     }
     root.addView(space(20))
-
-    val secretChoices = LinearLayout(this).apply {
-      orientation = LinearLayout.VERTICAL
+    var selectedChoice: Int? = null
+    val renderedChoices = mutableListOf<Pair<Int, RecoveryWordChoiceButton>>()
+    val confirm = primaryButton(getString(R.string.recovery_confirm_word)) {
+      val selected = selectedChoice ?: return@primaryButton
+      performAdvancingSetupAction(generation) { flow.chooseChallengeWord(selected) }
+    }.apply { isEnabled = false; alpha = 0.45f }
+    val secretChoices = GridLayout(this).apply {
+      columnCount = if (isLargeFont()) 1 else 2
       layoutParams = LinearLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -546,22 +564,28 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     try {
       for (index in choices) {
         val button = secretChoiceButton(words.word(index), index) { chosen ->
-          performAdvancingSetupAction(generation) { flow.chooseChallengeWord(chosen) }
+          performSetupAction(generation, renderAfterAction = false) {
+            selectedChoice = chosen
+            renderedChoices.forEach { it.second.isSelected = it.first == chosen }
+            confirm.isEnabled = true; confirm.alpha = 1f
+          }
         }
+        // This scalar is owned by the protected view, never by the bridge or JS.
+        renderedChoices.add(index to button)
         try {
-          secretChoices.addView(button)
+          secretChoices.addView(button, gridCell())
         } catch (failure: Throwable) {
           button.wipe()
           throw failure
         }
-        secretChoices.addView(space(10))
       }
     } finally {
       choices.fill(-1)
     }
     root.addView(privacyNotice())
     root.addView(space(18))
-    root.addOwnedButton(cancelSetupButton(generation))
+    addFooterButton(confirm)
+    // Cancellation lives in the fixed header.
   }
 
   private fun renderRestoreEntry(
@@ -572,7 +596,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   ) {
     root.addView(titleText(getString(R.string.recovery_restore_title)))
     root.addView(bodyText(getString(R.string.recovery_restore_intro)))
-    root.addView(space(12))
+    root.addView(space(4))
     root.addView(
       eyebrowText(
         getString(
@@ -585,9 +609,9 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     if (flow.issue == RecoveryIssue.INVALID_PHRASE) {
       root.addView(issueText(getString(R.string.recovery_invalid_phrase)))
     }
-    root.addView(space(12))
+    root.addView(space(4))
     addRecoveryWordGrid(root, flow, words)
-    root.addView(space(16))
+    root.addView(space(8))
 
     val secretInput = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
@@ -595,15 +619,15 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
         ViewGroup.LayoutParams.MATCH_PARENT,
         ViewGroup.LayoutParams.WRAP_CONTENT,
       )
-      setPadding(dp(16), dp(14), dp(16), dp(14))
-      background = roundedSurface(R.color.recoverySurfaceLow, 14, R.color.recoveryBorder)
+      setPadding(dp(12), dp(4), dp(12), dp(4))
+      background = roundedSurface(R.color.recoverySurfaceLow, 16, R.color.recoveryBorder)
       importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
       excludeFromAutofill(hideDescendants = true)
       excludeFromContentCapture(hideDescendants = true)
     }
     root.addView(secretInput)
-    secretInput.addView(eyebrowText(getString(R.string.recovery_private_input)))
     val inputChars = flow.inputCopy()
+    val hasInput = inputChars.isNotEmpty()
     try {
       val inputView = RecoveryPrivateInputView(this, inputChars)
       try {
@@ -621,7 +645,6 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     } finally {
       inputChars.fill('\u0000')
     }
-    secretInput.addView(space(10))
 
     val suggestionRow = GridLayout(this).apply {
       columnCount = if (isLargeFont()) 1 else SUGGESTION_COLUMN_COUNT
@@ -633,9 +656,13 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
       excludeFromAutofill(hideDescendants = true)
       excludeFromContentCapture(hideDescendants = true)
     }
-    secretInput.addView(suggestionRow)
+    root.addView(suggestionRow)
     val suggestions = flow.suggestions(SUGGESTION_SLOT_COUNT)
     try {
+      if (suggestions.isEmpty()) {
+        suggestionRow.visibility = View.GONE
+        root.addView(bodyText(getString(if (hasInput) R.string.recovery_suggestions_empty else R.string.recovery_suggestions_hint)).apply { gravity = Gravity.CENTER })
+      }
       for (index in suggestions) {
         addSecretChoiceCell(
           suggestionRow,
@@ -655,87 +682,84 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     } finally {
       suggestions.fill(-1)
     }
-    root.addView(space(14))
-    addAlphabetKeyboard(root, flow, generation)
-    root.addView(space(10))
-
-    val actions = LinearLayout(this).apply {
-      orientation = if (isLargeFont()) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-      layoutParams = LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.MATCH_PARENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-      )
-    }
-    root.addView(actions)
-    val actionCell = if (isLargeFont()) fullWidthCell() else weightedCell()
-    actions.addOwnedButton(
-      secondaryButton(getString(R.string.recovery_erase)) {
-        performSetupAction(generation) { flow.eraseInput() }
-      },
-      actionCell,
-    )
-    actions.addView(space(10))
-    actions.addOwnedButton(
-      secondaryButton(getString(R.string.recovery_clear)) {
-        performSetupAction(generation) { while (flow.eraseInput()) Unit }
-      },
-      if (isLargeFont()) fullWidthCell() else weightedCell(),
-    )
-    root.addView(space(12))
     root.addView(privacyNotice())
-    root.addView(space(18))
-    root.addOwnedButton(cancelSetupButton(generation))
+    stageFooter?.let { footer ->
+      footer.addView(eyebrowText(getString(R.string.recovery_keyboard)).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(4)) })
+      addAlphabetKeyboard(footer, flow, generation)
+    }
   }
 
-  private fun renderReady(
-    root: LinearLayout,
-    flow: RecoveryFlowController,
-    generation: Long,
-  ) {
-    root.addView(titleText(getString(R.string.recovery_ready_title)))
-    root.addView(
-      bodyText(
-        getString(
-          when (flow.mode) {
-            RecoveryMode.CREATE -> R.string.recovery_ready_body_create
-            RecoveryMode.RESTORE -> R.string.recovery_ready_body_restore
-          },
-        ),
-      ),
-    )
-    root.addView(space(28))
-    root.addOwnedButton(
-      primaryButton(
-        getString(
-          when (flow.mode) {
-            RecoveryMode.CREATE -> R.string.recovery_commit_create
-            RecoveryMode.RESTORE -> R.string.recovery_commit_restore
-          },
-        ),
-      ) {
-        performAdvancingSetupAction(generation, renderAfterAction = false) { beginCommit() }
-      },
-    )
-    root.addView(space(10))
-    root.addOwnedButton(cancelSetupButton(generation))
+  private fun renderReady(root: LinearLayout, flow: RecoveryFlowController, generation: Long) {
+    root.addView(eyebrowText(getString(R.string.recovery_final_step)))
+    root.addView(space(16))
+    root.addView(titleText(getString(if (flow.mode == RecoveryMode.CREATE) R.string.recovery_ready_title else R.string.recovery_ready_restore_title)))
+    root.addView(bodyText(getString(if (flow.mode == RecoveryMode.CREATE) R.string.recovery_ready_intro_create else R.string.recovery_ready_intro_restore)))
+    root.addView(space(24))
+    val summary = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(16))
+      background = roundedSurface(R.color.recoverySurface, 16, R.color.recoveryBorder)
+    }
+    root.addView(summary)
+    summary.addView(bodyText(getString(if (flow.mode == RecoveryMode.CREATE) R.string.recovery_verified else R.string.recovery_selected, flow.wordCount())))
+    summary.addView(space(16)); summary.addView(bodyText(getString(R.string.recovery_storage_next)))
+    summary.addView(space(16)); summary.addView(bodyText(getString(R.string.recovery_keep_backup)))
+    root.addView(space(16))
+    root.addOwnedButton(secondaryButton(getString(R.string.recovery_details)) {
+      performSetupAction(generation) { detailsVisible = !detailsVisible }
+    })
+    if (detailsVisible) root.addView(bodyText(getString(if (flow.mode == RecoveryMode.CREATE) R.string.recovery_ready_body_create else R.string.recovery_ready_body_restore)))
+    addFooterButton(primaryButton(getString(if (flow.mode == RecoveryMode.CREATE) R.string.recovery_commit_create else R.string.recovery_commit_restore)) {
+      performAdvancingSetupAction(generation, renderAfterAction = false) { beginCommit() }
+    })
   }
 
   private fun renderCommitting(root: LinearLayout) {
-    root.gravity = Gravity.CENTER_HORIZONTAL
-    root.addView(ProgressBar(this).apply {
-      isIndeterminate = true
-      importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    })
-    root.addView(space(24))
-    root.addView(titleText(getString(R.string.recovery_committing_title)))
-    root.addView(bodyText(getString(R.string.recovery_committing_body)))
+    root.gravity = Gravity.CENTER
+    root.addView(RecoveryPendingMarkView(this), LinearLayout.LayoutParams(dp(96), dp(96)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+    root.addView(space(32))
+    root.addView(titleText(getString(R.string.recovery_committing_title)).apply { gravity = Gravity.CENTER })
+    root.addView(bodyText(getString(R.string.recovery_committing_body)).apply { gravity = Gravity.CENTER })
+    root.addView(space(32))
+    root.addView(waitingIsland(getString(R.string.recovery_waiting)))
   }
 
   private fun renderFailed(root: LinearLayout) {
-    root.addView(titleText(getString(R.string.recovery_failed_title)))
-    root.addView(bodyText(getString(R.string.recovery_failed_body)))
+    root.gravity = Gravity.CENTER
+    root.addView(titleText("!").apply {
+      gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+      setTextColor(color(R.color.recoveryDanger)); background = roundedSurface(R.color.recoverySurface, 16)
+    }, LinearLayout.LayoutParams(dp(64), dp(64)).apply { gravity = Gravity.CENTER_HORIZONTAL })
+    root.addView(space(24))
+    root.addView(eyebrowText(getString(R.string.recovery_setup_header)).apply { gravity = Gravity.CENTER; setTextColor(color(R.color.recoveryDanger)) })
+    root.addView(space(12))
+    root.addView(titleText(getString(R.string.recovery_failed_title)).apply { gravity = Gravity.CENTER })
+    root.addView(bodyText(getString(R.string.recovery_failed_body)).apply { gravity = Gravity.CENTER })
     root.addView(space(28))
-    root.addOwnedButton(primaryButton(getString(R.string.recovery_close)) { finishInterrupted() })
+    root.addView(waitingIsland(getString(R.string.recovery_failure_keep)))
+    addFooterButton(primaryButton(getString(R.string.recovery_close)) { finishInterrupted() })
+  }
+
+  private fun renderCancelConfirmation(root: LinearLayout, generation: Long) {
+    root.gravity = Gravity.CENTER
+    root.addView(titleText(getString(R.string.recovery_cancel_title)).apply { gravity = Gravity.CENTER })
+    root.addView(bodyText(getString(R.string.recovery_cancel_body)).apply { gravity = Gravity.CENTER })
+    addFooterButton(primaryButton(getString(R.string.recovery_cancel)) {
+      performSetupAction(generation, renderAfterAction = false) { finishUserCancelled() }
+    })
+    addFooterButton(secondaryButton(getString(R.string.recovery_keep_setup)) {
+      performSetupAction(generation) { cancelPrompt = false }
+    })
+  }
+
+  private fun waitingIsland(value: String): TextView = bodyText(value).apply {
+    textSize = 16f; gravity = Gravity.CENTER; minHeight = dp(64)
+    setPadding(dp(16), dp(16), dp(16), dp(16))
+    background = roundedSurface(R.color.recoverySurface, 16)
+    layoutParams = fullWidthCell()
+  }
+
+  private fun addFooterButton(button: Button) {
+    stageFooter?.let { footer -> footer.addOwnedButton(button); footer.addView(space(8)) }
   }
 
   private fun beginCommit() {
@@ -813,6 +837,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   }
 
   private fun handleBack() {
+    if (cancelPrompt) { cancelPrompt = false; renderCurrentUi(); return }
     if (transactionUi == TransactionUi.COMMITTING) return
     if (transactionUi == TransactionUi.FAILED) {
       finishInterrupted()
@@ -826,7 +851,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     performSetupAction(activeRenderGeneration) {
       when (flow.handleBack()) {
         RecoveryBackResult.UPDATED -> Unit
-        RecoveryBackResult.CANCEL -> finishUserCancelled()
+        RecoveryBackResult.CANCEL -> { cancelPrompt = true }
         RecoveryBackResult.BLOCKED -> Unit
       }
     }
@@ -1133,26 +1158,39 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   }
 
   private fun brandHeader(): View {
-    val stacked = isLargeFont()
     val row = LinearLayout(this).apply {
-      orientation = if (stacked) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-      gravity = if (stacked) Gravity.CENTER else Gravity.CENTER_VERTICAL
-      layoutParams = LinearLayout.LayoutParams(
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-        ViewGroup.LayoutParams.WRAP_CONTENT,
-      ).apply {
-        gravity = Gravity.CENTER_HORIZONTAL
+      orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+      layoutParams = fullWidthCell(); minimumHeight = dp(56)
+    }
+    val generation = activeRenderGeneration
+    val stage = controller?.stage
+    val canNavigate = transactionUi == TransactionUi.SETUP
+    if (canNavigate) row.addOwnedButton(secondaryButton("‹") {
+      performSetupAction(generation, renderAfterAction = false) { handleBack() }
+    }.apply {
+      contentDescription = getString(R.string.recovery_back)
+    }, LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.WRAP_CONTENT))
+    row.addView(bodyText(getString(when {
+      transactionUi == TransactionUi.FAILED -> R.string.recovery_setup_header
+      controller?.mode == RecoveryMode.RESTORE -> R.string.recovery_restore_header
+      stage == RecoveryStage.CREATE_REVIEW -> R.string.recovery_phrase_header
+      stage == RecoveryStage.CREATE_CHALLENGE -> R.string.recovery_check_header
+      else -> R.string.recovery_create_header
+    })).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, 0) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    if (canNavigate) row.addOwnedButton(secondaryButton(getString(R.string.recovery_cancel_short)) {
+      performSetupAction(generation) { cancelPrompt = true }
+    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    return LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL; addView(row)
+      if (transactionUi != TransactionUi.FAILED && !cancelPrompt) {
+        addView(ProgressBar(this@RecoveryActivity, null, android.R.attr.progressBarStyleHorizontal).apply {
+          isIndeterminate = false; max = 3
+          progress = when (stage) { RecoveryStage.CREATE_REVIEW, RecoveryStage.RESTORE_ENTRY -> 1; RecoveryStage.CREATE_CHALLENGE -> 2; else -> 3 }
+          progressTintList = android.content.res.ColorStateList.valueOf(color(R.color.recoveryAccent))
+          importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(2)))
       }
     }
-    row.addView(
-      PhaseShiftMarkView(this),
-      LinearLayout.LayoutParams(dp(40), dp(40)),
-    )
-    row.addView(space(12))
-    row.addView(eyebrowText(getString(R.string.recovery_brand)).apply {
-      if (stacked) gravity = Gravity.CENTER
-    })
-    return row
   }
 
   private fun addRecoveryWordGrid(
@@ -1169,7 +1207,8 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
         dictionary = words,
         ownedIndices = ownedIndices,
       ).apply {
-        setPadding(dp(10), dp(10), dp(10), dp(10))
+        setPadding(0, 0, 0, 0)
+        if (flow.mode == RecoveryMode.CREATE && !wordsVisible) visibility = View.INVISIBLE
         layoutParams = LinearLayout.LayoutParams(
           ViewGroup.LayoutParams.MATCH_PARENT,
           ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1204,23 +1243,29 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
       )
     }
     parent.addView(grid)
-    for (letter in 'A'..'Z') {
+    fun addKey(button: Button) {
+      try {
+        grid.addView(button, GridLayout.LayoutParams().apply {
+          width = 0; height = ViewGroup.LayoutParams.WRAP_CONTENT
+          columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+          setMargins(0, dp(2), 0, dp(2))
+        })
+      } catch (failure: Throwable) { button.setOnClickListener(null); throw failure }
+    }
+    for (letter in "QWERTYUIOPASDFGHJKLZXCVBNM") {
       val button = compactButton(letter.toString()) {
         performSetupAction(generation) { flow.appendInput(letter.lowercaseChar()) }
       }
-      try {
-        grid.addView(button, gridCell())
-      } catch (failure: Throwable) {
-        button.setOnClickListener(null)
-        throw failure
-      }
+      addKey(button)
     }
+    addKey(compactButton("⌫") { performSetupAction(generation) { flow.eraseInput() } }.apply { contentDescription = getString(R.string.recovery_erase) })
+    addKey(compactButton("×") { performSetupAction(generation) { while (flow.eraseInput()) Unit } }.apply { contentDescription = getString(R.string.recovery_clear) })
   }
 
   private fun titleText(value: String): TextView = TextView(this).apply {
     text = value
     setTextColor(color(R.color.recoveryText))
-    textSize = 26f
+    textSize = 28f
     typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     setLineSpacing(0f, 1.08f)
   }
@@ -1266,16 +1311,11 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   private fun secondaryButton(value: String, action: () -> Unit): Button =
     actionButton(
       value,
-      R.color.recoverySurfaceRaised,
+      R.color.recoveryBackground,
       R.color.recoverySurfaceFocused,
-      R.color.recoveryText,
+      R.color.recoveryTextMuted,
       action,
     )
-
-  private fun cancelSetupButton(generation: Long): Button =
-    secondaryButton(getString(R.string.recovery_cancel)) {
-      performSetupAction(generation, renderAfterAction = false) { finishUserCancelled() }
-    }
 
   private fun secretChoiceButton(
     value: String,
@@ -1323,6 +1363,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
       action,
     ).apply {
       minWidth = dp(48)
+      minHeight = dp(48); minimumHeight = dp(48)
       setPadding(dp(4), 0, dp(4), 0)
     }
 
@@ -1335,20 +1376,20 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
   ): Button = Button(this).apply {
     text = value
     isAllCaps = false
-    textSize = 15f
+    textSize = 16f
     setTextColor(color(textColor))
     background = statefulRoundedSurface(
       restingColorResource = backgroundColor,
       activeColorResource = activeBackgroundColor,
-      radiusDp = 12,
+      radiusDp = 16,
       strokeColorResource = R.color.recoveryBorder,
     )
     layoutParams = LinearLayout.LayoutParams(
       ViewGroup.LayoutParams.MATCH_PARENT,
       ViewGroup.LayoutParams.WRAP_CONTENT,
     )
-    minHeight = dp(48)
-    minimumHeight = dp(48)
+    minHeight = dp(52)
+    minimumHeight = dp(52)
     filterTouchesWhenObscured = true
     isSaveEnabled = false
     setOnClickListener { action() }
@@ -1422,9 +1463,12 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
     val root = sensitiveRoot
     sensitiveRoot = null
     secureScroll = null
+    stageFooter = null
 
     fun clear(view: View) {
       try {
+        view.animate().cancel()
+        if (view is CompoundButton) view.setOnCheckedChangeListener(null)
         if (view is Button) view.setOnClickListener(null)
         if (view is RecoveryPhraseGridView) view.wipe()
         if (view is RecoveryPrivateInputView) view.wipe()
@@ -1518,7 +1562,7 @@ internal class RecoveryActivity : Activity(), NativeIdentitySetupCoordinator.Cer
       "io.veil.mobile.recovery.RESULT_PROCESS_INCARNATION_ID"
     private const val EXTRA_RESULT_OUTCOME = "io.veil.mobile.recovery.RESULT_OUTCOME"
     private const val INVALID_LEASE_ID = -1L
-    private const val ROOT_HORIZONTAL_INSET_DP = 20
+    private const val ROOT_HORIZONTAL_INSET_DP = 24
     private const val ISLAND_MAX_WIDTH_DP = 520
     private const val ADVANCING_ACTION_DEBOUNCE_MS = 400L
     private const val SUGGESTION_COLUMN_COUNT = 2

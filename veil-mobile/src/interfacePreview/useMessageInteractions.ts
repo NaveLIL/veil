@@ -21,12 +21,17 @@ import {
 } from './messageActions';
 import { copyDemoText } from './clipboardBridge';
 
+import { useLocalizedCopy } from './localization';
+import { productTranslations } from './productCopy';
 export type QuoteJump = { chatId: string; messageId: string; sequence: number };
+
 export function useMessageInteractions(
   session: DemoSession,
   setSession: Dispatch<SetStateAction<DemoSession>>,
   chatId: string | null,
 ) {
+  const copy = useLocalizedCopy(productTranslations);
+  const currentCopy = useRef(copy); currentCopy.current = copy;
   const [selection, setSelection] = useState<{
     chatId: string;
     id: string;
@@ -77,10 +82,10 @@ export function useMessageInteractions(
       try {
         await copyDemoText(message.text);
         if (mounted.current && currentChat.current === id)
-          report('Текст скопирован');
+          report(currentCopy.current.copied);
       } catch {
         if (mounted.current && currentChat.current === id)
-          report('Не удалось скопировать текст');
+          report(currentCopy.current.copyFailed);
       }
     } else {
       setSession((s) =>
@@ -97,7 +102,7 @@ export function useMessageInteractions(
       if (!chatId) return;
       const original = findMessage(session, chatId, id);
       if (!original) {
-        report('Оригинал недоступен в этой истории');
+        report(currentCopy.current.originalMissing);
         return;
       }
       Keyboard.dismiss();

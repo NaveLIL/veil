@@ -90,9 +90,7 @@ describe("SecureRuntimeGate", () => {
     };
     const view = renderGate(snapshot, { onUsePendingAccessPass, onDiscardPendingAccessPass });
 
-    expect(
-      view.getByTestId("runtime-brand-phase-shift-mark", { includeHiddenElements: true }),
-    ).toBeTruthy();
+    expect(view.queryByTestId("runtime-brand-phase-shift-mark", { includeHiddenElements: true })).toBeNull();
     expect(view.getByTestId("access-pass-origin").props.children).toBe("https://veil.erez.pro:443");
     expect(view.queryByTestId("import-access-pass")).toBeNull();
     expect(view.getByTestId("access-pass-reference").props.children).toBe("1a2b3c4d5e6f");
@@ -162,6 +160,11 @@ describe("SecureRuntimeGate", () => {
       const view = renderGate(snapshot);
 
       expect(view.getByText(title)).toBeTruthy();
+      expect(view.getByTestId('startup-waiting-island')).toBeTruthy();
+      expect(view.queryByTestId('connect-node')).toBeNull();
+      if (secureSyncState !== 'history_synchronized') {
+        expect(view.queryByTestId('refresh-runtime')).toBeNull();
+      }
       const rendered = JSON.stringify(view.toJSON());
       expect(rendered).not.toContain("cursor");
       expect(rendered).not.toContain("550e8400");

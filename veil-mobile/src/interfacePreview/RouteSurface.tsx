@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'lucide-react-native';
 import { geometry, typography } from './appearance';
 import { IconButton } from './Primitives';
+import { useLocalizedCopy } from './localization';
+import { productTranslations } from './productCopy';
 import { usePresentation } from './PresentationContext';
 
 /** The same island/header language for full-screen secondary routes. No data source. */
@@ -11,13 +13,14 @@ export function RouteSurface({ title, subtitle, onBack, background, children, te
   title: string; subtitle?: string; onBack: () => void; background?: React.ReactNode;
   children: React.ReactNode; testID?: string;
 }) {
+  const copy = useLocalizedCopy(productTranslations);
   const { c } = usePresentation();
   return <View testID={testID} style={[styles.root, { backgroundColor: c.bg }]}>
     {background}
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.safe}>
       <View style={[styles.island, { backgroundColor: c.bg, borderColor: c.line }]}>
         <View style={[styles.header, { borderBottomColor: c.line }]}>
-          <IconButton icon={ArrowLeft} label="Назад" color={c.text} onPress={onBack} />
+          <IconButton icon={ArrowLeft} label={copy.back} color={c.text} onPress={onBack} />
           <View style={styles.meta}>
             <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>{title}</Text>
             {subtitle && <Text style={[styles.subtitle, { color: c.muted }]}>{subtitle}</Text>}

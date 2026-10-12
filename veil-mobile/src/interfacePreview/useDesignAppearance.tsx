@@ -7,6 +7,8 @@ import { WallpaperSurface } from './WallpaperSurface';
 import { motion, palettes } from './appearance';
 import { AppearanceSettings } from './AppearanceSettings';
 import { useAppearancePreferences } from './useAppearancePreferences';
+import { useLocalizedCopy } from './localization';
+import { appearanceTranslations } from './appearanceCopy';
 import { pickWallpaper } from './appearanceBridge';
 
 /** Appearance owns hydration, picker lifetime and motion; no conversation data. */
@@ -19,11 +21,12 @@ export function useDesignAppearance(
     onAbout: () => void;
   },
 ) {
+  const copy = useLocalizedCopy(appearanceTranslations);
   const preferences = useAppearancePreferences();
   const { theme, wallpaper, showWallpaper, dim, blur, reduceMotion, ready } =
     preferences;
   const [systemReduceMotion, setSystemReduceMotion] = useState(false);
-  const [pickerError, setPickerError] = useState('');
+  const [pickerFailed, setPickerFailed] = useState(false);
   const [picking, setPicking] = useState(false);
   const mounted = useRef(true);
   const pickerPending = useRef(false);
@@ -65,7 +68,7 @@ export function useDesignAppearance(
     if (pickerPending.current) return;
     pickerPending.current = true;
     setPicking(true);
-    setPickerError('');
+    setPickerFailed(false);
     try {
       const uri = await pickWallpaper();
       if (mounted.current && uri) {
@@ -74,9 +77,7 @@ export function useDesignAppearance(
       }
     } catch {
       if (mounted.current)
-        setPickerError(
-          'Не удалось открыть изображение. Выберите другое или меньшего размера.',
-        );
+        setPickerFailed(true);
     } finally {
       pickerPending.current = false;
       if (mounted.current) setPicking(false);
@@ -88,7 +89,7 @@ export function useDesignAppearance(
       c={c}
       systemReduceMotion={systemReduceMotion}
       picking={picking}
-      pickerError={pickerError || preferences.error}
+      pickerError={(pickerFailed ? copy.demoPickFailed : '') || preferences.error}
       chooseWallpaper={chooseWallpaper}
       {...actions}
     />

@@ -123,6 +123,8 @@ interface RuntimeDirectory {
 interface ChatState {
   /** Transient drafts are scoped to the current authenticated authority, never persisted. */
   directDrafts: Record<string, string>;
+  directSearchQueries: Record<string, string>;
+  setDirectSearchQuery: (scope: string, query: string) => void;
   directViewports: Record<string, { anchorId: string | null; following: boolean }>;
   setDirectViewport: (scope: string, anchorId: string | null, following: boolean) => void;
   setDirectDraft: (scope: string, text: string) => void;
@@ -395,6 +397,7 @@ function toRenderableMessages(
 
 const initialChatState = {
   directDrafts: {} as Record<string, string>,
+  directSearchQueries: {} as Record<string, string>,
   directViewports: {} as ChatState['directViewports'],
   servers: [DIRECT_SERVER],
   channels: [] as Channel[],
@@ -418,6 +421,10 @@ const initialChatState = {
 
 export const useChatStore = create<ChatState>((set, get) => ({
   ...initialChatState,
+  setDirectSearchQuery: (scope, query) => {
+    if (directDraftScope(get()) !== scope || query.length > 1024) return;
+    set(state => ({directSearchQueries:{...state.directSearchQueries,[scope]:query}}));
+  },
   setDirectViewport: (scope, anchorId, following) => {
     if (directDraftScope(get()) !== scope || (anchorId !== null && !isCanonicalUuid(anchorId))) return;
     set(state => ({ directViewports: { ...state.directViewports, [scope]: { anchorId, following } } }));
@@ -478,6 +485,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({
       dms: projected.dms,
       directDrafts: {},
+      directSearchQueries: {},
       directViewports: {},
       selectedServerId: DM_HOME_ID,
       selectedChannelId: null,

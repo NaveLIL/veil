@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-05T19:51:56.069Z",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "method": "Temporary Android wm size override on existing physical device; not a distinct small handset",
+  "originalSize": "Physical size: 1080x2340",
+  "originalDensity": "Physical density: 480",
+  "originalFont": "1.0",
+  "requestedPhysicalPixels": "960x1704",
+  "requestedLogicalDp": "320x568",
+  "privateContentRecorded": false,
+  "appDataRead": false,
+  "appliedSize": "Physical size: 1080x2340\r\nOverride size: 960x1704",
+  "publicFontPassExitCode": 0,
+  "linkedFontReceipt": "D:/tmp/veil-reliability-testtools-20261004/account-font-phone-a-1791230316818.json",
+  "status": "passed",
+  "sizeRestored": true,
+  "densityUnchanged": true,
+  "fontRestored": true
+}

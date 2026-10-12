@@ -29,6 +29,8 @@ import { KeyboardFrame } from './KeyboardFrame';
 import { AccessibilityFocusBoundary } from './AccessibilityFocusBoundary';
 import { requestDesignAccessibilityFocus } from './designAccessibilityBridge';
 import { ModalBlurBoundary } from './LiveBlur';
+import { LanguageProvider } from './localization';
+import { StartupPreview } from './StartupPreview';
 
 export function DesignApp() {
   return (
@@ -37,7 +39,7 @@ export function DesignApp() {
         <AccessibilityFocusBoundary
           requestFocus={requestDesignAccessibilityFocus}
         >
-          <ModalBlurBoundary><Workbench /></ModalBlurBoundary>
+          <LanguageProvider><ModalBlurBoundary><Workbench /></ModalBlurBoundary></LanguageProvider>
         </AccessibilityFocusBoundary>
       </GestureHandlerRootView>
     </SafeAreaProvider>
@@ -59,6 +61,7 @@ function Workbench() {
   const [searchVisible, setSearchVisible] = useState(false);
   const [newChat, setNewChat] = useState(false);
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [startupPreview, setStartupPreview] = useState(false);
   const [locked, setLocked] = useState(false);
   const [conversationOverlay, setConversationOverlay] = useState(false);
   const chat = session.chats.find((item) => item.id === chatId);
@@ -84,6 +87,7 @@ function Workbench() {
     },
   });
   const back = useCallback(() => {
+    if (startupPreview) { setStartupPreview(false); return true; }
     if (sheet) {
       setSheet(null);
       return true;
@@ -115,6 +119,7 @@ function Workbench() {
     }
     return false;
   }, [
+    startupPreview,
     sheet,
     locked,
     ownProfileOpen,
@@ -157,6 +162,7 @@ function Workbench() {
         accessibilityRole="progressbar"
       />
     );
+  if (startupPreview) return <StartupPreview c={c} reducedMotion={noMotion} onClose={() => setStartupPreview(false)} />;
   return (
     <View key="workbench" style={[styles.root, { backgroundColor: '#050507' }]}>
       {background}
@@ -263,6 +269,7 @@ function Workbench() {
             c={c}
             reduceMotion={noMotion}
             onClose={() => setSheet(null)}
+            onStartup={() => setStartupPreview(true)}
             onScenario={(scenario) => setSession((s) => ({ ...s, scenario }))}
             addIncoming={addIncoming}
           />

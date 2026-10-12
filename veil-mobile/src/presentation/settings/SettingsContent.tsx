@@ -7,14 +7,20 @@ import { useRuntimeGateStore } from '../../stores/runtime';
 import { useMobileSettingsStore } from '../../stores/settings';
 import { AccountAppearanceSettings } from '../appearance/AccountAppearance';
 import type { SettingsSectionKey } from '../account/routes';
-import { SETTINGS_SECTIONS, settingsDefinition, type DetailRowProps } from './definitions';
+import { settingsSections, settingsDefinition, type DetailRowProps } from './definitions';
+import { useLanguage, useLocalizedCopy } from '../../interfacePreview/localization';
+import { productTranslations } from '../../interfacePreview/productCopy';
+import { useAccountSessionCommands } from '../account/AccountSessionCommands';
 
 /** One settings tree for the profile sheet and full-screen routes. */
 export function SettingsContent({ section, onSection, testID }: {
   section?: SettingsSectionKey; onSection: (section: SettingsSectionKey) => void; testID?: string;
 }) {
   const { c } = usePresentation();
+  const { locale } = useLanguage();
+  const copy = useLocalizedCopy(productTranslations);
   const snapshot = useRuntimeGateStore(s => s.snapshot);
+  const sessionCommands = useAccountSessionCommands();
   const allowReadyScreenshots = useMobileSettingsStore(s => s.allowReadyScreenshots);
   const setAllowReadyScreenshots = useMobileSettingsStore(s => s.setAllowReadyScreenshots);
   if (section === 'appearance') return <AccountAppearanceSettings
@@ -23,7 +29,8 @@ export function SettingsContent({ section, onSection, testID }: {
     allowReadyScreenshots, setAllowReadyScreenshots,
     openAndroidSettings: () => { void Linking.openSettings().catch(() => undefined); },
     openProjectWebsite: () => { void Linking.openURL('https://veil.erez.pro').catch(() => undefined); },
-  }) : null;
+    endSession: sessionCommands ? () => { void sessionCommands.endSession(); } : undefined,
+  }, locale) : null;
   return <ScrollView testID={testID} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
     {definition ? definition.groups.map(group => <View key={group.title}
       style={[styles.group, { backgroundColor: c.surface, borderColor: c.line }]}>
@@ -32,7 +39,7 @@ export function SettingsContent({ section, onSection, testID }: {
       {group.note && <Text style={[styles.note, { color: c.muted }]}>{group.note}</Text>}
     </View>) : <>
       <View style={[styles.group, { backgroundColor: c.surface, borderColor: c.line }]}>
-        {SETTINGS_SECTIONS.map((item, i) => <Pressable key={item.key} accessibilityRole="button"
+        {settingsSections(locale).map((item, i) => <Pressable key={item.key} accessibilityRole="button"
           accessibilityLabel={`${item.title}. ${item.summary}`} onPress={() => onSection(item.key)}
           style={({ pressed }) => [styles.section, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line }, pressed && styles.pressed]}>
           <View importantForAccessibility="no-hide-descendants" style={[styles.mark, { backgroundColor: c.tint }]}><item.icon size={21} color={c.accent} /></View>
@@ -41,7 +48,7 @@ export function SettingsContent({ section, onSection, testID }: {
           <ChevronRight accessible={false} color={c.muted} size={20} />
         </Pressable>)}
       </View>
-      <Text style={[styles.note, { color: c.muted }]}>Доступны только действия, поддерживаемые текущим native runtime. Остальные возможности обозначены явно.</Text>
+      <Text style={[styles.note, { color: c.muted }]}>{copy.nativeOnly}</Text>
     </>}
   </ScrollView>;
 }

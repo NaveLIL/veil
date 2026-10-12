@@ -51,3 +51,96 @@ test('late bootstrap result after unmount cannot attach an orphan listener',asyn
   await act(async()=>resolve(snapshot));await settle();
   expect(runtime.subscribe).not.toHaveBeenCalled();
 });
+
+const lockedSnapshot: VeilMobileRuntimeSnapshot = { ...snapshot, runtimeRevision: 2,
+  sessionState: 'locked', connectionState: 'disconnected', binding: null,
+  directoryReady: false, directGeneration: null, directContentRevision: null };
+
+test('explicit exit clears plaintext synchronously, waits for native lock, preserves identity and requires unlock', async () => {
+  let finish!: () => void;
+  runtime.lock.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const clear = jest.spyOn(useChatStore.getState(), 'clearRenderableChat');
+  const ui = renderHook(useVeilRuntimeLifecycle); await settle();
+  const epoch = useRuntimeGateStore.getState().epoch;
+  const reads = runtime.getSnapshot.mock.calls.length;
+  let exit!: Promise<void>;
+  act(() => { exit = ui.result.current.endSession(epoch); });
+  expect(clear).toHaveBeenCalled();
+  expect(removed[0]).toHaveBeenCalledTimes(1);
+  expect(useRuntimeGateStore.getState()).toMatchObject({ snapshot: null, curtainVisible: true, requiresExplicitReopen: true });
+  await settle();
+  expect(runtime.getSnapshot).toHaveBeenCalledTimes(reads);
+  // Queued callbacks from the old listener cannot restore the account.
+  act(() => callbacks[0]({ ...snapshot, runtimeRevision: 99 }));
+  expect(useRuntimeGateStore.getState().snapshot).toBeNull();
+  runtime.getSnapshot.mockResolvedValue(lockedSnapshot);
+  await act(async () => { finish(); await exit; });
+  expect(useRuntimeGateStore.getState()).toMatchObject({ phase: 'ready', curtainVisible: false,
+    requiresExplicitReopen: true, snapshot: { identityExists: true, sessionState: 'locked', binding: null } });
+  expect(callbacks).toHaveLength(2);
+  ui.unmount();
+});
+
+test('rapid exit and background share one native lock, foreground waits for it', async () => {
+  let finish!: () => void;
+  runtime.lock.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const ui = renderHook(useVeilRuntimeLifecycle); await settle();
+  const epoch = useRuntimeGateStore.getState().epoch;
+  let first!: Promise<void>, second!: Promise<void>;
+  act(() => { first = ui.result.current.endSession(epoch); second = ui.result.current.endSession(epoch); });
+  expect(first).toBe(second);
+  act(() => { change('background'); change('active'); }); await settle();
+  expect(runtime.lock).toHaveBeenCalledTimes(1);
+  runtime.getSnapshot.mockResolvedValue(lockedSnapshot);
+  await act(async () => { finish(); await first; }); await settle();
+  expect(callbacks).toHaveLength(2);
+  expect(useRuntimeGateStore.getState().snapshot?.sessionState).toBe('locked');
+  ui.unmount();
+});
+
+test('failed exit stays fail closed with a public error and no plaintext or new listener', async () => {
+  runtime.lock.mockRejectedValueOnce(new Error('sensitive native details'));
+  const ui = renderHook(useVeilRuntimeLifecycle); await settle();
+  await act(async () => { await ui.result.current.endSession(useRuntimeGateStore.getState().epoch); });
+  expect(useRuntimeGateStore.getState()).toMatchObject({ phase: 'error', snapshot: null,
+    requiresExplicitReopen: true, publicFailureCode: 'VEIL-RUNTIME-999' });
+  expect(callbacks).toHaveLength(1);
+  ui.unmount();
+});
+
+test('explicit retry after a failed exit retries native close once and recovers to locked, never auto-sends', async () => {
+  runtime.lock.mockRejectedValueOnce(new Error('native close unavailable'));
+  const ui = renderHook(useVeilRuntimeLifecycle); await settle();
+  await act(async () => { await ui.result.current.endSession(useRuntimeGateStore.getState().epoch); });
+  expect(runtime.lock).toHaveBeenCalledTimes(1);
+  runtime.getSnapshot.mockResolvedValue(lockedSnapshot);
+  await act(async () => { await ui.result.current.retryBootstrap(); });
+  expect(runtime.lock).toHaveBeenCalledTimes(2);
+  expect(useRuntimeGateStore.getState()).toMatchObject({ phase: 'ready', requiresExplicitReopen: true,
+    snapshot: { identityExists: true, sessionState: 'locked' } });
+  ui.unmount();
+});
+
+test('a command captured in another epoch cannot end the current account session', async () => {
+  const ui = renderHook(useVeilRuntimeLifecycle); await settle();
+  const staleEpoch = useRuntimeGateStore.getState().epoch;
+  act(() => { change('background'); change('active'); }); await settle();
+  runtime.lock.mockClear();
+  await act(async () => { await ui.result.current.endSession(staleEpoch); });
+  expect(runtime.lock).not.toHaveBeenCalled();
+  expect(useRuntimeGateStore.getState().snapshot?.sessionState).toBe('open');
+  ui.unmount();
+});
+
+test('exit finishing after unmount cannot attach or publish an old account', async () => {
+  let finish!: () => void;
+  runtime.lock.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  const ui = renderHook(useVeilRuntimeLifecycle); await settle();
+  act(() => { void ui.result.current.endSession(useRuntimeGateStore.getState().epoch); }); await settle();
+  ui.unmount();
+  const epoch = useRuntimeGateStore.getState().epoch;
+  await act(async () => finish()); await settle();
+  expect(callbacks).toHaveLength(1);
+  expect(useRuntimeGateStore.getState().epoch).toBe(epoch);
+  expect(useRuntimeGateStore.getState().snapshot).toBeNull();
+});

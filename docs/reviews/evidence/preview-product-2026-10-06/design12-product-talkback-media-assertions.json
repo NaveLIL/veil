@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-05T20:07:30.937Z",
+  "receipt": "design12-product-first-talkback-media-r2.json",
+  "category": "DEMO ONLY / VERIFIED ON DEVICE",
+  "syntheticFixtureDataOnly": true,
+  "nativeDirectExchangeVerified": false,
+  "nativeAttachmentsVerified": false,
+  "clipboardRead": false,
+  "sourceModified": false,
+  "steps": 32,
+  "status": "passed",
+  "rejectedFocusAlreadyFocused": 3,
+  "failures": []
+}

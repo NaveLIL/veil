@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { demoTranslations } from './demoCopy';
 import React, { useEffect, useState } from 'react';
 import { ProfilePanelFrame } from './ProfilePanelFrame';
 import {
@@ -74,6 +76,7 @@ export function ProfilePanel({
   onScenarios: () => void;
   returnFocus?: number;
 }) {
+  const copy = useLocalizedCopy(demoTranslations);
   const [tab, setTab] = useState<'profile' | 'settings'>('profile');
   const [section, setSection] = useState<
     'all' | 'appearance' | 'security' | 'notifications' | 'network'
@@ -90,15 +93,15 @@ export function ProfilePanel({
     onClose();
   }
   const labels = {
-    all: 'Настройки приложения',
-    appearance: 'Внешний вид',
-    security: 'Безопасность',
-    notifications: 'Уведомления',
-    network: 'Сеть',
+    all: copy.appSettings,
+    appearance: copy.appearance,
+    security: copy.security,
+    notifications: copy.notifications,
+    network: copy.network,
   };
   return (
     <ProfilePanelFrame open={open} onClose={close} c={c} reduceMotion={reduceMotion}
-      title={tab === 'profile' ? 'Ваш профиль' : labels[section]} tab={tab}
+      title={tab === 'profile' ? copy.yourProfile : labels[section]} tab={tab}
       onTab={(next) => {setTab(next);setSection('all');setEditing(false);setDraft(profile);}}
       onBack={editing ? () => { setEditing(false); setDraft(profile); }
         : tab === 'settings' ? () => { if (section !== 'all') setSection('all'); else setTab('profile'); } : undefined}
@@ -130,20 +133,19 @@ export function ProfilePanel({
                         {profile.name}
                       </Text>
                       <Text style={[styles.caption, { color: c.muted }]}>
-                        @veil.demo · вымышленный профиль
-                      </Text>
+                        {copy.fictionalProfile}</Text>
                     </View>
                   </View>
                   {editing ? (
                     <>
                       <TextInput
-                        accessibilityLabel="Имя демо-профиля"
+                        accessibilityLabel={copy.profileName}
                         value={draft.name}
                         maxLength={48}
                         onChangeText={(name) =>
                           setDraft(value => ({ ...value, name }))
                         }
-                        placeholder="Имя"
+                        placeholder={copy.name}
                         placeholderTextColor={c.muted}
                         style={[
                           styles.input,
@@ -151,14 +153,14 @@ export function ProfilePanel({
                         ]}
                       />
                       <TextInput
-                        accessibilityLabel="Описание демо-профиля"
+                        accessibilityLabel={copy.profileBio}
                         value={draft.bio}
                         maxLength={300}
                         multiline
                         onChangeText={(bio) =>
                           setDraft(value => ({ ...value, bio }))
                         }
-                        placeholder="О себе"
+                        placeholder={copy.bio}
                         placeholderTextColor={c.muted}
                         style={[
                           styles.input,
@@ -172,7 +174,7 @@ export function ProfilePanel({
                     </Text>
                   )}
                   <Row
-                    label={editing ? 'Готово' : 'Редактировать демо-профиль'}
+                    label={editing ? copy.done : copy.editProfile}
                     icon={Settings2}
                     onPress={() => {
                       if (editing) { onProfileChange(draft); setEditing(false); }
@@ -180,54 +182,50 @@ export function ProfilePanel({
                     }}
                     c={c}
                   />
-                  {editing && <Row label="Отмена" icon={Settings2} c={c}
+                  {editing && <Row label={copy.cancel} icon={Settings2} c={c}
                     onPress={() => { setEditing(false); setDraft(profile); }} />}
                   <View style={[styles.note, { backgroundColor: c.surface }]}>
                     <Shield size={20} color={c.accent} />
                     <Text
                       style={[styles.body, styles.flex, { color: c.muted }]}
                     >
-                      Это локальный вымышленный профиль, без публикации на
-                      сервере. Настройки оформления сохраняются отдельно.
-                      Проверка личности в настоящем Veil — отдельное сравнение
-                      ключей.
-                    </Text>
+                      {copy.profileNote}</Text>
                   </View>
                 </>
               ) : section === 'all' ? (
                 <>
                   <Row
-                    label="Внешний вид"
+                    label={copy.appearance}
                     icon={PaletteIcon}
                     onPress={() => setSection('appearance')}
                     c={c}
                   />
                   <Row
-                    label="Безопасность"
+                    label={copy.security}
                     icon={Shield}
                     onPress={() => setSection('security')}
                     c={c}
                   />
                   <Row
-                    label="Уведомления"
+                    label={copy.notifications}
                     icon={Bell}
                     onPress={() => setSection('notifications')}
                     c={c}
                   />
                   <Row
-                    label="Сеть"
+                    label={copy.network}
                     icon={Wifi}
                     onPress={() => setSection('network')}
                     c={c}
                   />
                   <Row
-                    label="Сценарии сообщений"
+                    label={copy.scenarios}
                     icon={MessageCircle}
                     onPress={onScenarios}
                     c={c}
                   />
                   <Row
-                    label="О дизайн-макете"
+                    label={copy.about}
                     icon={Shield}
                     onPress={onAbout}
                     c={c}
@@ -236,12 +234,9 @@ export function ProfilePanel({
               ) : section === 'security' ? (
                 <>
                   <Text style={[styles.body, { color: c.muted }]}>
-                    Здесь согласуем оформление настроек безопасности. У макета
-                    нет настоящего аккаунта, PIN, recovery-фразы или ключей.
-                    Защита настоящего Veil настраивается в основном приложении.
-                  </Text>
+                    {copy.securityNote}</Text>
                   <Row
-                    label="Посмотреть экран блокировки"
+                    label={copy.viewLock}
                     icon={LockKeyhole}
                     onPress={onLock}
                     c={c}
@@ -251,11 +246,10 @@ export function ProfilePanel({
                 <>
                   <View style={styles.switchRow}>
                     <Text style={[styles.body, styles.flex, { color: c.text }]}>
-                      Тихий режим макета
-                    </Text>
+                      {copy.silent}</Text>
                     <View style={styles.icon}>
                       <Switch
-                        accessibilityLabel="Тихий режим макета"
+                        accessibilityLabel={copy.silent}
                         value={quiet}
                         onValueChange={setQuiet}
                         trackColor={{ false: c.line, true: c.accent }}
@@ -263,20 +257,14 @@ export function ProfilePanel({
                     </View>
                   </View>
                   <Text style={[styles.body, { color: c.muted }]}>
-                    Локальный предпросмотр переключателя. Макет не запрашивает
-                    системных уведомлений и не подключён к push.
-                  </Text>
+                    {copy.notificationNote}</Text>
                 </>
               ) : (
                 <Text style={[styles.body, { color: c.muted }]}>
-                  К серверу мессенджера не подключены. В Live-версии интерфейс
-                  приходит с ПК через USB и локальный Metro; офлайн-версия
-                  использует встроенный интерфейс.
-                </Text>
+                  {copy.networkNote}</Text>
               )}
               <Text style={[styles.footnote, { color: c.muted }]}>
-                Veil Design · настройки макета
-              </Text>
+                {copy.settingsFooter}</Text>
             </ScrollView>
           )}
     </ProfilePanelFrame>

@@ -15,6 +15,8 @@ import { useVeilStyles } from "../../interfacePreview/useVeilStyles";
 import VeilRuntime, { type DirectIdentityVerification } from "../../native/runtime";
 import { UserAvatar } from "./UserAvatar";
 import { authoritativeIdentityLocator } from "./IdentityProof";
+import { identityTranslations } from '../../presentation/copy/identity';
+import { useLocalizedCopy } from '../../interfacePreview/localization';
 
 interface Props {
   profile: Member | null;
@@ -28,7 +30,9 @@ interface Props {
   onMessage?: (profile: Member) => void;
 }
 
-export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, returnLabel = "Members", directVerification, onClose, onMessage }) => {
+export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, returnLabel, directVerification, onClose, onMessage }) => {
+  const copy = useLocalizedCopy(identityTranslations);
+  const parentLabel = returnLabel ?? copy.members;
   const { c } = usePresentation();
   const styles = useVeilStyles(createStyles);
   const localMotion = useReducedMotionPreference();
@@ -192,15 +196,15 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
         if (!mountedRef.current || verificationRequestRef.current !== request) return;
         if (!permission.granted) {
           setScannerError(permission.canAskAgain
-            ? "Camera permission is required to scan an identity QR code."
-            : "Camera access is blocked. Enable it in system settings to scan an identity QR code.");
+            ? copy.cameraPermission
+            : copy.cameraBlocked);
           return;
         }
         scannerConsumedRef.current = false;
         setScannerOpen(true);
       } catch {
         if (mountedRef.current && verificationRequestRef.current === request) {
-          setScannerError("Camera permission could not be checked. You can still compare the safety number manually.");
+          setScannerError(copy.cameraPermissionFailed);
         }
       } finally {
         if (mountedRef.current && verificationRequestRef.current === request) {
@@ -209,7 +213,7 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
       }
     };
     void openWithPermission();
-  }, [cameraPermission, directVerification, locator, requestCameraPermission, scannerBusy, scannerOpening, verification]);
+  }, [cameraPermission, copy, directVerification, locator, requestCameraPermission, scannerBusy, scannerOpening, verification]);
 
   const scanIdentityQr = useCallback((result: BarcodeScanningResult) => {
     if (
@@ -248,20 +252,20 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
       setVerificationFailed(false);
       setScannerError(exact
         ? null
-        : "This QR code does not match the current person, server and Direct session. No verification was recorded.");
+        : copy.qrMismatch);
       setScannerBusy(false);
     }).catch(() => {
       if (!mountedRef.current || verificationRequestRef.current !== request) return;
       setVerificationFailed(false);
-      setScannerError("This QR code could not verify the current Direct identity. No verification was recorded.");
+      setScannerError(copy.qrFailed);
       setScannerBusy(false);
     });
-  }, [directVerification, locator, scannerBusy, scannerOpen, verification]);
+  }, [copy, directVerification, locator, scannerBusy, scannerOpen, verification]);
 
   if (!profile || !motionPreferenceResolved) return null;
   const shortKey = locator ? `${locator.identityKey.slice(0, 12)}…${locator.identityKey.slice(-8)}` : null;
   return (
-    <VeilSheet c={c} reduceMotion={localMotion} closeLabel="Close identity" dismissRef={sheetControls}
+    <VeilSheet c={c} reduceMotion={localMotion} closeLabel={copy.close} dismissRef={sheetControls}
       onBack={scannerOpen ? dismissScanner : undefined}
       onClose={requestClose} onShow={() => {
         const handle = findNodeHandle(closeButtonRef.current);
@@ -280,15 +284,15 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Back to ${returnLabel}`}
+              accessibilityLabel={copy.back(parentLabel)}
               onPress={() => { if (scannerOpen) dismissScanner(); else sheetControls.current?.dismiss(); }}
               hitSlop={8}
               style={styles.headerSide}
             >
               <ChevronLeft size={17} strokeWidth={2.2} color={c.accent} />
-              <Text numberOfLines={1} style={styles.back}>{returnLabel}</Text>
+              <Text numberOfLines={1} style={styles.back}>{parentLabel}</Text>
             </Pressable>
-            <Text ref={closeButtonRef} accessible accessibilityRole="header" style={[styles.headerTitle,{color:c.text}]}>Identity</Text>
+            <Text ref={closeButtonRef} accessible accessibilityRole="header" style={[styles.headerTitle,{color:c.text}]}>{copy.title}</Text>
 
           </View>
           <ScrollView
@@ -303,31 +307,31 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
             showsVerticalScrollIndicator={false}
           >
             <View style={styles.section}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Person</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>{copy.person}</Text>
               <View style={styles.person}>
-                <UserAvatar identityKey={profile.identityKey} canonicalServerOrigin={profile.canonicalServerOrigin} userId={profile.userId} technicalUsername={profile.username} size={82} label={`${profile.name} Phaseprint`} />
+                <UserAvatar identityKey={profile.identityKey} canonicalServerOrigin={profile.canonicalServerOrigin} userId={profile.userId} technicalUsername={profile.username} size={82} label={copy.avatar(profile.name)} />
                 <Text style={styles.name}>{profile.name}</Text>
                 {profile.name !== profile.username ? <Text style={styles.username}>@{profile.username}</Text> : null}
                 {profile.about ? <Text style={styles.about}>{profile.about}</Text> : null}
-                <Text style={styles.profilePrivacy}>Profile name, about and profile image are visible to this Veil server. They are not end-to-end encrypted.</Text>
+                <Text style={styles.profilePrivacy}>{copy.profilePrivacy}</Text>
               </View>
             </View>
             <View style={styles.section}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Context</Text>
-              <Detail label="Seen as" value={contextLabel} />
-              <Detail label="Presence" value={profile.status} />
+              <Text accessibilityRole="header" style={styles.sectionTitle}>{copy.context}</Text>
+              <Detail label={copy.seenAs} value={contextLabel} />
+              <Detail label={copy.presence} value={copy.presenceValues[profile.status]} />
               {profile.role ? <View style={styles.role}><Text style={styles.roleText}>{profile.role}</Text></View> : null}
-              <Text style={styles.note}>Nicknames, roles and presence are context only. They never affect trust, access or encryption keys.</Text>
+              <Text style={styles.note}>{copy.contextNote}</Text>
             </View>
             <View style={styles.section}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>Identity Proof</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>{copy.proof}</Text>
               {locator ? (
                 <>
                   {directVerification ? (
                     verificationLoading ? (
                       <>
-                        <Text style={styles.proofTitle}>Loading safety number…</Text>
-                        <Text style={styles.note}>Veil is checking this exact Direct route against native authenticated state.</Text>
+                        <Text style={styles.proofTitle}>{copy.loading}</Text>
+                        <Text style={styles.note}>{copy.loadingNote}</Text>
                       </>
                     ) : verification ? (
                       <>
@@ -337,23 +341,23 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
                           verification.state === "identity_changed" && styles.proofUnavailable,
                         ]}>
                           {verification.state === "verified_on_this_device"
-                            ? "Verified on this device"
+                            ? copy.verified
                             : verification.state === "identity_changed"
-                              ? "Identity changed"
-                              : "Not compared"}
+                              ? copy.changed
+                              : copy.notCompared}
                         </Text>
                         <Text style={styles.note}>
                           {verification.state === "identity_changed"
-                            ? "The account keys no longer match the identity previously trusted on this device. Do not continue until you verify the person through another trusted channel."
+                            ? copy.changedNote
                             : verification.state === "verified_on_this_device"
-                              ? "You explicitly compared this account-v2 safety number for the exact server and account on this device."
-                              : "Compare this safety number with the person through another trusted channel. The server cannot make two different account key pairs produce the same number."}
+                              ? copy.verifiedNote
+                              : copy.compareNote}
                         </Text>
                         <Text selectable style={styles.fingerprintEmoji}>{verification.fingerprintEmoji}</Text>
-                        <Detail label="Account-v2 safety number" value={verification.fingerprintHex.match(/.{1,4}/g)?.join(" ") ?? verification.fingerprintHex} mono />
+                        <Detail label={copy.safetyNumber} value={verification.fingerprintHex.match(/.{1,4}/g)?.join(" ") ?? verification.fingerprintHex} mono />
                         <View
                           accessible
-                          accessibilityLabel="Account-v2 verification QR code"
+                          accessibilityLabel={copy.qrLabel}
                           testID="identity-verification-qr-container"
                           style={styles.qrCard}
                         >
@@ -367,33 +371,35 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
                             backgroundColor="#ffffff"
                           />
                         </View>
-                        <Text style={styles.note}>Show this QR code on one device and scan it from the other. Veil accepts only the exact current account-v2 identity.</Text>
+                        <Text style={styles.note}>{copy.qrNote}</Text>
                         {verification.state !== "verified_on_this_device" ? (
                           <>
                             <Pressable
                               testID="scan-identity-verification"
                               accessibilityRole="button"
-                              accessibilityLabel="Scan identity QR code"
+                              accessibilityLabel={copy.scan}
+                              accessibilityState={{ disabled: scannerOpening || scannerBusy || verificationConfirming, busy: scannerOpening || scannerBusy }}
                               disabled={scannerOpening || scannerBusy || verificationConfirming}
                               onPress={openScanner}
                               style={[styles.verifyButton, (scannerOpening || scannerBusy || verificationConfirming) && styles.verifyButtonDisabled]}
                             >
                               <ScanLine size={17} strokeWidth={2.4} color="white" />
                               <Text style={styles.verifyButtonText}>
-                                {scannerOpening ? "Opening camera…" : scannerBusy ? "Checking QR code…" : "Scan identity QR"}
+                                {scannerOpening ? copy.cameraOpening : scannerBusy ? copy.qrChecking : copy.scan}
                               </Text>
                             </Pressable>
                             <Pressable
                               testID="confirm-identity-verification"
                               accessibilityRole="button"
-                              accessibilityLabel="I compared this safety number"
+                              accessibilityLabel={copy.confirmLabel}
+                              accessibilityState={{ disabled: verificationConfirming || scannerOpening || scannerBusy, busy: verificationConfirming }}
                               disabled={verificationConfirming || scannerOpening || scannerBusy}
                               onPress={confirmVerification}
                               style={[styles.compareButton, (verificationConfirming || scannerOpening || scannerBusy) && styles.verifyButtonDisabled]}
                             >
                               <Check size={16} strokeWidth={2.4} color={c.accent} />
                               <Text style={styles.compareButtonText}>
-                                {verificationConfirming ? "Confirming…" : verification.state === "identity_changed" ? "I compared the new identity" : "I compared this number"}
+                                {verificationConfirming ? copy.confirming : verification.state === "identity_changed" ? copy.comparedNew : copy.compared}
                               </Text>
                             </Pressable>
                           </>
@@ -404,46 +410,46 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
                             {cameraPermission?.canAskAgain === false ? (
                               <Pressable
                                 accessibilityRole="button"
-                                accessibilityLabel="Open camera settings"
+                                accessibilityLabel={copy.cameraSettings}
                                 onPress={() => { void Linking.openSettings(); }}
                                 style={styles.settingsButton}
                               >
-                                <Text style={styles.settingsButtonText}>Open camera settings</Text>
+                                <Text style={styles.settingsButtonText}>{copy.cameraSettings}</Text>
                               </Pressable>
                             ) : null}
                           </>
                         ) : null}
-                        {verificationFailed ? <Text accessibilityRole="alert" style={styles.proofUnavailable}>Confirmation was not recorded. Reopen this identity and compare again.</Text> : null}
+                        {verificationFailed ? <Text accessibilityRole="alert" style={styles.proofUnavailable}>{copy.confirmationFailed}</Text> : null}
                       </>
                     ) : (
                       <>
-                        <Text style={styles.proofUnavailable}>Safety number unavailable</Text>
-                        <Text accessibilityRole={verificationFailed ? "alert" : undefined} style={styles.note}>The exact native Direct route is not currently available. No verification claim is shown.</Text>
+                        <Text style={styles.proofUnavailable}>{copy.safetyUnavailable}</Text>
+                        <Text accessibilityRole={verificationFailed ? "alert" : undefined} style={styles.note}>{copy.safetyUnavailableNote}</Text>
                       </>
                     )
                   ) : (
                     <>
-                      <Text style={styles.proofTitle}>Not compared</Text>
-                      <Text style={styles.note}>This exact origin-scoped identity was observed through the authenticated server (service-mediated TOFU). It is not verified on this device.</Text>
+                      <Text style={styles.proofTitle}>{copy.notCompared}</Text>
+                      <Text style={styles.note}>{copy.observedNote}</Text>
                     </>
                   )}
-                  <Detail label="Server origin" value={locator.canonicalServerOrigin} mono />
-                  <Detail label="Account ID" value={locator.userId} mono />
-                  <Detail label="Observed identity key" value={shortKey!} mono />
+                  <Detail label={copy.origin} value={locator.canonicalServerOrigin} mono />
+                  <Detail label={copy.accountId} value={locator.userId} mono />
+                  <Detail label={copy.observedKey} value={shortKey!} mono />
                 </>
               ) : (
                 <>
-                  <Text style={styles.proofUnavailable}>Identity unavailable</Text>
-                  <Text style={styles.note}>Veil has no authenticated origin, account and identity-key locator for this entry. No trust claim is shown.</Text>
+                  <Text style={styles.proofUnavailable}>{copy.unavailable}</Text>
+                  <Text style={styles.note}>{copy.unavailableNote}</Text>
                 </>
               )}
             </View>
-            {onMessage && locator ? <Pressable style={styles.message} accessibilityRole="button" onPress={() => onMessage(profile)}><Text style={styles.messageText}>Message</Text></Pressable> : null}
+            {onMessage && locator ? <Pressable style={styles.message} accessibilityRole="button" onPress={() => onMessage(profile)}><Text style={styles.messageText}>{copy.message}</Text></Pressable> : null}
           </ScrollView>
       </View>
         {scannerOpen && cameraPermission?.granted ? (
           <VeilSheet c={c} reduceMotion={localMotion} onClose={dismissScanner}
-            closeLabel="Close QR scanner" style={{height:'100%'}}>
+            closeLabel={copy.closeScanner} style={{height:'100%'}}>
             <View style={styles.scannerModal}>
               <CameraView
                 testID="identity-qr-camera"
@@ -453,7 +459,7 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
                 onBarcodeScanned={scanIdentityQr}
                 onMountError={() => {
                   dismissScanner();
-                  setScannerError("The camera could not start. You can still compare the safety number manually.");
+                  setScannerError(copy.cameraFailed);
                 }}
               />
               <View pointerEvents="none" style={styles.scannerShade} />
@@ -468,11 +474,11 @@ export const IdentityIslandSheet: React.FC<Props> = ({ profile, contextLabel, re
                   },
                 ]}
               >
-                <Text accessibilityRole="header" style={styles.scannerTitle}>Scan identity QR</Text>
+                <Text accessibilityRole="header" style={styles.scannerTitle}>{copy.scan}</Text>
 
               </View>
               <View pointerEvents="none" style={[styles.scannerInstructions, { paddingBottom: insets.bottom + spacing.lg }]}>
-                <Text style={styles.scannerInstructionsText}>{"Center the QR code shown on the other person's Veil device. The camera closes after one scan."}</Text>
+                <Text style={styles.scannerInstructionsText}>{copy.scannerInstructions}</Text>
               </View>
             </View>
           </VeilSheet>

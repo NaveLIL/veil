@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { demoTranslations } from './demoCopy';
 import React from 'react';
 import { VeilSheet } from './VeilSheet';
 import {
@@ -25,10 +27,11 @@ export function AttachmentPicker({
   onClose: () => void;
   returnFocus?: number;
 }) {
+  const copy = useLocalizedCopy(demoTranslations);
   const focus = useModalAccessibility(true, returnFocus);
   return (
     <VeilSheet c={c} reduceMotion={reduceMotion} onClose={onClose} onShow={focus.onShow}
-      closeLabel="Закрыть выбор вложения" style={{ maxHeight: '75%' }}>
+      closeLabel={copy.closeAttachments} style={{ maxHeight: '75%' }}>
         <SafeAreaView
           edges={['bottom']}
           style={[styles.panel, { backgroundColor: c.bg, borderColor: c.line }]}
@@ -40,19 +43,16 @@ export function AttachmentPicker({
               accessibilityRole="header"
               style={[styles.title, styles.flex, { color: c.text }]}
             >
-              Вложение
-            </Text>
+              {copy.attachment}</Text>
           </View>
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={[styles.body, { color: c.muted }]}>
-              Демо-источник. Выбираем встроенную иллюстрацию или пример файла;
-              галерея, чтение файлов и настоящая отправка ещё не подключены.
-            </Text>
+              {copy.attachmentNote}</Text>
             {designAttachments.map((asset) => (
               <Button
                 key={asset.kind}
                 label={
-                  asset.kind === 'image' ? 'Демо-изображение' : 'Демо-файл'
+                  asset.kind === 'image' ? copy.demoImage : copy.demoFile
                 }
                 c={c}
                 onPress={() => onChoose(asset)}
@@ -76,10 +76,11 @@ export function AttachmentViewer({
   onClose: () => void;
   returnFocus?: number;
 }) {
+  const copy = useLocalizedCopy(demoTranslations);
   const focus = useModalAccessibility(true, returnFocus);
   return (
     <VeilSheet c={c} reduceMotion={reduceMotion} onClose={onClose} onShow={focus.onShow}
-      closeLabel="Закрыть изображение" style={{ height: '100%' }}>
+      closeLabel={copy.closeImage} style={{ height: '100%' }}>
       <SafeAreaView
         style={[styles.viewer, { backgroundColor: c.bg }]}
       >
@@ -110,8 +111,7 @@ export function AttachmentViewer({
           )}
         </View>
         <Text style={[styles.foot, { color: c.muted }]}>
-          Встроенная иллюстрация · демо
-        </Text>
+          {copy.illustrationNote}</Text>
       </SafeAreaView>
     </VeilSheet>
   );

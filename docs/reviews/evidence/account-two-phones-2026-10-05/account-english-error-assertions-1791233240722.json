@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-05T20:47:20.722Z",
+  "status": "passed",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "privateContentRecorded": false,
+  "applicationSourceChanged": false,
+  "sourceReceipts": [
+    "account-english-error-1791233169299.json",
+    "account-public-probe-phone-a-1791233103977.json"
+  ],
+  "fontScale": "2.0",
+  "publicCode": "VEIL-NODE-004",
+  "actualPrimaryAction": "Unlock local account",
+  "actualFocusChecks": 2,
+  "inspectedTargets": [
+    {
+      "label": "Unlock local account",
+      "widthDp": 312,
+      "heightDp": 52
+    },
+    {
+      "label": "Import invitation from clipboard",
+      "widthDp": 312,
+      "heightDp": 52
+    }
+  ],
+  "readyControlsAbsent": true,
+  "originalSettingsRestored": true,
+  "metroListenersAtFinalCheck": 0,
+  "adbReverseEmptyAtFinalCheck": true,
+  "limitation": "One public English error/200% font/bound TalkBack path and immediate ordinary recovery; no sent/unknown/network-during-send or sustained reconnect proof. Native coarse code not reclassified from the known test outage."
+}

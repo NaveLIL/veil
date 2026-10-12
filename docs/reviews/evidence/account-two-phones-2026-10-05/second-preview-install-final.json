@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-05T19:23:51.184Z",
+  "device": "phone-b",
+  "package": "io.veil.mobile.designpreview",
+  "artifactSha256": "2d4f51f63ab902b179e3f85c596120e6b616bc5952bc38188fa4562876341652",
+  "expectedSha256": "2d4f51f63ab902b179e3f85c596120e6b616bc5952bc38188fa4562876341652",
+  "installedArtifactMatches": true,
+  "appDataRead": false,
+  "privateContentRecorded": false
+}

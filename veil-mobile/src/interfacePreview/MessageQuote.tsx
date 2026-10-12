@@ -4,6 +4,8 @@ import { Reply, X } from 'lucide-react-native';
 import { geometry, Palette, typography } from './appearance';
 import type { TimelineConversation } from './conversationContract';
 import { IconButton } from './Primitives';
+import { useLocalizedCopy } from './localization';
+import { productTranslations, messageTranslations } from './productCopy';
 
 export function MessageQuote({
   chat,
@@ -20,13 +22,15 @@ export function MessageQuote({
   onDismiss?: () => void;
   compact?: boolean;
 }) {
+  const copy = useLocalizedCopy(productTranslations);
+  const messageCopy = useLocalizedCopy(messageTranslations);
   const original = chat.messages.find((m) => m.id === id);
-  const name = original?.own ? 'Вы' : (original?.author ?? chat.name);
+  const name = original?.own ? copy.you : (original?.author ?? chat.name);
   const text = !original
-    ? 'Оригинал недоступен'
+    ? copy.originalUnavailable
     : original.deleted
-      ? 'Сообщение удалено'
-      : original.text || original.attachment?.name || 'Вложение';
+      ? messageCopy.deleted
+      : original.text || original.attachment?.name || copy.attachment;
   return (
     <View
       style={[
@@ -40,7 +44,7 @@ export function MessageQuote({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Перейти к оригиналу: ${name}. ${text}`}
+        accessibilityLabel={copy.quoteTarget(name, text)}
         onPress={onPress}
         style={[styles.link, compact && styles.compactLink]}
       >
@@ -60,7 +64,7 @@ export function MessageQuote({
       {onDismiss && (
         <IconButton
           icon={X}
-          label="Отменить ответ"
+          label={copy.cancelReply}
           color={c.accent}
           onPress={onDismiss}
         />

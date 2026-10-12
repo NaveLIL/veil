@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { productTranslations } from './productCopy';
 import React, { useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ChevronDown } from 'lucide-react-native';
@@ -8,7 +10,7 @@ export function FloatingProfile({
   c,
   profile,
   onOpen,
-  caption = "Ваш профиль · демо",
+  caption,
   avatar,
 }: {
   c: Palette;
@@ -17,6 +19,7 @@ export function FloatingProfile({
   avatar?: React.ReactNode;
   onOpen: (handle?: number) => void;
 }) {
+  const copy = useLocalizedCopy(productTranslations);
   const trigger = useRef<View>(null);
   const focus = useAccessibilityFocus();
   return (
@@ -30,7 +33,7 @@ export function FloatingProfile({
       <Pressable
         ref={trigger}
         accessibilityRole="button"
-        accessibilityLabel="Раскрыть свой профиль"
+        accessibilityLabel={copy.expandProfile}
         onPress={() => onOpen(focus.remember(trigger))}
         style={({ pressed }) => [styles.summary, pressed && styles.pressed]}
       >
@@ -43,7 +46,7 @@ export function FloatingProfile({
             {profile.name}
           </Text>
           <Text style={[styles.caption, { color: c.muted }]}>
-            {caption}
+            {caption ?? copy.demoProfile}
           </Text>
         </View>
         <ChevronDown size={18} color={c.muted} />

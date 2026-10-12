@@ -1,0 +1,55 @@
+{
+  "schema": "veil.approved-onboarding.local-artifacts.v1",
+  "at": "2026-10-05T18:11:58.649Z",
+  "baseCommit": "ac5229522a4d482fa3382050008211bd70edbc82",
+  "sourceSnapshotSha256": "ffb0f6db3cba0776b721b8a7dd06ba554501f6e88c61e2978fa294ffe56f5a45",
+  "uncommittedSourceSnapshot": true,
+  "artifacts": [
+    {
+      "mode": "account",
+      "package": "io.veil.mobile.tester",
+      "file": "Veil-Tester-approved-onboarding.apk",
+      "sha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+      "bytes": 98256638,
+      "installedOnAuthorizedDevice": true,
+      "installedSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a"
+    },
+    {
+      "mode": "design",
+      "package": "io.veil.mobile.designpreview",
+      "file": "Veil-Design-approved-onboarding.apk",
+      "sha256": "2d4f51f63ab902b179e3f85c596120e6b616bc5952bc38188fa4562876341652",
+      "bytes": 39575286,
+      "installedOnAuthorizedDevice": true,
+      "installedSha256": "2d4f51f63ab902b179e3f85c596120e6b616bc5952bc38188fa4562876341652"
+    }
+  ],
+  "versionCode": 2026100514,
+  "productionSigningChanged": false,
+  "published": false,
+  "device": {
+    "model": "SM-S911B",
+    "android": 16,
+    "widthPx": 1080,
+    "heightPx": 2340,
+    "density": 480
+  },
+  "automatic": {
+    "jest": {
+      "tests": 441,
+      "suites": 70
+    },
+    "nativeRecoveryPerVariant": {
+      "tests": 95,
+      "suites": 9,
+      "variants": [
+        "debug",
+        "release"
+      ]
+    }
+  },
+  "notes": [
+    "Device evidence applies only to the explicitly recorded public flows and isolated fixtures.",
+    "Protected recovery creation/restoration and fresh Direct interoperability are not inferred."
+  ]
+}

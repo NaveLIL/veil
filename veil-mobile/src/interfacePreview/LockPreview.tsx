@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { demoTranslations } from './demoCopy';
 import React from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { LockKeyhole } from 'lucide-react-native';
@@ -9,6 +11,7 @@ type Props = {
   onClose: () => void;
 };
 export function LockPreview({ c, animatedStyle, onClose }: Props) {
+  const copy = useLocalizedCopy(demoTranslations);
   return (
     <Animated.View style={[styles.lockScreen, animatedStyle]}>
       <View
@@ -27,8 +30,7 @@ export function LockPreview({ c, animatedStyle, onClose }: Props) {
         </Label>
         <LockKeyhole size={18} color={c.muted} />
         <Label color={c.muted} style={styles.centered}>
-          Предпросмотр блокировки
-        </Label>
+          {copy.lockPreview}</Label>
         <View style={[styles.pinPreview, { borderColor: c.line }]}>
           <Label color={c.muted}>● ● ● ● ● ●</Label>
         </View>
@@ -45,10 +47,9 @@ export function LockPreview({ c, animatedStyle, onClose }: Props) {
             </View>
           ))}
         </View>
-        <Button label="Вернуться в макет" onPress={onClose} c={c} />
+        <Button label={copy.backToPreview} onPress={onClose} c={c} />
         <Label color={c.muted} style={styles.smallCentered}>
-          Демо · PIN не требуется
-        </Label>
+          {copy.noPin}</Label>
       </View>
     </Animated.View>
   );

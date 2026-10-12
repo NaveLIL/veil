@@ -1,6 +1,7 @@
+import { recoveryNoticeCopy } from '../../presentation/copy/recovery';
 import React, { useEffect } from "react";
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { Animated, TextInput } from "react-native";
 
 import OnboardingScreen from "../OnboardingScreen";
@@ -57,6 +58,9 @@ jest.mock("react-native-svg", () => {
     Polygon: VectorNode,
     Polyline: VectorNode,
     Rect: VectorNode,
+    Defs: VectorNode,
+    RadialGradient: VectorNode,
+    Stop: VectorNode,
   };
 });
 
@@ -95,6 +99,7 @@ function deferred<T>() {
 describe("native-only identity welcome", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockBeginSetup.mockReset();
     resetIdentitySetupStoreForTests();
     useIdentitySetupStore.setState({ nativeReconciliation: "ready" });
   });
@@ -111,8 +116,8 @@ describe("native-only identity welcome", () => {
 
     expect(timing).not.toHaveBeenCalled();
     expect(view.UNSAFE_queryAllByType(TextInput)).toHaveLength(0);
-    expect(view.getByTestId("brand-phase-shift-mark")).toBeTruthy();
-    expect(view.getByTestId("identity-setup-create")).toHaveStyle({ minHeight: 72 });
+    expect(view.getByTestId("brand-phase-shift-mark", { includeHiddenElements: true })).toBeTruthy();
+    expect(view.getByTestId("identity-setup-create")).toHaveStyle({ minHeight: 52 });
     expect(view.getByText(/Тестовая сборка/)).toBeTruthy();
     timing.mockRestore();
   });
@@ -139,12 +144,16 @@ describe("native-only identity welcome", () => {
 
   it("treats restore cancellation as no state change", async () => {
     const onVerifyIdentity = jest.fn<() => Promise<"unknown">>().mockResolvedValue("unknown");
-    mockBeginSetup.mockResolvedValue("user_cancelled");
+    const attempt = deferred<NativeIdentitySetupResult>();
+    mockBeginSetup.mockReturnValueOnce(attempt.promise);
     const view = render(<SetupHarness onVerifyIdentity={onVerifyIdentity} />);
 
     fireEvent.press(view.getByTestId("identity-setup-restore"));
 
-    await waitFor(() => expect(view.queryByTestId("identity-setup-loading")).toBeNull());
+    expect(view.getByTestId("identity-setup-loading")).toBeTruthy();
+    await act(async () => { attempt.resolve("user_cancelled"); });
+    expect(useIdentitySetupStore.getState().activeMode).toBeNull();
+    expect(view.queryByTestId("identity-setup-loading")).toBeNull();
     expect(onVerifyIdentity).not.toHaveBeenCalled();
     expect(view.queryByTestId("identity-setup-error")).toBeNull();
   });
@@ -158,7 +167,7 @@ describe("native-only identity welcome", () => {
 
     await waitFor(() => expect(view.getByTestId("identity-setup-error")).toBeTruthy());
     expect(view.getByText(
-      "Setup was cancelled. If a new recovery phrase was shown, it was not committed and must be destroyed before trying again.",
+      recoveryNoticeCopy("Setup was cancelled. If a new recovery phrase was shown, it was not committed and must be destroyed before trying again.", 'ru'),
     )).toBeTruthy();
     expect(view.queryByTestId("public-failure-code-v1")).toBeNull();
     expect(onVerifyIdentity).not.toHaveBeenCalled();
@@ -173,7 +182,7 @@ describe("native-only identity welcome", () => {
 
     await waitFor(() => expect(view.getByTestId("identity-setup-error")).toBeTruthy());
     expect(view.getByText(
-      "Secure setup was interrupted and Veil verified that no local identity was committed. Any new recovery phrase from that attempt is invalid and must be destroyed before starting again.",
+      recoveryNoticeCopy("Secure setup was interrupted and Veil verified that no local identity was committed. Any new recovery phrase from that attempt is invalid and must be destroyed before starting again.", 'ru'),
     )).toBeTruthy();
     expect(view.getByTestId("public-failure-code-v1").props.children).toBe("VEIL-SETUP-002");
     expect(onVerifyIdentity).toHaveBeenCalledTimes(1);
@@ -188,7 +197,7 @@ describe("native-only identity welcome", () => {
 
     await waitFor(() => expect(view.getByTestId("identity-setup-error")).toBeTruthy());
     expect(view.getByText(
-      "Secure setup was interrupted, but Veil could not verify whether the local identity was committed. Keep any recovery phrase, close and reopen Veil, and do not start setup again until the local account check finishes.",
+      recoveryNoticeCopy("Secure setup was interrupted, but Veil could not verify whether the local identity was committed. Keep any recovery phrase, close and reopen Veil, and do not start setup again until the local account check finishes.", 'ru'),
     )).toBeTruthy();
     expect(view.getByTestId("identity-setup-error").props).toMatchObject({
       accessibilityRole: "alert",
@@ -207,9 +216,9 @@ describe("native-only identity welcome", () => {
 
     await waitFor(() => expect(view.getByTestId("identity-setup-error")).toBeTruthy());
     expect(view.getByText(
-      "Secure restore was interrupted and Veil verified that no local identity was committed. Keep your existing recovery phrase and reopen Veil before trying again.",
+      recoveryNoticeCopy("Secure restore was interrupted and Veil verified that no local identity was committed. Keep your existing recovery phrase and reopen Veil before trying again.", 'ru'),
     )).toBeTruthy();
-    expect(view.queryByText(/must be destroyed/i)).toBeNull();
+    expect(within(view.getByTestId('identity-recovery-notice')).queryByText(/уничтож/i)).toBeNull();
     expect(view.getByTestId("identity-setup-create").props.accessibilityState.disabled).toBe(true);
     expect(view.getByTestId("identity-setup-restore").props.accessibilityState.disabled).toBe(true);
   });
@@ -237,9 +246,9 @@ describe("native-only identity welcome", () => {
     await waitFor(() => expect(view.getByTestId("identity-setup-error")).toBeTruthy());
     expect(onVerifyIdentity).toHaveBeenCalledTimes(1);
     expect(view.getByTestId("public-failure-code-v1").props.children).toBe("VEIL-SETUP-002");
-    expect(view.getByText(/even if the local vault is currently absent, keep any new recovery phrase/i))
+    expect(view.getByText(/Даже если локальное хранилище пока отсутствует, сохраните новую фразу/i))
       .toBeTruthy();
-    expect(view.queryByText(/must be destroyed/i)).toBeNull();
+    expect(within(view.getByTestId('identity-recovery-notice')).queryByText(/уничтож/i)).toBeNull();
     expect(view.getByTestId("identity-setup-create").props.accessibilityState.disabled).toBe(true);
   });
 
@@ -254,7 +263,7 @@ describe("native-only identity welcome", () => {
     expect(onVerifyIdentity).toHaveBeenCalledTimes(1);
     expect(view.getByTestId("public-failure-code-v1").props.children).toBe("VEIL-SETUP-002");
     expect(view.queryByText(/private native diagnostic/i)).toBeNull();
-    expect(view.getByText(/keep your existing recovery phrase/i)).toBeTruthy();
+    expect(view.getByText(/Сохраните существующую фразу/i)).toBeTruthy();
   });
 
   it("preserves the result across unmount and resumes verification after remount", async () => {
@@ -278,7 +287,7 @@ describe("native-only identity welcome", () => {
     const remounted = render(<SetupHarness onVerifyIdentity={foregroundVerifier} />);
     await waitFor(() => expect(foregroundVerifier).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(remounted.getByTestId("identity-setup-error")).toBeTruthy());
-    expect(remounted.getByText(/any new recovery phrase from that attempt is invalid/i))
+    expect(remounted.getByText(/Новая фраза этой попытки недействительна/i))
       .toBeTruthy();
   });
 
@@ -293,7 +302,7 @@ describe("native-only identity welcome", () => {
 
     await waitFor(() => expect(view.getByTestId("identity-setup-error")).toBeTruthy());
     expect(view.getByText(
-      "Native setup reported completion, but Veil could not verify the encrypted local account. Keep the recovery phrase, close and reopen Veil, and do not start setup again yet.",
+      recoveryNoticeCopy("Native setup reported completion, but Veil could not verify the encrypted local account. Keep the recovery phrase, close and reopen Veil, and do not start setup again yet.", 'ru'),
     )).toBeTruthy();
     expect(view.queryByText(/runtime internals/i)).toBeNull();
     expect(view.getByTestId("identity-setup-create").props.accessibilityState.disabled).toBe(true);

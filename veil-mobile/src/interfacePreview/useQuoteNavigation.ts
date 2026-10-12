@@ -11,6 +11,9 @@ import { DemoChat, DemoMessage } from './model';
 import { QuoteJump } from './useMessageInteractions';
 
 /** Load by ID, seek using measured rows, then confirm visibility before highlighting. */
+import { useLocalizedCopy } from './localization';
+import { productTranslations } from './productCopy';
+
 export function useQuoteNavigation({
   chat,
   messages,
@@ -34,6 +37,8 @@ export function useQuoteNavigation({
   report?: (text: string) => void;
   reduceMotion: boolean;
 }) {
+  const copy = useLocalizedCopy(productTranslations);
+  const currentCopy = useRef(copy); currentCopy.current = copy;
   const [highlight, setHighlight] = useState<string | null>(null);
   const [request, setRequest] = useState(0);
   const pending = useRef<{ id: string; attempts: number } | null>(null);
@@ -69,7 +74,7 @@ export function useQuoteNavigation({
     clear();
     const index = chat.messages.findIndex((m) => m.id === jump.messageId);
     if (index < 0) {
-      report?.('Оригинал недоступен в этой истории');
+      report?.(currentCopy.current.originalMissing);
       return;
     }
     following.current = false;
@@ -100,7 +105,7 @@ export function useQuoteNavigation({
         if (!pending.current) return;
         if (++target.attempts > 12) {
           pending.current = null;
-          report?.('Не удалось показать оригинал. Попробуйте ещё раз.');
+          report?.(currentCopy.current.originalSeekFailed);
           return;
         }
         list.current?.scrollToIndex({

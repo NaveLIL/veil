@@ -1,4 +1,6 @@
 import React from 'react';
+import { useLocalizedCopy } from './localization';
+import { productTranslations } from './productCopy';
 import {
   Platform,
   Pressable,
@@ -145,6 +147,7 @@ export function Stepper({
   onPlus: () => void;
   c: Palette;
 }) {
+  const copy = useLocalizedCopy(productTranslations);
   return (
     <View style={[styles.settingRow, { borderBottomColor: c.line }]}>
       <View style={styles.flex}>
@@ -155,13 +158,13 @@ export function Stepper({
       </View>
       <Button
         label="−"
-        accessibilityLabel={`Уменьшить: ${label}, сейчас ${value}`}
+        accessibilityLabel={copy.decrease(label, value)}
         onPress={onMinus}
         c={c}
       />
       <Button
         label="+"
-        accessibilityLabel={`Увеличить: ${label}, сейчас ${value}`}
+        accessibilityLabel={copy.increase(label, value)}
         onPress={onPlus}
         c={c}
       />

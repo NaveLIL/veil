@@ -1,0 +1,571 @@
+{
+  "at": "2026-10-05T19:04:32.553Z",
+  "device": "phone-b",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "method": "60-second public readiness observation following explicit manual reconnect; no automatic action or native state override",
+  "privateContentRecorded": false,
+  "states": [
+    {
+      "at": "2026-10-05T19:04:42.342Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:04:54.990Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:05:07.597Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:05:20.215Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:05:32.809Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:05:45.409Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:05:58.052Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    }
+  ],
+  "stableDirectory": true,
+  "status": "passed"
+}

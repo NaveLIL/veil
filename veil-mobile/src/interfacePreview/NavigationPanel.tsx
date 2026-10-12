@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { demoTranslations } from './demoCopy';
 import React, { useRef } from 'react';
 import {
   Animated,
@@ -50,6 +52,7 @@ export function NavigationPanel({
   enterChat,
   animatedStyle,
 }: Props) {
+  const copy = useLocalizedCopy(demoTranslations);
   const chatsRef = useRef<FlatList<DemoChat>>(null);
   const listOffset = useRef(0);
   const searchRef = useRef<TextInput>(null);
@@ -66,7 +69,7 @@ export function NavigationPanel({
         >
           <DockItem
             icon={MessageCircle}
-            label="Сообщения"
+            label={copy.messages}
             selected={destination === 'messages'}
             onPress={() => {
               setDestination('messages');
@@ -82,7 +85,7 @@ export function NavigationPanel({
             {demoSpaces.map((item) => (
               <DockItem
                 key={item.id}
-                label={`Пространство ${item.name}`}
+                label={copy.space(item.name)}
                 initials={item.initials}
                 selected={destination === item.id}
                 onPress={() => setDestination(item.id)}
@@ -104,7 +107,7 @@ export function NavigationPanel({
                 {newChat && (
                   <IconButton
                     icon={ArrowLeft}
-                    label="Закрыть новый чат"
+                    label={copy.closeNewChat}
                     color={c.text}
                     onPress={() => setNewChat(false)}
                   />
@@ -114,11 +117,11 @@ export function NavigationPanel({
                   style={[styles.heading, styles.flex]}
                   numberOfLines={1}
                 >
-                  {newChat ? 'Новый чат' : 'Сообщения'}
+                  {newChat ? copy.newChat : copy.messages}
                 </Label>
                 <IconButton
                   icon={Search}
-                  label="Поиск чатов"
+                  label={copy.searchChats}
                   color={c.muted}
                   onPress={() => {
                     if (searchVisible) setQuery('');
@@ -129,7 +132,7 @@ export function NavigationPanel({
                 {!newChat && (
                   <IconButton
                     icon={Plus}
-                    label="Начать новый демо-чат"
+                    label={copy.startChat}
                     color={c.accent}
                     onPress={() => {
                       setNewChat(true);
@@ -147,8 +150,8 @@ export function NavigationPanel({
                     ref={searchRef}
                     value={query}
                     onChangeText={setQuery}
-                    accessibilityLabel="Найти демо-чат по имени или username"
-                    placeholder="Имя или username"
+                    accessibilityLabel={copy.findChat}
+                    placeholder={copy.findPlaceholder}
                     placeholderTextColor={c.muted}
                     style={[styles.searchInput, { color: c.text }]}
                     autoCorrect={false}
@@ -156,7 +159,7 @@ export function NavigationPanel({
                   {query.length > 0 && (
                     <IconButton
                       icon={X}
-                      label="Очистить поиск"
+                      label={copy.clearSearch}
                       color={c.muted}
                       onPress={() => setQuery('')}
                     />
@@ -183,7 +186,7 @@ export function NavigationPanel({
                 ListEmptyComponent={
                   <View style={styles.empty}>
                     <Search size={28} color={c.muted} />
-                    <Label color={c.text}>Ничего не найдено</Label>
+                    <Label color={c.text}>{copy.noMatches}</Label>
                   </View>
                 }
                 renderItem={({ item }) => {
@@ -193,15 +196,14 @@ export function NavigationPanel({
                     <DirectoryRow c={c} id={item.id} name={item.name} time={latest?.time}
                       unread={item.unread} hasDraft={!!draft} group={item.kind === 'group'}
                       avatar={<Avatar chat={item} />} onOpen={enterChat}
-                      preview={draft ? `Черновик: ${draft}` : latest
-                        ? `${latest.own ? 'Вы: ' : latest.author ? `${latest.author}: ` : ''}${latest.deleted ? 'Сообщение удалено' : latest.text || latest.attachment?.name || 'Сообщение'}`
-                        : 'Начать разговор'} />
+                      preview={draft ? copy.draft(draft) : latest
+                        ? `${latest.own ? copy.youPrefix : latest.author ? `${latest.author}: ` : ''}${latest.deleted ? copy.deleted : latest.text || latest.attachment?.name || copy.message}`
+                        : copy.startConversation} />
                   );
                 }}
                 ListFooterComponent={
                   <Label color={c.muted} style={styles.footer}>
-                    Личные и групповые чаты · демо
-                  </Label>
+                    {copy.directoryFooter}</Label>
                 }
               />
             </>
@@ -225,13 +227,13 @@ export function NavigationPanel({
                     channels.length > 0 && (
                       <View key={category}>
                         <Label color={c.muted} style={styles.sectionLabel}>
-                          {category}
+                          {category === 'ОБЩЕНИЕ' ? copy.socialCategory : copy.projectCategory}
                         </Label>
                         {channels.map((item) => (
                           <Pressable
                             key={item.id}
                             accessibilityRole="button"
-                            accessibilityLabel={`Открыть канал ${item.name}`}
+                            accessibilityLabel={copy.openChannel(item.name)}
                             onPress={() => enterChat(item.id)}
                             style={({ pressed }) => [
                               styles.channelRow,
@@ -257,8 +259,7 @@ export function NavigationPanel({
                   );
                 })}
                 <Label color={c.muted} style={styles.footer}>
-                  Демо-пространство · вымышленные данные
-                </Label>
+                  {copy.spaceFooter}</Label>
               </ScrollView>
             </>
           ) : null}

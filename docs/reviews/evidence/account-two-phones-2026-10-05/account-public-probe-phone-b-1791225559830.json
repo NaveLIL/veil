@@ -1,0 +1,1237 @@
+{
+  "at": "2026-10-05T18:39:05.216Z",
+  "device": "phone-b",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "talkBackRequested": false,
+  "privateContentRecorded": false,
+  "talkBackBound": false,
+  "touchExploration": false,
+  "records": [
+    {
+      "op": "click",
+      "label": "Найти контакт",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            32,
+            64,
+            2097152,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": false,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1824][901,1907]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1952][1227,2024]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Точное имя пользователя",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": true,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            32768,
+            2097152,
+            16908342,
+            16908372
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": false,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1159][901,1242]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1287][1227,1359]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "query",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": true,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            256,
+            512,
+            32768,
+            131072,
+            2097152,
+            16908342,
+            16908372
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1159][901,1242]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1287][1227,1359]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Найти пользователя",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": true,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            256,
+            512,
+            32768,
+            131072,
+            2097152,
+            16908342,
+            16908372
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пользователь не найден",
+          "class": "android.view.View",
+          "bounds": "[401,1123][1039,1206]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Проверьте точное написание username и повторите поиск.",
+          "class": "android.widget.TextView",
+          "bounds": "[162,1251][1280,1395]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "state",
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": true,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            256,
+            512,
+            32768,
+            131072,
+            2097152,
+            16908342,
+            16908372
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пользователь не найден",
+          "class": "android.view.View",
+          "bounds": "[401,1123][1039,1206]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Проверьте точное написание username и повторите поиск.",
+          "class": "android.widget.TextView",
+          "bounds": "[162,1251][1280,1395]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "back",
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": true,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            256,
+            512,
+            32768,
+            131072,
+            2097152,
+            16908342,
+            16908372
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пользователь не найден",
+          "class": "android.view.View",
+          "bounds": "[401,1788][1039,1871]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Проверьте точное написание username и повторите поиск.",
+          "class": "android.widget.TextView",
+          "bounds": "[162,1916][1280,2060]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "state",
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": true,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            2,
+            4,
+            8,
+            16,
+            32,
+            64,
+            256,
+            512,
+            32768,
+            131072,
+            2097152,
+            16908342,
+            16908372
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пользователь не найден",
+          "class": "android.view.View",
+          "bounds": "[401,1788][1039,1871]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Проверьте точное написание username и повторите поиск.",
+          "class": "android.widget.TextView",
+          "bounds": "[162,1916][1280,2060]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "passed",
+  "settingsRestored": true
+}

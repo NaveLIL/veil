@@ -1,0 +1,664 @@
+{
+  "at": "2026-10-05T19:32:40.760Z",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "talkBackRequested": false,
+  "privateContentRecorded": false,
+  "systemReduceMotionRequested": false,
+  "talkBackBound": false,
+  "touchExploration": false,
+  "records": [
+    {
+      "op": "unlockIfNeeded",
+      "ordinaryNativeAction": "Открыть локальный аккаунт",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[63,2103][1017,2277]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[255,2198][903,2252]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[36,137][180,281]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[261,149][759,233]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[759,119][903,263]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[903,119][1047,263]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пока нет личных чатов",
+          "class": "android.view.View",
+          "bounds": "[403,908][874,974]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найдите контакт по точному username. Личность проверяется отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[321,1010][957,1181]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[484,1248][795,1392]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.TextView",
+          "bounds": "[520,1290][759,1350]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "continueIfNeeded",
+      "notNeeded": true,
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[63,2103][1017,2277]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[255,2198][903,2252]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[36,137][180,281]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[261,149][759,233]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[759,119][903,263]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[903,119][1047,263]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пока нет личных чатов",
+          "class": "android.view.View",
+          "bounds": "[403,908][874,974]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найдите контакт по точному username. Личность проверяется отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[321,1010][957,1181]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[484,1248][795,1392]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.TextView",
+          "bounds": "[520,1290][759,1350]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "present",
+      "label": "Поиск чатов",
+      "verified": true,
+      "publicControlWaitMs": 18,
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[63,2103][1017,2277]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[255,2198][903,2252]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[36,137][180,281]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[261,149][759,233]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[759,119][903,263]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[903,119][1047,263]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пока нет личных чатов",
+          "class": "android.view.View",
+          "bounds": "[403,908][874,974]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найдите контакт по точному username. Личность проверяется отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[321,1010][957,1181]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[484,1248][795,1392]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.TextView",
+          "bounds": "[520,1290][759,1350]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "passed",
+  "settingsRestored": true
+}

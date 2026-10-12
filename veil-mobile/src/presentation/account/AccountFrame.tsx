@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from '../../interfacePreview/localization';
+import { productTranslations } from '../../interfacePreview/productCopy';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,18 +24,19 @@ export function AccountFrame({ conversation, navigationOpen = true, onNavigation
   modalOpen?: boolean; testID?: string;
 }) {
   const { c, reduceMotion } = usePresentation(), appearance = useAccountAppearance();
+  const copy = useLocalizedCopy(productTranslations);
   const binding = useChatStore(s => s.runtimeBinding);
   const [profileOpen, setProfileOpen] = useState(false), returnFocus = useRef<number | undefined>(undefined);
-  if (!appearance.ready) return <VeilState kind="loading" c={c} title="Загрузка оформления Veil"
-    detail="Восстанавливаем локальные настройки этого устройства." />;
+  if (!appearance.ready) return <VeilState kind="loading" c={c} title={copy.appearanceLoading}
+    detail={copy.appearanceLoadingDetail} />;
   return <View testID={testID} style={styles.root}>
     <WallpaperSurface c={c} {...appearance} />
     <KeyboardFrame><SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.safe}>
       <ChatDeck surfaceColor={c.bg} edgeColor={c.line} hasChat={!!conversation} navigationOpen={navigationOpen}
         enabled={!modalOpen && !profileOpen} reduceMotion={reduceMotion} onNavigationChange={onNavigationChange}
         navigation={() => <AccountDirectory onOpen={onOpen} onContacts={onContacts} />}
-        profile={<FloatingProfile c={c} profile={{ name: binding?.userId.slice(0, 8) ?? 'Аккаунт' }}
-          caption="Ваш аккаунт"
+        profile={<FloatingProfile c={c} profile={{ name: binding?.userId.slice(0, 8) ?? copy.account }}
+          caption={copy.yourAccount}
           avatar={binding && <UserAvatar canonicalServerOrigin={binding.canonicalServerOrigin}
             userId={binding.userId} technicalUsername={binding.userId} size={44} />}
           onOpen={handle => { returnFocus.current = handle; setProfileOpen(true); }} />}

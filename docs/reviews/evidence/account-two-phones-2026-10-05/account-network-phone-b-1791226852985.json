@@ -1,0 +1,554 @@
+{
+  "at": "2026-10-05T19:00:23.682Z",
+  "device": "phone-b",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "method": "Client USB-connected radios only; no Node/server operation, send, outbox or retry",
+  "privateContentRecorded": false,
+  "steps": [
+    {
+      "at": "2026-10-05T19:00:26.286Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:00:30.076Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Возвращение в Veil",
+          "class": "android.view.View",
+          "bounds": "[90,214][1350,293]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Нужно открыть аккаунт",
+          "class": "android.view.View",
+          "bounds": "[90,1153][1350,1285]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Для продолжения разблокируйте Veil.",
+          "class": "android.widget.TextView",
+          "bounds": "[90,1345][1350,1428]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Проверка безопасности Node не пройдена",
+          "class": "android.view.View",
+          "bounds": "[137,1610][1303,1693]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Проверка TLS, протокола, привязки аккаунта или эпохи соединения не прошла.",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1711][1303,1855]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Что делать",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1900][1303,1972]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Не обходите проверки сертификата и доверия. Проверьте конфигурацию Node.",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1984][1303,2128]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "VEIL-NODE-004",
+          "class": "android.widget.TextView",
+          "bounds": "[137,2173][487,2234]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открыть локальный аккаунт",
+          "class": "android.widget.Button",
+          "bounds": "[90,2670][1350,2865]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открыть локальный аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[150,2722][1290,2812]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Импортировать приглашение из буфера",
+          "class": "android.widget.Button",
+          "bounds": "[90,2895][1350,3090]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Импортировать приглашение из буфера",
+          "class": "android.widget.TextView",
+          "bounds": "[150,2947][1290,3037]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:00:37.840Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Возвращение в Veil",
+          "class": "android.view.View",
+          "bounds": "[90,214][1350,293]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Нужно открыть аккаунт",
+          "class": "android.view.View",
+          "bounds": "[90,1153][1350,1285]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Для продолжения разблокируйте Veil.",
+          "class": "android.widget.TextView",
+          "bounds": "[90,1345][1350,1428]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Проверка безопасности Node не пройдена",
+          "class": "android.view.View",
+          "bounds": "[137,1610][1303,1693]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Проверка TLS, протокола, привязки аккаунта или эпохи соединения не прошла.",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1711][1303,1855]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Что делать",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1900][1303,1972]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Не обходите проверки сертификата и доверия. Проверьте конфигурацию Node.",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1984][1303,2128]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "VEIL-NODE-004",
+          "class": "android.widget.TextView",
+          "bounds": "[137,2173][487,2234]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открыть локальный аккаунт",
+          "class": "android.widget.Button",
+          "bounds": "[90,2670][1350,2865]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открыть локальный аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[150,2722][1290,2812]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Импортировать приглашение из буфера",
+          "class": "android.widget.Button",
+          "bounds": "[90,2895][1350,3090]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Импортировать приглашение из буфера",
+          "class": "android.widget.TextView",
+          "bounds": "[150,2947][1290,3037]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:00:40.501Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Открыть локальный аккаунт",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:00:44.068Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Подключение",
+          "class": "android.view.View",
+          "bounds": "[90,214][1350,293]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Подключитесь к Node Veil",
+          "class": "android.view.View",
+          "bounds": "[90,672][1350,936]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Укажите HTTPS-адрес вашего сервера Veil.",
+          "class": "android.widget.TextView",
+          "bounds": "[90,996][1350,1079]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "HTTPS-адрес сервера",
+          "class": "android.widget.TextView",
+          "bounds": "[90,1169][1350,1235]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "HTTPS-адрес сервера",
+          "class": "android.widget.EditText",
+          "bounds": "[90,1265][1350,1460]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Проверка безопасности Node не пройдена",
+          "class": "android.view.View",
+          "bounds": "[137,1642][1303,1725]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Проверка TLS, протокола, привязки аккаунта или эпохи соединения не прошла.",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1743][1303,1887]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Что делать",
+          "class": "android.widget.TextView",
+          "bounds": "[137,1932][1303,2004]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Не обходите проверки сертификата и доверия. Проверьте конфигурацию Node.",
+          "class": "android.widget.TextView",
+          "bounds": "[137,2016][1303,2160]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "VEIL-NODE-004",
+          "class": "android.widget.TextView",
+          "bounds": "[137,2205][487,2266]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Подключиться защищённо",
+          "class": "android.widget.Button",
+          "bounds": "[90,2670][1350,2865]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Подключиться защищённо",
+          "class": "android.widget.TextView",
+          "bounds": "[150,2722][1290,2812]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Импортировать приглашение из буфера",
+          "class": "android.widget.Button",
+          "bounds": "[90,2895][1350,3090]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Импортировать приглашение из буфера",
+          "class": "android.widget.TextView",
+          "bounds": "[150,2947][1290,3037]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:00:46.720Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Подключиться защищённо",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T19:00:52.860Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    }
+  ],
+  "observedNativeUnavailable": true,
+  "offlineReadyUiStillVisible": false,
+  "recoveryToDirectory": "passed",
+  "status": "passed",
+  "radioSettingsRestored": true
+}

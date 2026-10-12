@@ -1,0 +1,26 @@
+import { translations } from './localization';
+export const appearanceTranslations = translations({
+  title: 'Внешний вид', ownership: 'Настройки этого устройства', demoOwnership: 'Настройки этого макета',
+  colors: 'ЦВЕТОВАЯ СХЕМА', theme: (name: string) => `Тема ${name}`, wallpaper: 'ПОДЛОЖКА',
+  picking: 'Открываем выбор…', pick: 'Выбрать изображение', reset: 'Вернуть стандартный фон', show: 'Показывать подложку',
+  dim: 'Затемнение', blur: 'Размытие фото', motion: 'ДВИЖЕНИЕ', reduce: 'Уменьшить анимации',
+  imageNote: 'Картинка выбирается на устройстве. Острова сохраняют контраст при любом фоне. Оформление сохраняется локально; сообщения и черновики — только в памяти.',
+  systemReduce: 'Анимации уже уменьшены настройкой Android.', previewLock: 'Посмотреть экран блокировки',
+  accountSecurity: 'Аккаунт и безопасность', scenarios: 'Сценарии сообщений', aboutDemo: 'О дизайн-макете', about: 'О Veil',
+  pickFailed: 'Не удалось выбрать изображение. Оформление не изменено.',
+  demoPickFailed: 'Не удалось открыть изображение. Выберите другое или меньшего размера.',
+  loadDelayed: 'Локальное оформление пока недоступно. Используется стандартная тема.',
+  loadFailed: 'Настройки пока только в памяти: локальное хранилище недоступно.',
+  saveFailed: 'Не удалось сохранить оформление. Изменения остаются в памяти.',
+}, {
+  title: 'Appearance', ownership: 'Settings on this device', demoOwnership: 'Settings for this preview',
+  colors: 'COLOR THEME', theme: (name: string) => `Theme ${name}`, wallpaper: 'WALLPAPER',
+  picking: 'Opening picker…', pick: 'Choose image', reset: 'Restore default background', show: 'Show wallpaper',
+  dim: 'Dim', blur: 'Image blur', motion: 'MOTION', reduce: 'Reduce animations',
+  imageNote: 'Choose an image on this device. Islands keep their contrast on any background. Appearance is stored locally; messages and drafts remain in memory only.',
+  systemReduce: 'Android already requests reduced motion.', previewLock: 'View lock screen',
+  accountSecurity: 'Account and security', scenarios: 'Message scenarios', aboutDemo: 'About design preview', about: 'About Veil',
+  pickFailed: 'Could not choose an image. Appearance is unchanged.', demoPickFailed: 'Could not open the image. Choose another or a smaller one.',
+  loadDelayed: 'Local appearance is not available yet. The default theme is used.',
+  loadFailed: 'Settings are in memory only: local storage is unavailable.', saveFailed: 'Could not save appearance. Changes remain in memory.',
+});

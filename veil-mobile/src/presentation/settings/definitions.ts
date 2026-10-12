@@ -1,3 +1,5 @@
+import type { Locale } from '../../interfacePreview/localization';
+import { settingsTranslations } from '../copy/settings';
 import appConfig from '../../../app.json';
 import { Bell, Database, Info, KeyRound, Palette, Server, ShieldCheck, Smartphone, type LucideIcon } from 'lucide-react-native';
 import type { SettingsSectionKey } from '../account/routes';
@@ -6,23 +8,27 @@ import { ROCKET_CHAT_MIT_NOTICE } from '../rocketChat/notice';
 type Tone = 'normal' | 'positive' | 'warning' | 'muted';
 
 /** Existing native-backed settings facts, with centralized Russian product copy. */
-const BUILD_CHANNEL = __DEV__ ? "Сборка для разработки" : "Закрытый тестовый клиент";
 
-export const SETTINGS_SECTIONS: {
+
+export function settingsSections(locale: Locale = 'ru'): {
   key: SettingsSectionKey;
   icon: LucideIcon;
   title: string;
   summary: string;
-}[] = [
-  { key: "account", icon: KeyRound, title: "Аккаунт и восстановление", summary: "Идентичность и защищённое восстановление" },
-  { key: "devices", icon: Smartphone, title: "Устройства", summary: "Этот телефон и доступ других устройств" },
-  { key: "privacy", icon: ShieldCheck, title: "Конфиденциальность и безопасность", summary: "Блокировка, защита экрана и доверие" },
-  { key: "notifications", icon: Bell, title: "Уведомления", summary: "Доступные настройки уведомлений" },
-  { key: "appearance", icon: Palette, title: "Внешний вид", summary: "Тема, подложка и движение" },
-  { key: "node", icon: Server, title: "Node и соединение", summary: "Адрес сервера и состояние связи" },
-  { key: "storage", icon: Database, title: "Хранилище", summary: "Локальные зашифрованные данные" },
-  { key: "about", icon: Info, title: "О Veil и диагностика", summary: "Версия, лицензии и состояние клиента" },
+}[] {
+  const copy = settingsTranslations[locale];
+  return [
+  { key: "account", icon: KeyRound, title: copy.account, summary: copy.accountSummary },
+  { key: "devices", icon: Smartphone, title: copy.devices, summary: copy.devicesSummary },
+  { key: "privacy", icon: ShieldCheck, title: copy.privacy, summary: copy.privacySummary },
+  { key: "notifications", icon: Bell, title: copy.notifications, summary: copy.notificationsSummary },
+  { key: "appearance", icon: Palette, title: copy.appearance, summary: copy.appearanceSummary },
+  { key: "node", icon: Server, title: copy.node, summary: copy.nodeSummary },
+  { key: "storage", icon: Database, title: copy.storage, summary: copy.storageSummary },
+  { key: "about", icon: Info, title: copy.about, summary: copy.aboutSummary },
 ];
+}
+export const SETTINGS_SECTIONS = settingsSections();
 
 export interface DetailDefinition {
   title: string;
@@ -52,222 +58,229 @@ export interface SettingsActions {
   setAllowReadyScreenshots: (allowed: boolean) => void;
   openAndroidSettings: () => void;
   openProjectWebsite: () => void;
+  endSession?: () => void;
 }
 
 export function settingsDefinition(
   section: SettingsSectionKey,
   snapshot: VeilMobileRuntimeSnapshot | null,
   actions: SettingsActions,
+  locale: Locale = 'ru',
 ): DetailDefinition {
+  const copy = settingsTranslations[locale];
+  const BUILD_CHANNEL = __DEV__ ? copy.development : copy.tester;
   const connected = snapshot?.connectionState === "connected";
-  const origin = snapshot?.binding?.canonicalServerOrigin ?? "Недоступно";
+  const origin = snapshot?.binding?.canonicalServerOrigin ?? copy.unavailable;
 
   switch (section) {
     case "account":
       return {
-        title: "Аккаунт и восстановление",
-        subtitle: "Секреты остаются в защищённом native-слое",
+        title: copy.account,
+        subtitle: copy.secretsNative,
         groups: [
           {
-            title: "Аккаунт на устройстве",
+            title: copy.deviceAccount,
             rows: [
-              { label: "Идентичность", value: snapshot?.identityExists ? "Доступна" : "Недоступно", tone: snapshot?.identityExists ? "positive" : "warning" },
-              { label: "Сессия", value: snapshot?.sessionState === "open" ? "Открыта на этом устройстве" : "Заблокирована", tone: snapshot?.sessionState === "open" ? "positive" : "muted" },
-              { label: "Восстановление", value: "Защищённый native-экран", detail: "Слова восстановления не передаются в React Native.", tone: "positive" },
+              { label: copy.identity, value: snapshot?.identityExists ? copy.available : copy.unavailable, tone: snapshot?.identityExists ? "positive" : "warning" },
+              { label: copy.session, value: snapshot?.sessionState === "open" ? copy.openHere : copy.locked, tone: snapshot?.sessionState === "open" ? "positive" : "muted" },
+              { label: copy.recovery, value: copy.protectedScreen, detail: copy.recoveryNoJs, tone: "positive" },
+              ...(actions.endSession && snapshot?.sessionState === "open"
+                ? [{ label: copy.endSession, detail: copy.endSessionNote, onPress: actions.endSession }]
+                : []),
             ],
-            note: "Просмотр, замена и экспорт материалов восстановления требуют отдельной защищённой native-церемонии.",
+            note: copy.recoveryCeremony,
           },
           {
-            title: "Доверие к личности",
+            title: copy.identityTrust,
             rows: [
-              { label: "Сравнение отпечатков", value: "В профиле собеседника", detail: "Сравнение safety number и QR выполняется отдельно от отображаемого имени.", tone: "warning" },
-              { label: "Смена ключей", value: "Доступ закрывается", detail: "Смена ключа собеседника не принимается молча.", tone: "positive" },
+              { label: copy.compare, value: copy.peerProfile, detail: copy.compareIndependent, tone: "warning" },
+              { label: copy.keyChanges, value: copy.accessClosed, detail: copy.keyNoSilent, tone: "positive" },
             ],
           },
         ],
       };
     case "devices":
       return {
-        title: "Устройства",
-        subtitle: "Доступ устройств определяется явно",
+        title: copy.devices,
+        subtitle: copy.explicitDevices,
         groups: [
           {
-            title: "Это устройство",
+            title: copy.thisDevice,
             rows: [
-              { label: "Телефон Android", value: connected ? "Активен" : "Только локально", tone: connected ? "positive" : "muted" },
-              { label: "Перезапуск приложения", value: "Повторное открытие аккаунта", detail: "После перезапуска Veil откройте защищённую сессию снова.", tone: "muted" },
+              { label: copy.androidPhone, value: connected ? copy.active : copy.localOnly, tone: connected ? "positive" : "muted" },
+              { label: copy.appRestart, value: copy.reopen, detail: copy.restartNote, tone: "muted" },
             ],
           },
           {
-            title: "Управление устройствами",
+            title: copy.deviceManagement,
             rows: [
-              { label: "Добавить устройство", value: "Пока недоступно", detail: "Для привязки потребуется отдельный защищённый native-контракт.", tone: "warning" },
-              { label: "Просмотр и отзыв доступа", value: "Пока недоступно", tone: "muted" },
+              { label: copy.addDevice, value: copy.notYet, detail: copy.linkContract, tone: "warning" },
+              { label: copy.revoke, value: copy.notYet, tone: "muted" },
             ],
-            note: "Привязка устройства не должна передавать recovery-фразу или корневую идентичность через QR.",
+            note: copy.linkNoSecrets,
           },
         ],
       };
     case "privacy":
       return {
-        title: "Конфиденциальность и безопасность",
-        subtitle: "Защита экрана и доступа",
+        title: copy.privacy,
+        subtitle: copy.screenAccess,
         groups: [
           {
-            title: "Защита экрана",
+            title: copy.screen,
             rows: [
-              { label: "Превью последних приложений", value: "Всегда скрыто", tone: "positive" },
+              { label: copy.recents, value: copy.alwaysHidden, tone: "positive" },
               {
-                label: "Снимки экрана для тестирования",
+                label: copy.screenshots,
                 detail: __DEV__
-                  ? "Только в текущей сессии разработки. Снимки и запись разрешены для готового интерфейса; восстановление, регистрация, фон и последние приложения защищены."
-                  : "В release-сборке возможность отключена существующей политикой защиты экрана.",
+                  ? copy.developmentCapture
+                  : copy.releaseCapture,
                 switchValue: __DEV__ && actions.allowReadyScreenshots,
                 onSwitchChange: actions.setAllowReadyScreenshots,
                 switchDisabled: !__DEV__,
               },
-              { label: "Восстановление и регистрация", value: "Всегда защищены", tone: "positive" },
+              { label: copy.recoveryEnrollment, value: copy.alwaysProtected, tone: "positive" },
             ],
-            note: "Veil восстанавливает защиту экрана при уходе в фон, блокировке и восстановлении соединения.",
+            note: copy.captureRestore,
           },
           {
-            title: "Доступ к приложению",
+            title: copy.appAccess,
             rows: [
-              { label: "Блокировка в фоне", value: "Немедленная", tone: "positive" },
-              { label: "PIN и биометрия", value: "Пока недоступно", tone: "warning" },
-              { label: "Защита от наложений", value: "Восстановление и настройка", tone: "positive" },
+              { label: copy.backgroundLock, value: copy.immediate, tone: "positive" },
+              { label: copy.pin, value: copy.notYet, tone: "warning" },
+              { label: copy.overlay, value: copy.setupRecovery, tone: "positive" },
             ],
           },
         ],
       };
     case "notifications":
       return {
-        title: "Уведомления",
-        subtitle: "Содержание сообщений не раскрывается",
+        title: copy.notifications,
+        subtitle: copy.noContents,
         groups: [
           {
-            title: "Доставка",
+            title: copy.delivery,
             rows: [
-              { label: "Push", value: "Пока недоступно", tone: "muted" },
-              { label: "Синхронизация на открытом экране", value: connected ? "Подключено" : "Недоступно", tone: connected ? "positive" : "muted" },
-              { label: "Содержание на экране блокировки", value: "Push пока не подключён", tone: "muted" },
-              { label: "Настройки приложения в Android", value: "Открыть", detail: "Разрешения, уведомления и расход батареи в системных настройках.", onPress: actions.openAndroidSettings },
+              { label: "Push", value: copy.notYet, tone: "muted" },
+              { label: copy.foregroundSync, value: connected ? copy.connected : copy.unavailable, tone: connected ? "positive" : "muted" },
+              { label: copy.lockContents, value: copy.pushAbsent, tone: "muted" },
+              { label: copy.androidSettings, value: copy.open, detail: copy.androidNote, onPress: actions.openAndroidSettings },
             ],
-            note: "Содержимое сообщений не передаётся через push. Управление push недоступно в текущем native-контракте.",
+            note: copy.pushNote,
           },
           {
-            title: "Состояния внимания",
+            title: copy.attention,
             rows: [
-              { label: "Непрочитанные", value: "Контракт пока недоступен", tone: "muted" },
-              { label: "Упоминания и ответы", value: "Контракт пока недоступен", tone: "muted" },
-              { label: "Настройки отдельных чатов", value: "Пока недоступно", tone: "muted" },
+              { label: copy.unread, value: copy.contractAbsent, tone: "muted" },
+              { label: copy.mentions, value: copy.contractAbsent, tone: "muted" },
+              { label: copy.chatSettings, value: copy.notYet, tone: "muted" },
             ],
           },
         ],
       };
     case "appearance":
       return {
-        title: "Внешний вид",
-        subtitle: "Локальное оформление этого устройства",
+        title: copy.appearance,
+        subtitle: copy.localAppearance,
         groups: [
           {
-            title: "Оформление",
+            title: copy.design,
             rows: [
-              { label: "Тема", value: "Пять тем Veil" },
-              { label: "Поверхности", value: "Острова Veil" },
-              { label: "Подложка", value: "Локальное изображение" },
+              { label: copy.theme, value: copy.fiveThemes },
+              { label: copy.surfaces, value: copy.islands },
+              { label: copy.wallpaper, value: copy.localImage },
             ],
           },
           {
-            title: "Доступность",
+            title: copy.accessibility,
             rows: [
-              { label: "Уменьшение движения", value: "Учитывает настройки Android", tone: "positive" },
-              { label: "Размер текста", value: "Учитывает настройки Android" },
-              { label: "Высокая контрастность", value: "Требует проверки на устройстве", tone: "warning" },
+              { label: copy.reduceMotion, value: copy.androidPreference, tone: "positive" },
+              { label: copy.textSize, value: copy.androidPreference },
+              { label: copy.contrast, value: copy.deviceCheck, tone: "warning" },
             ],
-            note: "Мобильный и настольный Veil используют общую визуальную систему.",
+            note: copy.sharedDesign,
           },
         ],
       };
     case "node":
       return {
-        title: "Node и соединение",
-        subtitle: "Сервер и область доверия",
+        title: copy.node,
+        subtitle: copy.trustScope,
         groups: [
           {
-            title: "Текущий Node",
+            title: copy.currentNode,
             rows: [
-              { label: "Соединение", value: connected ? "Подключено" : "Недоступно", tone: connected ? "positive" : "warning" },
-              { label: "Канонический адрес", value: origin, mono: true, selectable: true },
-              { label: "Защищённая синхронизация", value: snapshot?.secureSyncState === "history_synchronized" ? "Готова" : "Не готова", tone: snapshot?.secureSyncState === "history_synchronized" ? "positive" : "warning" },
+              { label: copy.connection, value: connected ? copy.connected : copy.unavailable, tone: connected ? "positive" : "warning" },
+              { label: copy.origin, value: origin, mono: true, selectable: true },
+              { label: copy.secureSync, value: snapshot?.secureSyncState === "history_synchronized" ? copy.ready : copy.notReady, tone: snapshot?.secureSyncState === "history_synchronized" ? "positive" : "warning" },
             ],
-            note: "Node — сервер подключения. Смена адреса может изменить область аккаунта и доверия; она всегда требует явного действия.",
+            note: copy.nodeNote,
           },
           {
-            title: "Управление соединением",
+            title: copy.connectionManagement,
             rows: [
-              { label: "Восстановление соединения", value: "Управляется native runtime", tone: "positive" },
-              { label: "Частный центр сертификации", value: "Контракт пока недоступен", tone: "muted" },
-              { label: "Забыть Node / остаться офлайн", value: "Пока недоступно", tone: "muted" },
+              { label: copy.reconnect, value: copy.nativeManaged, tone: "positive" },
+              { label: copy.privateCa, value: copy.contractAbsent, tone: "muted" },
+              { label: copy.forgetNode, value: copy.notYet, tone: "muted" },
             ],
           },
         ],
       };
     case "storage":
       return {
-        title: "Хранилище",
-        subtitle: "Зашифрованные данные на этом устройстве",
+        title: copy.storage,
+        subtitle: copy.encryptedDevice,
         groups: [
           {
-            title: "Локальные данные",
+            title: copy.localData,
             rows: [
-              { label: "База данных", value: "SQLCipher", tone: "positive" },
-              { label: "Резервная копия Android", value: "Отключена", tone: "positive" },
-              { label: "Открытая переписка в интерфейсе", value: "Очищается при блокировке", tone: "positive" },
+              { label: copy.database, value: "SQLCipher", tone: "positive" },
+              { label: copy.androidBackup, value: copy.disabled, tone: "positive" },
+              { label: copy.plaintextUi, value: copy.clearedLock, tone: "positive" },
             ],
           },
           {
-            title: "Медиа и поиск",
+            title: copy.mediaSearch,
             rows: [
-              { label: "Кэш вложений", value: "Контракт пока недоступен", tone: "muted" },
-              { label: "Лимит локальных медиа", value: "Пока недоступно", tone: "muted" },
-              { label: "Локальный поисковый индекс", value: "Пока недоступен", tone: "muted" },
+              { label: copy.attachmentCache, value: copy.contractAbsent, tone: "muted" },
+              { label: copy.mediaLimit, value: copy.notYet, tone: "muted" },
+              { label: copy.searchIndex, value: copy.notYetMasculine, tone: "muted" },
             ],
-            note: "Очистка медиа не должна удалять состояние шифрования или очередь отправки.",
+            note: copy.mediaClearNote,
           },
         ],
       };
     case "about":
       return {
-        title: "О Veil и диагностика",
-        subtitle: "Версия и состояние без раскрытия секретов",
+        title: copy.about,
+        subtitle: copy.versionNoSecrets,
         groups: [
           {
-            title: "Сборка",
+            title: copy.build,
             rows: [
-              { label: "Версия", value: appConfig.expo.version, mono: true },
-              { label: "Канал", value: BUILD_CHANNEL },
-              { label: "Независимый аудит криптографии", value: "Не завершён", tone: "warning" },
+              { label: copy.version, value: appConfig.expo.version, mono: true },
+              { label: copy.channel, value: BUILD_CHANNEL },
+              { label: copy.cryptoAudit, value: copy.incomplete, tone: "warning" },
             ],
           },
           {
-            title: "Поддержка",
+            title: copy.support,
             rows: [
               {
-                label: "Публичные коды ошибок",
-                value: "Реестр v1 · настройка и runtime",
-                detail: "Коды не заменяют проверку реального обмена и доставки.",
+                label: copy.publicCodes,
+                value: copy.registry,
+                detail: copy.codesNote,
                 tone: "warning",
               },
-              { label: "Копирование безопасной диагностики", value: "Пока недоступно", tone: "muted" },
-              { label: "Сайт проекта", value: "Открыть", onPress: actions.openProjectWebsite },
-              { label: "Лицензия", value: "AGPL-3.0-or-later" },
+              { label: copy.copyDiagnostics, value: copy.notYet, tone: "muted" },
+              { label: copy.website, value: copy.open, onPress: actions.openProjectWebsite },
+              { label: copy.license, value: "AGPL-3.0-or-later" },
             ],
-            note: "Диагностика не должна содержать recovery-слова, билеты, ключи, текст переписки, приватные URL и идентификаторы аккаунтов, устройств или сообщений.",
+            note: copy.diagnosticsNote,
           },
           {
-            title: "Открытые компоненты",
-            rows: [{ label: "Rocket.Chat React Native", value: "4.77.0 · MIT", detail: "Адаптированные компоненты интерфейса; native runtime принадлежит Veil." }],
+            title: copy.openComponents,
+            rows: [{ label: "Rocket.Chat React Native", value: "4.77.0 · MIT", detail: copy.rocketNote }],
             note: ROCKET_CHAT_MIT_NOTICE,
           },
         ],

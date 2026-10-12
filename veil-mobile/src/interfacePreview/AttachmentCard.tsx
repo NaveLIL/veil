@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { demoTranslations } from './demoCopy';
 import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FileText, X } from 'lucide-react-native';
@@ -27,6 +29,7 @@ export function AttachmentCard({
   onRetry?: () => void;
   onCancel?: () => void;
 }) {
+  const copy = useLocalizedCopy(demoTranslations);
   const trigger = useRef<View>(null);
   const focus = useAccessibilityFocus();
   return (
@@ -41,7 +44,7 @@ export function AttachmentCard({
         <Pressable
           ref={trigger}
           accessibilityRole="imagebutton"
-          accessibilityLabel={`Открыть изображение: ${asset.name}`}
+          accessibilityLabel={copy.openImage(asset.name)}
           onPress={() => onOpen?.(focus.remember(trigger))}
           disabled={!onOpen}
           style={[styles.picture, { aspectRatio: asset.width / asset.height }]}
@@ -70,19 +73,19 @@ export function AttachmentCard({
           >
             {dense
               ? asset.kind === 'image'
-                ? 'Изображение · демо'
-                : 'Файл · демо'
+                ? copy.imageDemo
+                : copy.fileDemo
               : asset.kind === 'file'
-                ? `${asset.bytes.toLocaleString('ru')} Б · ${asset.mediaType}`
+                ? copy.bytes(asset.bytes, asset.mediaType)
                 : compact
-                  ? 'Иллюстрация · демо'
-                  : `${asset.width} × ${asset.height} · демо`}
+                  ? copy.illustrationDemo
+                  : copy.dimensions(asset.width, asset.height)}
           </Text>
         </View>
         {onRemove && (
           <IconButton
             icon={X}
-            label="Убрать вложение"
+            label={copy.removeAttachment}
             color={c.muted}
             onPress={onRemove}
           />
@@ -92,14 +95,14 @@ export function AttachmentCard({
         <View style={styles.operation}>
           <Text style={[styles.caption, { color: c.muted }]}>
             {transfer.phase === 'sending'
-              ? `Демо: отправка ${transfer.progress}%`
+              ? copy.sending(transfer.progress)
               : transfer.phase === 'cancelled'
-                ? 'Демо: отправка отменена'
+                ? copy.cancelledTransfer
                 : transfer.phase === 'unknown'
-                  ? 'Демо: результат отправки неизвестен'
+                  ? copy.unknownTransfer
                   : transfer.phase === 'waiting'
-                    ? 'Демо: нет сети · в очереди'
-                    : 'Демо: не удалось отправить'}
+                    ? copy.queuedTransfer
+                    : copy.failedTransfer}
           </Text>
           {transfer.phase === 'sending' && (
             <View
@@ -123,8 +126,8 @@ export function AttachmentCard({
             >
               <Text style={[styles.body, { color: c.accent }]}>
                 {transfer.phase === 'sending'
-                  ? 'Отменить отправку'
-                  : 'Повторить отправку вложения'}
+                  ? copy.cancelTransfer
+                  : copy.retryTransfer}
               </Text>
             </Pressable>
           )}

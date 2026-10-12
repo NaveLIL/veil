@@ -1,3 +1,5 @@
+import { useLocalizedCopy, useLanguage } from './localization';
+import { demoTranslations } from './demoCopy';
 import React, {
   memo,
   useCallback,
@@ -41,6 +43,7 @@ type Props = {
   selectedMessageId?: string;
   onNotice?: (text: string) => void;
   onMessage: (message: DemoMessage) => void;
+  onOpenLink?: (message: DemoMessage, url: string) => void;
   onRetry: (chatId: string, messageId: string) => void;
   onAttachment?: (asset: Attachment, handle?: number) => void;
   onCancelTransfer?: (chatId: string, id: string) => void;
@@ -89,6 +92,7 @@ const HistoryPage = memo(function HistoryPage({
   c,
   reduceMotion,
   onMessage,
+  onOpenLink,
   onRetry,
   onRead,
   jump,
@@ -98,6 +102,8 @@ const HistoryPage = memo(function HistoryPage({
   onAttachment,
   onCancelTransfer,
 }: PageProps) {
+  const copy = useLocalizedCopy(demoTranslations);
+  const { locale } = useLanguage();
   const list = useRef<FlatList<DemoMessage>>(null);
   const unreadStart = useRef(
     chat.unread > 0
@@ -263,7 +269,7 @@ const HistoryPage = memo(function HistoryPage({
           offset > 0 ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Показать более ранние сообщения"
+              accessibilityLabel={copy.loadOlder}
               onPress={() => {
                 following.current = false;
                 setAtLatest(false);
@@ -274,13 +280,11 @@ const HistoryPage = memo(function HistoryPage({
               style={styles.older}
             >
               <Text style={[styles.caption, { color: c.muted }]}>
-                Более ранние сообщения
-              </Text>
+                {copy.older}</Text>
             </Pressable>
           ) : chat.messages.length > 0 ? (
             <Text style={[styles.beginning, { color: c.muted }]}>
-              Начало переписки
-            </Text>
+              {copy.historyStart}</Text>
           ) : null
         }
         ListEmptyComponent={
@@ -289,8 +293,7 @@ const HistoryPage = memo(function HistoryPage({
               Начало разговора
             </Text>
             <Text style={[styles.caption, { color: c.muted }]}>
-              Напишите первое демо-сообщение.
-            </Text>
+              {copy.firstMessage}</Text>
           </View>
         }
         renderItem={({ item, index }) => {
@@ -304,7 +307,7 @@ const HistoryPage = memo(function HistoryPage({
                 <View style={styles.date}>
                   <View style={[styles.line, { backgroundColor: c.line }]} />
                   <Text style={[styles.caption, { color: c.muted }]}>
-                    {dayLabel(item.day)}
+                    {dayLabel(item.day, locale)}
                   </Text>
                   <View style={[styles.line, { backgroundColor: c.line }]} />
                 </View>
@@ -313,8 +316,7 @@ const HistoryPage = memo(function HistoryPage({
                 <View style={styles.date}>
                   <View style={[styles.line, { backgroundColor: c.accent }]} />
                   <Text style={[styles.caption, { color: c.accent }]}>
-                    Новые сообщения · демо
-                  </Text>
+                    {copy.newMessagesDemo}</Text>
                   <View style={[styles.line, { backgroundColor: c.accent }]} />
                 </View>
               )}
@@ -329,6 +331,7 @@ const HistoryPage = memo(function HistoryPage({
                 )}
                 c={c}
                 onMessage={onMessage}
+                onOpenLink={active ? onOpenLink : undefined}
                 onRetry={onRetry}
                 onQuote={onQuote}
                 onAttachment={onAttachment}
@@ -348,8 +351,8 @@ const HistoryPage = memo(function HistoryPage({
           accessibilityRole="button"
           accessibilityLabel={
             newCount
-              ? `Новые сообщения: ${newCount}. К последним сообщениям`
-              : 'К последним сообщениям'
+              ? copy.newCountHint(newCount)
+              : copy.latest
           }
           onPress={jumpLatest}
           style={({ pressed }) => [
@@ -366,7 +369,7 @@ const HistoryPage = memo(function HistoryPage({
             accessibilityLiveRegion="polite"
             style={[styles.jumpText, { color: c.text }]}
           >
-            {newCount ? `Новые сообщения · ${newCount}` : 'К последним'}
+            {newCount ? copy.newCount(newCount) : copy.latestShort}
           </Text>
         </Pressable>
       )}

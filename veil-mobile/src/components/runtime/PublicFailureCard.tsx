@@ -7,32 +7,38 @@ import {
 import { geometry, typography } from '../../interfacePreview/appearance';
 import { usePresentation } from '../../interfacePreview/PresentationContext';
 import { publicFailureCopy } from '../../presentation/copy/publicFailures';
+import { useLanguage, useLocalizedCopy } from '../../interfacePreview/localization';
+import { productTranslations } from '../../interfacePreview/productCopy';
 
 export function PublicFailureCard({
   code,
   compact = false,
   announce = true,
+  cornerRadius = geometry.radius,
 }: {
   code: PublicFailureCodeV1;
   compact?: boolean;
   announce?: boolean;
+  cornerRadius?: number;
 }) {
-  const failure = publicFailureCopy(code);
+  const { locale } = useLanguage();
+  const copy = useLocalizedCopy(productTranslations);
+  const failure = publicFailureCopy(code, locale);
   const { c } = usePresentation();
   return (
     <View
       testID="public-failure-card-v1"
       accessibilityRole={announce ? "alert" : undefined}
       accessibilityLiveRegion={announce ? "assertive" : "none"}
-      style={[styles.card, compact && styles.compact, {borderRadius:geometry.radius, borderColor:c.danger, backgroundColor:c.surface}]}
+      style={[styles.card, compact && styles.compact, {borderRadius:cornerRadius, borderColor:c.danger, backgroundColor:c.surface}]}
     >
       <Text accessibilityRole="header" style={[styles.title, {color:c.text}]}>{failure.title}</Text>
       <Text style={[styles.description, {color:c.muted}]}>{failure.description}</Text>
-      <Text style={[styles.actionLabel, {color:c.muted}]}>Что делать</Text>
+      <Text style={[styles.actionLabel, {color:c.muted}]}>{copy.whatNext}</Text>
       <Text style={[styles.action, {color:c.text}]}>{failure.nextAction}</Text>
       <Text
         testID="public-failure-code-v1"
-        accessibilityLabel={`Публичный код ошибки ${failure.code}`}
+        accessibilityLabel={copy.publicError(failure.code)}
         selectable
         style={[styles.code, {color:c.danger}]}
       >

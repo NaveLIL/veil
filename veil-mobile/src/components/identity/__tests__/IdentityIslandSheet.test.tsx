@@ -1,6 +1,7 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import TestRenderer, { act, type ReactTestRenderer } from "react-test-renderer";
+import { LanguageProvider, type Locale } from '../../../interfacePreview/localization';
 import {
   AccessibilityInfo,
   Animated,
@@ -12,6 +13,7 @@ import {
 import type { Member } from "../../../stores/chat";
 import VeilRuntime from "../../../native/runtime";
 import { IdentityIslandSheet } from "../IdentityIslandSheet";
+import { identityCopy } from '../../../presentation/copy/identity';
 
 const mockCameraPermission = {
   canAskAgain: true,
@@ -129,16 +131,17 @@ describe("IdentityIslandSheet interaction and accessibility boundary", () => {
   const renderSheet = async (
     onClose = jest.fn(),
     directVerification?: { conversationId: string; directGeneration: number },
+    locale: Locale = 'ru',
   ) => {
     await act(async () => {
       renderer = TestRenderer.create(
-        <IdentityIslandSheet
+        <LanguageProvider storage={{load: async () => locale, save: async () => {}}}><IdentityIslandSheet
           profile={PROFILE}
-          contextLabel="Server member"
-          returnLabel="Members"
+          contextLabel="Участник пространства"
+          returnLabel="Участники"
           directVerification={directVerification}
           onClose={onClose}
-        />,
+        /></LanguageProvider>,
         { createNodeMock: () => 919 },
       );
     });
@@ -162,17 +165,17 @@ describe("IdentityIslandSheet interaction and accessibility boundary", () => {
       state: "not_compared" as const,
     };
     jest.mocked(VeilRuntime.getDirectIdentityVerification).mockResolvedValue(initial);
-    jest.mocked(VeilRuntime.confirmDirectIdentityVerification).mockResolvedValue({
-      ...initial,
-      state: "verified_on_this_device",
-    });
+    let finishConfirmation!: (value: Omit<typeof initial, 'state'> & { state: 'verified_on_this_device' }) => void;
+    jest.mocked(VeilRuntime.confirmDirectIdentityVerification).mockReturnValue(new Promise(resolve => {
+      finishConfirmation = resolve;
+    }));
 
     const { root } = await renderSheet(jest.fn(), direct);
     expect(VeilRuntime.getDirectIdentityVerification).toHaveBeenCalledWith(
       direct.conversationId,
       direct.directGeneration,
     );
-    expect(root.findAllByType(Text).some((node) => node.props.children === "Not compared"))
+    expect(root.findAllByType(Text).some((node) => node.props.children === "Не сравнивали"))
       .toBe(true);
     expect(root.findAllByType(Text).some((node) => node.props.children === initial.fingerprintEmoji))
       .toBe(true);
@@ -186,8 +189,16 @@ describe("IdentityIslandSheet interaction and accessibility boundary", () => {
       direct.directGeneration,
       initial.fingerprintHex,
     );
+    expect(root.findByProps({ testID: 'confirm-identity-verification' }).props.accessibilityState)
+      .toEqual({ disabled: true, busy: true });
+    expect(root.findByProps({ testID: 'scan-identity-verification' }).props.accessibilityState.disabled)
+      .toBe(true);
+    await act(async () => {
+      finishConfirmation({ ...initial, state: 'verified_on_this_device' });
+      await Promise.resolve();
+    });
     expect(root.findAllByType(Text).some(
-      (node) => node.props.children === "Verified on this device",
+      (node) => node.props.children === identityCopy.verified,
     )).toBe(true);
   }, 15_000);
 
@@ -239,8 +250,24 @@ describe("IdentityIslandSheet interaction and accessibility boundary", () => {
     );
     expect(root.findAllByProps({ testID: "identity-qr-camera" })).toHaveLength(0);
     expect(root.findAllByType(Text).some(
-      (node) => node.props.children === "Verified on this device",
+      (node) => node.props.children === identityCopy.verified,
     )).toBe(true);
+  });
+
+  it('English presentation preserves the exact native QR, peer and safety-number confirmation', async () => {
+    reduceMotion.mockResolvedValue(true);
+    const direct = {conversationId: '30000000-0000-4000-8000-000000000001', directGeneration: 7};
+    const fact = {canonicalServerOrigin: PROFILE.canonicalServerOrigin, peerUserId: PROFILE.userId,
+      fingerprintVersion: 'account_v2' as const, fingerprintEmoji: '🔒🛡️🗝️⚡', fingerprintHex: 'ab'.repeat(32),
+      qrPayload: `veil-identity:account-v2:${'ab'.repeat(32)}`, state: 'not_compared' as const};
+    jest.mocked(VeilRuntime.getDirectIdentityVerification).mockResolvedValue(fact);
+    jest.mocked(VeilRuntime.confirmDirectIdentityVerification).mockResolvedValue({...fact, state: 'verified_on_this_device'});
+    const {root} = await renderSheet(jest.fn(), direct, 'en');
+    expect(root.findAllByType(Text).some(node => node.props.children === 'Not compared')).toBe(true);
+    expect(root.findByProps({testID: 'identity-verification-qr'}).props.value).toBe(fact.qrPayload);
+    await act(async () => {root.findByProps({testID: 'confirm-identity-verification'}).props.onPress();});
+    expect(VeilRuntime.confirmDirectIdentityVerification).toHaveBeenCalledWith(direct.conversationId, direct.directGeneration, fact.fingerprintHex);
+    expect(root.findAllByType(Text).some(node => node.props.children === 'Verified on this device')).toBe(true);
   });
 
   it("does not publish verification when native rejects a scanned QR payload", async () => {
@@ -274,10 +301,10 @@ describe("IdentityIslandSheet interaction and accessibility boundary", () => {
     });
 
     expect(root.findAllByType(Text).some(
-      (node) => node.props.children === "Verified on this device",
+      (node) => node.props.children === identityCopy.verified,
     )).toBe(false);
     expect(root.findAll((node) => node.props.accessibilityRole === "alert").some(
-      (node) => String(node.props.children).includes("No verification was recorded"),
+      (node) => node.props.children === identityCopy.qrMismatch,
     )).toBe(true);
   });
 
@@ -298,10 +325,10 @@ describe("IdentityIslandSheet interaction and accessibility boundary", () => {
       directGeneration: 7,
     });
     expect(root.findAllByType(Text).some(
-      (node) => node.props.children === "Verified on this device",
+      (node) => node.props.children === identityCopy.verified,
     )).toBe(false);
     expect(root.findAllByType(Text).some(
-      (node) => node.props.children === "Safety number unavailable",
+      (node) => node.props.children === identityCopy.safetyUnavailable,
     )).toBe(true);
   });
 
@@ -310,14 +337,14 @@ describe("IdentityIslandSheet interaction and accessibility boundary", () => {
     const { root } = await renderSheet();
 
     const disclosure = root.findAllByType(Text).find((node) =>
-      node.props.children === "Profile name, about and profile image are visible to this Veil server. They are not end-to-end encrypted.",
+      node.props.children === identityCopy.profilePrivacy,
     );
     expect(disclosure).toBeDefined();
     expect(
       root.findAll((node) => node.props.accessibilityRole === "header").map((node) => node.props.children),
-    ).toEqual(expect.arrayContaining(["Identity", "Person", "Context", "Identity Proof"]));
+    ).toEqual(expect.arrayContaining(["Идентичность", "Профиль", "Контекст", "Проверка идентичности"]));
     expect(root.findAll((node) =>
-      node.props.accessibilityRole === "button" && node.props.accessibilityLabel === "Close identity",
+      node.props.accessibilityRole === "button" && node.props.accessibilityLabel === identityCopy.close,
     ).length).toBeGreaterThan(0);
     expect(StyleSheet.flatten(root.findByProps({ testID: "identity-sheet-header" }).props.style))
       .toMatchObject({ paddingLeft: 44, paddingRight: 20 });

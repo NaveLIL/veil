@@ -1,0 +1,18 @@
+import type { Locale } from '../../interfacePreview/localization';
+/** Known public setup notices only; no native error or recovery words. */
+const russian: Record<string, string> = {
+  "Native setup reported completion, but Veil could not verify the encrypted local account. Keep the recovery phrase, close and reopen Veil, and do not start setup again yet.": "Защищённая настройка сообщила о завершении, но Veil не подтвердил зашифрованный локальный аккаунт. Сохраните фразу восстановления, закройте и откройте Veil. Пока не запускайте настройку снова.",
+  "Setup was cancelled. If a new recovery phrase was shown, it was not committed and must be destroyed before trying again.": "Настройка отменена. Если была показана новая фраза восстановления, она не сохранена и должна быть уничтожена перед новой попыткой.",
+  "Secure setup was interrupted and Veil verified that no local identity was committed. Any new recovery phrase from that attempt is invalid and must be destroyed before starting again.": "Защищённая настройка прервана. Veil подтвердил, что локальная идентичность не сохранена. Новая фраза этой попытки недействительна: уничтожьте её перед новой настройкой.",
+  "Secure restore was interrupted and Veil verified that no local identity was committed. Keep your existing recovery phrase and reopen Veil before trying again.": "Защищённое восстановление прервано. Veil подтвердил, что локальная идентичность не сохранена. Сохраните существующую фразу восстановления и откройте Veil заново перед следующей попыткой.",
+  "Secure restore was interrupted and Veil verified that no local identity was committed. Keep your existing recovery phrase; you can try restore again.": "Защищённое восстановление прервано. Veil подтвердил, что локальная идентичность не сохранена. Сохраните существующую фразу; восстановление можно повторить.",
+  "Secure setup was interrupted, but Veil could not verify whether the local identity was committed. Keep any recovery phrase, close and reopen Veil, and do not start setup again until the local account check finishes.": "Защищённая настройка прервана, но Veil не подтвердил, сохранена ли локальная идентичность. Сохраните любую фразу восстановления, закройте и откройте Veil. Не запускайте настройку снова до завершения проверки локального аккаунта.",
+  "Protected setup may already be in progress or its result could not be matched. Even if the local vault is currently absent, keep any new recovery phrase, close and reopen Veil, and do not start setup again until the native ceremony is settled.": "Защищённая настройка может уже выполняться либо её результат не удалось сопоставить. Даже если локальное хранилище пока отсутствует, сохраните новую фразу, закройте и откройте Veil. Не запускайте настройку снова до завершения native-процедуры.",
+  "Protected restore may already be in progress or its result could not be matched. Keep your existing recovery phrase, close and reopen Veil, and do not start setup again until the native ceremony is settled.": "Защищённое восстановление может уже выполняться либо его результат не удалось сопоставить. Сохраните существующую фразу, закройте и откройте Veil. Не запускайте настройку снова до завершения native-процедуры."
+};
+export function recoveryNoticeCopy(notice: string, locale: Locale): string {
+  if (!Object.prototype.hasOwnProperty.call(russian, notice)) return locale === 'ru'
+    ? 'Проверка локального аккаунта не завершена. Сохраните фразу восстановления и откройте Veil заново перед новой настройкой.'
+    : 'The local account check is unfinished. Keep the recovery phrase and reopen Veil before starting setup again.';
+  return locale === 'ru' ? russian[notice] : notice;
+}

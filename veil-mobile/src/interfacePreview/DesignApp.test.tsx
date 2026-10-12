@@ -7,6 +7,8 @@ import { canGroup, createDemoSession, visibleChats } from './model';
 import { ConversationHistory } from './ConversationHistory';
 import { ChatDeck } from './ChatDeck';
 import { copyDemoText } from './clipboardBridge';
+import { NavigationPanel } from './NavigationPanel';
+import { HistorySearchPanel } from './HistorySearchPanel';
 jest.mock('./preferencesBridge', () => {
   const actual = jest.requireActual<typeof import('./preferencesBridge')>(
     './preferencesBridge',
@@ -80,6 +82,24 @@ async function mount() {
 async function finishSheetTransition() {
   await act(async () => { jest.advanceTimersByTime(240); });
 }
+
+test('available-history search preserves per-chat queries without reopening a stale panel on A -> B -> A', async () => {
+  const ui = await mount();
+  const chats = createDemoSession().chats.filter(chat => !chat.kind || chat.kind === 'direct');
+  const enter = (id: string) => act(() => ui.UNSAFE_getByType(NavigationPanel).props.enterChat(id));
+  enter(chats[0].id);
+  fireEvent.press(ui.getByLabelText('Поиск в доступной истории'));
+  fireEvent.changeText(ui.getByTestId('history-search-input'), 'исходный запрос');
+  const oldPanel = ui.UNSAFE_getByType(HistorySearchPanel).props;
+  enter(chats[1].id);
+  expect(ui.queryByTestId('history-search-input')).toBeNull();
+  enter(chats[0].id);
+  expect(ui.queryByTestId('history-search-input')).toBeNull();
+  fireEvent.press(ui.getByLabelText('Поиск в доступной истории'));
+  expect(ui.getByTestId('history-search-input').props.value).toBe('исходный запрос');
+  act(() => { oldPanel.onQuery('старый callback'); oldPanel.onClose(); oldPanel.onSelect('missing'); });
+  expect(ui.getByTestId('history-search-input').props.value).toBe('исходный запрос');
+});
 test('messages and spaces keep the dock, every conversation opens full screen and returns to its source', async () => {
   const ui = await mount();
   expect(ui.getByTestId('navigation-dock')).toBeTruthy();
@@ -140,6 +160,27 @@ test('collapsed search, draft and return preserve conversation state', async () 
     'проверка связи',
   );
   expect(ui.getByLabelText('Текст демо-сообщения').props.value).toBe('');
+});
+
+test('language switching translates shared UI while retaining the current chat, draft and query', async () => {
+  const ui = await mount();
+  fireEvent.press(ui.getByLabelText('Поиск чатов'));
+  fireEvent.changeText(ui.getByLabelText('Найти демо-чат по имени или username'), 'Анна');
+  fireEvent.press(ui.getByRole('button', {name: /Анна Морозова, непрочитанных/}));
+  fireEvent.changeText(ui.getByLabelText('Текст демо-сообщения'), 'Русский / עברית / emoji 👋');
+  fireEvent.press(ui.getByLabelText('Назад к списку'));
+  fireEvent.press(ui.getByLabelText('Раскрыть свой профиль'));
+  fireEvent.press(ui.getByRole('tab', {name: 'Настройки'}));
+  fireEvent.press(ui.getByRole('button', {name: 'Внешний вид'}));
+  fireEvent.press(ui.getByTestId('language-en'));
+  expect(ui.getByLabelText('Theme Ocean')).toBeTruthy();
+  fireEvent.press(ui.getByLabelText('Close your profile'));
+  await finishSheetTransition();
+  expect(ui.getByLabelText('Find demo chat by name or username').props.value).toBe('Анна');
+  expect(ui.getByText('Draft: Русский / עברית / emoji 👋')).toBeTruthy();
+  fireEvent.press(ui.getByRole('button', {name: /Анна Морозова, has draft/}));
+  expect(ui.getByLabelText('Demo message text').props.value).toBe('Русский / עברית / emoji 👋');
+  expect(ui.getByText('Direct · demo')).toBeTruthy();
 });
 test('identity change blocks composer while retaining the draft', async () => {
   const ui = await mount();
@@ -254,6 +295,7 @@ test('message actions retain per-chat reply/draft state and edit cancellation re
     });
   select('fixture-a1');
   fireEvent.press(ui.getByRole('button', { name: 'Ответить' }));
+  await finishSheetTransition();
   expect(ui.getByLabelText('Отменить ответ')).toBeTruthy();
   fireEvent.press(ui.getByLabelText('Назад к списку'));
   fireEvent.press(ui.getByRole('button', { name: /^Максим/ }));
@@ -265,6 +307,7 @@ test('message actions retain per-chat reply/draft state and edit cancellation re
   expect(ui.getByLabelText('Отменить ответ')).toBeTruthy();
   select('fixture-a2');
   fireEvent.press(ui.getByRole('button', { name: 'Редактировать' }));
+  await finishSheetTransition();
   fireEvent.changeText(
     ui.getByLabelText('Текст демо-сообщения'),
     'редактирование',
@@ -276,7 +319,7 @@ test('message actions retain per-chat reply/draft state and edit cancellation re
   expect(ui.getByLabelText('Отменить ответ')).toBeTruthy();
   select('fixture-a2');
   fireEvent.press(ui.getByRole('button', { name: 'Копировать' }));
-  await act(async () => {});
+  await finishSheetTransition();
   expect(copyDemoText).toHaveBeenCalledWith(
     'Согласен. Сначала доведём личные чаты до мелочей.',
   );
@@ -284,7 +327,7 @@ test('message actions retain per-chat reply/draft state and edit cancellation re
   jest.mocked(copyDemoText).mockRejectedValueOnce(new Error('Unavailable'));
   select('fixture-a1');
   fireEvent.press(ui.getByRole('button', { name: 'Копировать' }));
-  await act(async () => {});
+  await finishSheetTransition();
   expect(ui.getByText('Не удалось скопировать текст')).toBeTruthy();
 });
 test('attachment cancellation retains caption; viewer and retry keep the same native history/message', async () => {
@@ -352,6 +395,7 @@ test('short viewport combines reply and attachment without losing either cancel 
       ),
   );
   fireEvent.press(ui.getByRole('button', { name: 'Ответить' }));
+  await finishSheetTransition();
   fireEvent.changeText(ui.getByLabelText('Текст демо-сообщения'), 'подпись');
   fireEvent.press(ui.getByLabelText('Добавить вложение'));
   fireEvent.press(ui.getByRole('button', { name: 'Демо-изображение' }));

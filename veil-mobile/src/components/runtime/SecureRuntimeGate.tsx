@@ -1,23 +1,20 @@
-import { runtimeCopy } from '../../presentation/copy/runtime';
+import { StartupAction, StartupEmblem, StartupHeading, StartupStatus } from '../onboarding/StartupVisuals';
+import { startupTranslations } from '../onboarding/startupCopy';
+import { startup } from '../onboarding/startupTokens';
+import { useLocalizedCopy } from '../../interfacePreview/localization';
+import { useRuntimeCopy } from '../../presentation/copy/runtime';
+import { StartupFrame } from '../onboarding/StartupFrame';
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-import { PhaseShiftMark } from "../brand/PhaseShiftMark";
 import { PublicFailureCard } from "./PublicFailureCard";
 import type { PublicFailureCodeV1 } from "../../contracts/publicFailureCodesV1";
-import { spacing } from "../../lib/theme";
-import { geometry, type Palette } from "../../interfacePreview/appearance";
+import { type Palette } from "../../interfacePreview/appearance";
 import { useVeilStyles } from "../../interfacePreview/useVeilStyles";
 import type { VeilMobileRuntimeSnapshot } from "../../native/runtime";
 import {
@@ -56,6 +53,8 @@ export function SecureRuntimeGate({
   onRefresh,
 }: SecureRuntimeGateProps) {
   const { c } = usePresentation();
+  const runtimeCopy = useRuntimeCopy();
+  const copy = useLocalizedCopy(startupTranslations);
   const styles = useVeilStyles(createStyles);
   const pending = snapshot.pendingAccessPass;
   const suggestedOrigin = pending?.canonicalOrigin
@@ -127,6 +126,7 @@ export function SecureRuntimeGate({
       body: runtimeCopy("Only the canonical server origin crosses this UI boundary. Authentication remains native."),
     };
   }, [
+    runtimeCopy,
     requiresExplicitReopen,
     snapshot.connectionState,
     snapshot.directoryReady,
@@ -144,144 +144,55 @@ export function SecureRuntimeGate({
     && snapshot.sessionState !== "closing"
     && (snapshot.connectionState === "disconnected" || snapshot.connectionState === "error");
 
-  return (
-    <SafeAreaView testID="secure-runtime-gate" style={[styles.root, {backgroundColor:c.bg}]} edges={["top", "bottom", "left", "right"]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.brandBlock} accessible accessibilityRole="header">
-            <PhaseShiftMark size={56} testID="runtime-brand-phase-shift-mark" />
-            <Text style={styles.brand}>VEIL</Text>
-            <Text style={styles.brandSub}>{runtimeCopy("Native secure session")}</Text>
-          </View>
-
-          {pending ? (
-            <View testID="access-pass-review" style={[styles.card, styles.passCard]}>
-              <View style={styles.cardHeader}>
-                <View style={styles.statusDot} />
-                <Text style={styles.eyebrow}>{runtimeCopy("NODE ACCESS PASS")}</Text>
-              </View>
-              <Text style={styles.cardTitle}>{runtimeCopy("Review invitation")}</Text>
-              <Text style={styles.cardBody}>{runtimeCopy("This pass can register one account. Its bearer never enters JavaScript.")}</Text>
-              <MetadataRow label={runtimeCopy("Origin")} value={pending.canonicalOrigin} testID="access-pass-origin" />
-              <MetadataRow label={runtimeCopy("Reference")} value={pending.tokenRef} mono testID="access-pass-reference" />
-              <MetadataRow label={runtimeCopy("Expires in")} value={formatTtl(pending.expiresInSeconds)} testID="access-pass-ttl" />
-              <View style={styles.actionStack}>
-                <ActionButton
-                  testID="use-access-pass"
-                  label={operation === "using_access_pass" ? runtimeCopy("Opening securely...") : runtimeCopy("Use access pass")}
-                  onPress={() => onUsePendingAccessPass(pending.flowId)}
-                  disabled={busy}
-                  primary
-                />
-                <ActionButton
-                  testID="discard-access-pass"
-                  label={runtimeCopy("Discard invitation")}
-                  onPress={() => onDiscardPendingAccessPass(pending.flowId)}
-                  disabled={busy}
-                />
-              </View>
-            </View>
-          ) : null}
-
-          {canImportPass ? (
-            <View style={styles.card}>
-              <Text accessibilityRole="header" style={styles.cardTitle}>{runtimeCopy("Have a Node invitation?")}</Text>
-              <Text style={styles.cardBody}>{runtimeCopy("Copy the HTTPS invitation link from your Node, then import it here to review the origin before registration.")}</Text>
-              <ActionButton
-                testID="import-access-pass"
-                label={operation === "importing_access_pass" ? runtimeCopy("Importing securely...") : runtimeCopy("Import invitation from clipboard")}
-                onPress={onImportAccessPass}
-                disabled={busy}
-              />
-              <Text style={styles.cardBody}>{runtimeCopy("The link stays in the clipboard until you replace or clear it.")}</Text>
-            </View>
-          ) : null}
-
-          <View style={styles.card}>
-            <Text accessibilityRole="header" style={styles.cardTitle}>{status.title}</Text>
-            <Text style={styles.cardBody}>{status.body}</Text>
-
-            {publicFailureCode ? (
-              <View testID="runtime-public-error">
-                <PublicFailureCard code={publicFailureCode} compact />
-              </View>
-            ) : null}
-
-            {needsUnlock ? (
-              <ActionButton
-                testID="unlock-account"
-                label={operation === "unlocking" ? runtimeCopy("Unlocking...") : runtimeCopy("Unlock local account")}
-                onPress={onUnlock}
-                disabled={busy || snapshot.sessionState === "opening" || snapshot.sessionState === "closing"}
-                primary
-              />
-            ) : null}
-
-            {canEnterOrigin ? (
-              <View style={styles.form}>
-                <Text style={styles.inputLabel}>{runtimeCopy("Canonical Veil Node origin")}</Text>
-                <TextInput
-                  testID="node-origin-input"
-                  accessibilityLabel={runtimeCopy("Canonical Veil Node origin")}
-                  value={origin}
-                  onChangeText={setOrigin}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  spellCheck={false}
-                  keyboardType="url"
-                  textContentType="URL"
-                  placeholder="https://veil.example"
-                  placeholderTextColor={c.muted}
-                  style={styles.input}
-                />
-                <ActionButton
-                  testID="connect-node"
-                  label={operation === "connecting" ? runtimeCopy("Connecting...") : runtimeCopy("Connect securely")}
-                  onPress={() => onConnect(origin)}
-                  disabled={busy || !origin.trim()}
-                  primary
-                />
-              </View>
-            ) : null}
-
-            {!needsUnlock && snapshot.connectionState === "connected" ? (
-              <View style={styles.bindingBox}>
-                <Text style={styles.bindingState}>
-                  {bindingIsExact ? runtimeCopy("Authenticated binding verified") : runtimeCopy("Binding verification unavailable")}
-                </Text>
-                {snapshot.binding ? (
-                  <Text style={styles.bindingOrigin}>{snapshot.binding.canonicalServerOrigin}</Text>
-                ) : null}
-                <ActionButton
-                  testID="refresh-runtime"
-                  label={operation === "refreshing" ? runtimeCopy("Refreshing...") : runtimeCopy("Refresh secure state")}
-                  onPress={onRefresh}
-                  disabled={busy}
-                />
-              </View>
-            ) : null}
-
-            {!reducedMotion && busy && operation !== "unlocking" && operation !== "connecting" ? (
-              <ActivityIndicator
-                accessibilityLabel={runtimeCopy("Secure action in progress")}
-                color={c.accent}
-                style={styles.activity}
-              />
-            ) : null}
-          </View>
-
-          <Text style={styles.footer}>{runtimeCopy("Messages stay hidden until the native session, exact account binding, and verified directory are all ready.")}</Text>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
+  const actions = pending ? <>
+    <ActionButton testID="use-access-pass" label={operation === "using_access_pass" ? runtimeCopy("Opening securely...") : runtimeCopy("Use access pass")}
+      onPress={() => onUsePendingAccessPass(pending.flowId)} disabled={busy} primary />
+    <ActionButton testID="discard-access-pass" label={runtimeCopy("Discard invitation")}
+      onPress={() => onDiscardPendingAccessPass(pending.flowId)} disabled={busy} />
+  </> : <>
+    {needsUnlock && <ActionButton testID="unlock-account" label={operation === "unlocking" ? runtimeCopy("Unlocking...") : runtimeCopy("Unlock local account")}
+      onPress={onUnlock} disabled={busy || snapshot.sessionState === "opening" || snapshot.sessionState === "closing"} primary />}
+    {canEnterOrigin && <ActionButton testID="connect-node" label={operation === "connecting" ? runtimeCopy("Connecting...") : runtimeCopy("Connect securely")}
+      onPress={() => onConnect(origin)} disabled={busy || !origin.trim()} primary />}
+    {!needsUnlock && snapshot.connectionState === "connected" && (snapshot.secureSyncState === "history_synchronized" || publicFailureCode !== null) && <ActionButton testID="refresh-runtime"
+      label={operation === "refreshing" ? runtimeCopy("Refreshing...") : runtimeCopy("Refresh secure state")} onPress={onRefresh} disabled={busy} />}
+    {canImportPass && <ActionButton testID="import-access-pass"
+      label={operation === "importing_access_pass" ? runtimeCopy("Importing securely...") : runtimeCopy("Import invitation from clipboard")}
+      onPress={onImportAccessPass} disabled={busy} />}
+  </>;
+  const step = pending ? 'invitation' : needsUnlock ? 'unlock' : canEnterOrigin ? 'connection' : snapshot.secureSyncState;
+  const isPending = !pending && !canEnterOrigin && (!needsUnlock || snapshot.sessionState === 'opening' || snapshot.sessionState === 'closing');
+  const waiting = snapshot.secureSyncState === 'publishing_keys' ? copy.waitingKeys
+    : snapshot.secureSyncState === 'syncing_directory' ? copy.waitingDirectory
+    : snapshot.secureSyncState === 'syncing_history' ? copy.waitingHistory
+    : snapshot.secureSyncState === 'history_synchronized' ? copy.waitingLive
+    : snapshot.connectionState === 'connecting' ? copy.waitingConnection : copy.waitingSession;
+  return <StartupFrame key={step} c={c} reducedMotion={reducedMotion} testID="secure-runtime-gate" title={pending ? copy.connection : needsUnlock ? copy.unlock : copy.connection} actions={actions}>
+    {pending ? <View testID="access-pass-review" style={styles.passReview}>
+      <Text accessibilityRole="header" style={styles.cardTitle}>{runtimeCopy("Review invitation")}</Text>
+      <Text style={styles.cardBody}>{runtimeCopy("This pass can register one account. Its bearer never enters JavaScript.")}</Text>
+      <View style={styles.card}>
+      <MetadataRow label={runtimeCopy("Origin")} value={pending.canonicalOrigin} testID="access-pass-origin" />
+      <MetadataRow label={runtimeCopy("Reference")} value={pending.tokenRef} mono testID="access-pass-reference" />
+      <MetadataRow label={runtimeCopy("Expires in")} value={formatTtl(pending.expiresInSeconds)} testID="access-pass-ttl" />
+      </View>
+    </View> : <>
+      {!canEnterOrigin && <StartupEmblem c={c} testID="runtime-brand-phase-shift-mark" reducedMotion={reducedMotion} pending={isPending} size={96} />}
+      <StartupHeading c={c} title={status.title} body={status.body} centered={!canEnterOrigin} eyebrow={isPending ? copy.connection.toLocaleUpperCase() : undefined} />
+      {canEnterOrigin && <View style={styles.form}>
+        <Text style={styles.inputLabel}>{runtimeCopy("Canonical Veil Node origin")}</Text>
+        <TextInput testID="node-origin-input" accessibilityLabel={runtimeCopy("Canonical Veil Node origin")}
+          value={origin} onChangeText={setOrigin} autoCapitalize="none" autoCorrect={false} spellCheck={false}
+          keyboardType="url" textContentType="URL" placeholder="https://veil.example" placeholderTextColor={c.muted} style={styles.input} />
+      </View>}
+      {!needsUnlock && snapshot.connectionState === "connected" && <View style={styles.bindingBox}>
+        <Text style={styles.bindingState}>{bindingIsExact ? runtimeCopy("Authenticated binding verified") : runtimeCopy("Binding verification unavailable")}</Text>
+        {snapshot.binding && <Text style={styles.bindingOrigin}>{snapshot.binding.canonicalServerOrigin}</Text>}
+      </View>}
+      {isPending && <StartupStatus c={c} label={waiting} />}
+    </>}
+    {publicFailureCode && <View testID="runtime-public-error"><PublicFailureCard code={publicFailureCode} cornerRadius={startup.radius} compact /></View>}
+  </StartupFrame>;
 }
 
 function MetadataRow({
@@ -319,24 +230,8 @@ function ActionButton({
   primary?: boolean;
   testID?: string;
 }) {
-  const styles = useVeilStyles(createStyles);
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ disabled, busy: label.endsWith("...") }}
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [
-        styles.button,
-        primary ? styles.primaryButton : styles.secondaryButton,
-        pressed && !disabled && styles.buttonPressed,
-        disabled && styles.buttonDisabled,
-      ]}
-    >
-      <Text style={[styles.buttonText, !primary && styles.secondaryButtonText]}>{label}</Text>
-    </Pressable>
-  );
+  const { c } = usePresentation();
+  return <StartupAction c={c} label={label} onPress={onPress} disabled={disabled} secondary={!primary} testID={testID} busy={label.endsWith('...')} />;
 }
 
 function formatTtl(seconds: number): string {
@@ -347,90 +242,17 @@ function formatTtl(seconds: number): string {
 }
 
 const createStyles = (c: Palette) => StyleSheet.create({
-  root: { flex: 1, backgroundColor: c.bg },
-  flex: { flex: 1 },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-    width: "100%",
-    maxWidth: 520,
-    alignSelf: "center",
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.xxl,
-    gap: spacing.lg,
-  },
-  brandBlock: { alignItems: "center", marginBottom: spacing.sm },
-  brand: {
-    color: c.text,
-    fontSize: 17,
-    fontWeight: "800",
-    letterSpacing: 5,
-    marginTop: spacing.md,
-  },
-  brandSub: { color: c.muted, fontSize: 13, marginTop: spacing.xs },
-  card: {
-    backgroundColor: c.surface,
-    borderRadius: geometry.radius,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
-    padding: spacing.xl,
-    gap: spacing.md,
-  },
-  passCard: { borderColor: c.accent },
-  cardHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent },
-  eyebrow: { color: c.accent, fontSize: 11, fontWeight: "800", letterSpacing: 1.4 },
-  cardTitle: { color: c.text, fontSize: 21, lineHeight: 27, fontWeight: "800" },
-  cardBody: { color: c.text, fontSize: 15, lineHeight: 22 },
-  metadataRow: {
-    minHeight: 48,
-    justifyContent: "center",
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: c.line,
-    paddingVertical: spacing.sm,
-  },
-  metadataLabel: { color: c.muted, fontSize: 12, fontWeight: "700", marginBottom: 4 },
-  metadataValue: { color: c.text, fontSize: 14, lineHeight: 20 },
-  mono: { fontFamily: "monospace", letterSpacing: 1 },
-  actionStack: { gap: spacing.sm, marginTop: spacing.xs },
-  form: { gap: spacing.sm, marginTop: spacing.xs },
-  inputLabel: { color: c.text, fontSize: 13, fontWeight: "700" },
-  input: {
-    minHeight: 52,
-    borderRadius: geometry.radius,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
-    backgroundColor: c.surface,
-    color: c.text,
-    fontSize: 16,
-    paddingHorizontal: spacing.lg,
-  },
-  button: {
-    minHeight: 48,
-    borderRadius: geometry.radius,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  primaryButton: { backgroundColor: c.accent },
-  secondaryButton: {
-    backgroundColor: c.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: c.line,
-  },
-  buttonPressed: { opacity: 0.78 },
-  buttonDisabled: { opacity: 0.46 },
-  buttonText: { color: "#fff", fontSize: 15, fontWeight: "800", textAlign: "center" },
-  secondaryButtonText: { color: c.text },
-  bindingBox: {
-    gap: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: c.line,
-    paddingTop: spacing.md,
-  },
-  bindingState: { color: c.accent, fontSize: 13, fontWeight: "700" },
-  bindingOrigin: { color: c.muted, fontSize: 13, fontFamily: "monospace" },
-  activity: { marginVertical: spacing.sm },
-  footer: { color: c.muted, fontSize: 12, lineHeight: 18, textAlign: "center" },
+  card: { backgroundColor:c.surface, borderRadius:16, borderWidth:StyleSheet.hairlineWidth, borderColor:c.line, padding:16, gap:12 },
+  passReview: { gap:24 },
+  cardTitle: { color:c.text, fontSize:28, lineHeight:35, fontWeight:'600' },
+  cardBody: { color:c.muted, fontSize:15, lineHeight:22 },
+  metadataRow: { minHeight:48, justifyContent:'center', borderTopWidth:StyleSheet.hairlineWidth, borderTopColor:c.line, paddingVertical:8 },
+  metadataLabel: { color:c.muted, fontSize:12, fontWeight:'600', marginBottom:4 },
+  metadataValue: { color:c.text, fontSize:14, lineHeight:20 },
+  mono: { fontFamily:'monospace' },
+  form: { gap:8 }, inputLabel: { color:c.muted, fontSize:13 },
+  input: { minHeight:52, borderRadius:16, borderWidth:StyleSheet.hairlineWidth, borderColor:c.line, backgroundColor:c.surface, color:c.text, fontSize:16, paddingHorizontal:16 },
+  bindingBox: { gap:8, alignItems:'center' },
+  bindingState: { color:c.accent, fontSize:13, textAlign:'center' },
+  bindingOrigin: { color:c.muted, fontSize:13, fontFamily:'monospace', textAlign:'center' },
 });

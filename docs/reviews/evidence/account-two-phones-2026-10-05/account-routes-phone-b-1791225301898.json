@@ -1,0 +1,6002 @@
+{
+  "startedAt": "2026-10-05T18:35:01.898Z",
+  "device": "phone-b",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "privateContentRecorded": false,
+  "steps": [
+    {
+      "at": "2026-10-05T18:35:04.563Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Раскрыть свой профиль",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:07.173Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш профиль",
+          "class": "android.view.View",
+          "bounds": "[79,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Текущий аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1648][1370,1753]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1753][1370,1821]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Имя и аватар — контекст. Проверка ключей собеседника доступна в его профиле; этот экран не подтверждает собственную личность.",
+          "class": "android.widget.TextView",
+          "bounds": "[252,2234][1310,2582]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:09.994Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Настройки",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:12.589Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:15.167Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:17.838Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Аккаунт и восстановление",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:20.416Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт на устройстве",
+          "class": "android.view.View",
+          "bounds": "[97,1204][1342,1276]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1348][1100,1431]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступна",
+          "class": "android.widget.TextView",
+          "bounds": "[1145,1353][1343,1425]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сессия",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1557][726,1640]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открыта на этом устройстве",
+          "class": "android.widget.TextView",
+          "bounds": "[770,1526][1344,1670]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1762][755,1845]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Слова восстановления не передаются в React Native.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1860][755,2004]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Защищённый native-экран",
+          "class": "android.widget.TextView",
+          "bounds": "[800,1847][1343,1919]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Завершить сессию",
+          "class": "android.widget.Button",
+          "bounds": "[98,2049][1343,2383]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Завершить сессию",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2096][1223,2179]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Соединение закроется. Аккаунт останется на устройстве; для входа потребуется разблокировка.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2194][1223,2338]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Просмотр, замена и экспорт материалов восстановления требуют отдельной защищённой native-церемонии.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2398][1342,2542]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доверие к личности",
+          "class": "android.view.View",
+          "bounds": "[97,2684][1342,2756]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сравнение отпечатков",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2824][797,2907]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сравнение safety number и QR выполняется отдельно от отображаемого имени.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2922][797,3116]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "В профиле собеседника",
+          "class": "android.widget.TextView",
+          "bounds": "[842,2945][1343,3017]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:25.691Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:28.282Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:30.999Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Устройства",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:33.547Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Это устройство",
+          "class": "android.view.View",
+          "bounds": "[97,1204][1342,1276]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Телефон Android",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1348][1126,1431]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Активен",
+          "class": "android.widget.TextView",
+          "bounds": "[1171,1353][1343,1425]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Перезапуск приложения",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1526][726,1692]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "После перезапуска Veil откройте защищённую сессию снова.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1707][726,1923]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Повторное открытие аккаунта",
+          "class": "android.widget.TextView",
+          "bounds": "[770,1652][1344,1796]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Управление устройствами",
+          "class": "android.view.View",
+          "bounds": "[97,2110][1342,2182]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Добавить устройство",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2250][939,2333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Для привязки потребуется отдельный защищённый native-контракт.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2348][939,2492]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2335][1343,2407]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Просмотр и отзыв доступа",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2587][939,2670]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2592][1343,2664]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Привязка устройства не должна передавать recovery-фразу или корневую идентичность через QR.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2732][1342,2876]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:38.741Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:41.333Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:43.988Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Конфиденциальность и безопасность",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:46.561Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,764][259,944]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.view.View",
+          "bounds": "[259,749][1408,959]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,959][303,1139]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,1003][303,1086]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,959][643,1139]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,1003][643,1086]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Защита экрана",
+          "class": "android.view.View",
+          "bounds": "[97,1234][1342,1306]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Превью последних приложений",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1378][998,1461]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Всегда скрыто",
+          "class": "android.widget.TextView",
+          "bounds": "[1043,1383][1343,1455]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Снимки экрана для тестирования",
+          "class": "android.widget.Switch",
+          "bounds": "[98,1509][1343,1843]",
+          "clickable": true,
+          "enabled": false,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Снимки экрана для тестирования",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1556][1122,1639]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "В release-сборке возможность отключена существующей политикой защиты экрана.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1654][1122,1798]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Восстановление и регистрация",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1893][931,1976]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Всегда защищены",
+          "class": "android.widget.TextView",
+          "bounds": "[976,1898][1343,1970]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Veil восстанавливает защиту экрана при уходе в фон, блокировке и восстановлении соединения.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2038][1342,2182]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступ к приложению",
+          "class": "android.view.View",
+          "bounds": "[97,2324][1342,2396]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка в фоне",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2468][1017,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Немедленная",
+          "class": "android.widget.TextView",
+          "bounds": "[1062,2473][1343,2545]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "PIN и биометрия",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2649][939,2732]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2654][1343,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Защита от наложений",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2857][726,2940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Восстановление и настройка",
+          "class": "android.widget.TextView",
+          "bounds": "[770,2826][1344,2970]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:51.785Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:54.370Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:57.032Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Уведомления",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:35:59.546Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Доставка",
+          "class": "android.view.View",
+          "bounds": "[97,1204][1342,1276]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,1353][1343,1425]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Синхронизация на открытом экране",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1526][1031,1692]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Подключено",
+          "class": "android.widget.TextView",
+          "bounds": "[1076,1573][1343,1645]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Содержание на экране блокировки",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1784][786,1950]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Push пока не подключён",
+          "class": "android.widget.TextView",
+          "bounds": "[831,1831][1343,1903]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения в Android",
+          "class": "android.widget.Button",
+          "bounds": "[98,1995][1343,2329]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения в Android",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2042][1002,2125]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Разрешения, уведомления и расход батареи в системных настройках.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2140][1002,2284]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открыть",
+          "class": "android.widget.TextView",
+          "bounds": "[1047,2127][1223,2199]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Содержимое сообщений не передаётся через push. Управление push недоступно в текущем native-контракте.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2344][1342,2488]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Состояния внимания",
+          "class": "android.view.View",
+          "bounds": "[97,2630][1342,2702]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Непрочитанные",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2774][745,2857]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Контракт пока недоступен",
+          "class": "android.widget.TextView",
+          "bounds": "[790,2779][1343,2851]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Упоминания и ответы",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2955][745,3038]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Контракт пока недоступен",
+          "class": "android.widget.TextView",
+          "bounds": "[790,2960][1343,3032]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:04.785Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:07.449Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:10.040Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Внешний вид",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:12.575Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.RadioButton",
+          "bounds": "[57,1341][412,1522]",
+          "clickable": true,
+          "enabled": true,
+          "checked": true,
+          "selected": false
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.TextView",
+          "bounds": "[128,1389][340,1472]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "English",
+          "class": "android.widget.RadioButton",
+          "bounds": "[442,1341][771,1522]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "English",
+          "class": "android.widget.TextView",
+          "bounds": "[513,1389][700,1472]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1566][1384,1671]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1671][1384,1743]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "ЦВЕТОВАЯ СХЕМА",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1833][1384,1893]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Veil",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2001][1336,2084]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Midnight",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2241][1336,2324]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ocean",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2481][1231,2564]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Forest",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2721][1336,2804]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "OLED",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2961][1336,3044]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:15.293Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Назад к настройкам профиля",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:17.840Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:20.405Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:23.114Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Node и соединение",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:25.702Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Текущий Node",
+          "class": "android.view.View",
+          "bounds": "[97,1204][1342,1276]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1348][1031,1431]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Подключено",
+          "class": "android.widget.TextView",
+          "bounds": "[1076,1353][1343,1425]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Канонический адрес",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1526][1343,1609]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Защищённая синхронизация",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1821][1162,1904]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Готова",
+          "class": "android.widget.TextView",
+          "bounds": "[1207,1826][1343,1898]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node — сервер подключения. Смена адреса может изменить область аккаунта и доверия; она всегда требует явного действия.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,1966][1342,2182]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Управление соединением",
+          "class": "android.view.View",
+          "bounds": "[97,2324][1342,2396]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Восстановление соединения",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2464][737,2630]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Управляется native runtime",
+          "class": "android.widget.TextView",
+          "bounds": "[782,2511][1343,2583]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Частный центр сертификации",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2722][745,2888]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Контракт пока недоступен",
+          "class": "android.widget.TextView",
+          "bounds": "[790,2769][1343,2841]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Забыть Node / остаться офлайн",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2983][939,3066]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2988][1343,3060]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:30.936Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:33.511Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:36.177Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Хранилище",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:38.743Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Локальные данные",
+          "class": "android.view.View",
+          "bounds": "[97,1204][1342,1276]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "База данных",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1348][1083,1431]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Резервная копия Android",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1529][1065,1612]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Отключена",
+          "class": "android.widget.TextView",
+          "bounds": "[1110,1534][1343,1606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открытая переписка в интерфейсе",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1706][728,1872]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Очищается при блокировке",
+          "class": "android.widget.TextView",
+          "bounds": "[773,1753][1343,1825]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Медиа и поиск",
+          "class": "android.view.View",
+          "bounds": "[97,2059][1342,2131]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Кэш вложений",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2203][745,2286]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Контракт пока недоступен",
+          "class": "android.widget.TextView",
+          "bounds": "[790,2208][1343,2280]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Лимит локальных медиа",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2384][939,2467]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2389][1343,2461]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальный поисковый индекс",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2564][941,2647]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступен",
+          "class": "android.widget.TextView",
+          "bounds": "[986,2569][1343,2641]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Очистка медиа не должна удалять состояние шифрования или очередь отправки.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2709][1342,2853]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:44.002Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:46.611Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "scroll",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:52.174Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,725]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,812]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,987]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,1074]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1166][1224,1332]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1347][1224,1419]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1511][1224,1594]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1609][1224,1681]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1773][1224,1856]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1871][1224,1943]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2035][1224,2118]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2133][1224,2205]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2297][1224,2380]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2395][1224,2467]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "О Veil и диагностика",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2559][1224,2642]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Версия, лицензии и состояние клиента",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2657][1224,2729]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступны только действия, поддерживаемые текущим native runtime. Остальные возможности обозначены явно.",
+          "class": "android.widget.TextView",
+          "bounds": "[49,2882][1393,3026]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:54.859Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "О Veil и диагностика",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:36:57.434Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "О Veil и диагностика",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сборка",
+          "class": "android.view.View",
+          "bounds": "[97,1111][1342,668]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Версия",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1111][1343,819]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Канал",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1111][735,1114]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Закрытый тестовый клиент",
+          "class": "android.widget.TextView",
+          "bounds": "[780,1111][1343,1108]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Независимый аудит криптографии",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1211][1034,1294]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Не завершён",
+          "class": "android.widget.TextView",
+          "bounds": "[1079,1216][1343,1288]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поддержка",
+          "class": "android.view.View",
+          "bounds": "[97,1483][1342,1555]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Публичные коды ошибок",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1623][726,1789]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Коды не заменяют проверку реального обмена и доставки.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1804][726,1948]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Реестр v1 · настройка и runtime",
+          "class": "android.widget.TextView",
+          "bounds": "[770,1713][1344,1857]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Копирование безопасной диагностики",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2040][939,2206]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2087][1343,2159]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сайт проекта",
+          "class": "android.widget.Button",
+          "bounds": "[98,2251][1343,2431]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сайт проекта",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2301][1002,2384]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открыть",
+          "class": "android.widget.TextView",
+          "bounds": "[1047,2306][1223,2378]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Лицензия",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2481][933,2564]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Диагностика не должна содержать recovery-слова, билеты, ключи, текст переписки, приватные URL и идентификаторы аккаунтов, устройств или сообщений.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2626][1342,2842]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Открытые компоненты",
+          "class": "android.view.View",
+          "bounds": "[97,2984][1342,3056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:02.647Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,725]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,812]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,987]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1111][1224,1074]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1166][1224,1332]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1347][1224,1419]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1511][1224,1594]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1609][1224,1681]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1773][1224,1856]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1871][1224,1943]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2035][1224,2118]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2133][1224,2205]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2297][1224,2380]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2395][1224,2467]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "О Veil и диагностика",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2559][1224,2642]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Версия, лицензии и состояние клиента",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2657][1224,2729]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Доступны только действия, поддерживаемые текущим native runtime. Остальные возможности обозначены явно.",
+          "class": "android.widget.TextView",
+          "bounds": "[49,2882][1393,3026]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:05.318Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Закрыть свой профиль",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:08.055Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:10.722Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Найти контакт",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:13.309Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "clickable": true,
+          "enabled": false,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1824][901,1907]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1952][1227,2024]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:15.888Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "clickable": true,
+          "enabled": false,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1824][901,1907]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1952][1227,2024]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:18.538Z",
+      "device": "phone-b",
+      "op": "click",
+      "label": "Точное имя пользователя",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:21.111Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "clickable": true,
+          "enabled": false,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1159][901,1242]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1287][1227,1359]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "hideKeyboard",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:26.256Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "clickable": true,
+          "enabled": false,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1824][901,1907]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1952][1227,2024]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    },
+    {
+      "device": "phone-b",
+      "op": "back",
+      "privateContentRecorded": false
+    },
+    {
+      "at": "2026-10-05T18:37:31.530Z",
+      "device": "phone-b",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    }
+  ],
+  "status": "passed",
+  "endedAt": "2026-10-05T18:37:31.552Z"
+}

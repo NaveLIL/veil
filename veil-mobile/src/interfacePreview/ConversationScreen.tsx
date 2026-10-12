@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { demoTranslations } from './demoCopy';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CircleAlert, X, Pencil, WifiOff } from 'lucide-react-native';
@@ -29,6 +31,8 @@ type Props = {
   onDraft: (text: string) => void;
   onSend: () => void;
   onMessage: (message: DemoMessage) => void;
+  onOpenLink?: (message: DemoMessage, url: string) => void;
+  onSearch?: (handle?:number) => void;
   onRetry: (chatId: string, messageId: string) => void;
   onRead: (chatId: string) => void;
   onBack: () => void;
@@ -59,6 +63,8 @@ export function ConversationScreen({
   onDraft,
   onSend,
   onMessage,
+  onOpenLink,
+  onSearch,
   onRetry,
   onRead,
   onBack,
@@ -70,6 +76,7 @@ export function ConversationScreen({
   onAttachment,
   onCancelTransfer,
 }: Props) {
+  const copy = useLocalizedCopy(demoTranslations);
   const [compactViewport, setCompactViewport] = useState(false);
   const combinedContext =
     compactViewport && !!replyId && !!attachment && !editing;
@@ -88,13 +95,14 @@ export function ConversationScreen({
       onBack={onBack}
       onProfile={onProfile}
       onMenu={onScenarios}
+      onSearch={onSearch}
       notice={notice}
       subtitle={
         (chat.kind === 'channel'
           ? demoSpaces.find((s) => s.id === chat.space)?.name
           : chat.kind === 'group'
-            ? 'Групповой чат'
-            : 'Личный чат') + ' · демо'
+            ? copy.groupChat
+            : copy.direct) + copy.demoSuffix
       }
       onLayout={(event) =>
         setCompactViewport(event.nativeEvent.layout.height < 500)
@@ -107,6 +115,7 @@ export function ConversationScreen({
           c={c}
           reduceMotion={reduceMotion}
           onMessage={onMessage}
+          onOpenLink={onOpenLink}
           selectedMessageId={selectedMessageId}
           jump={jump}
           onQuote={onQuote}
@@ -127,12 +136,12 @@ export function ConversationScreen({
             )}
             <Label color={c.text} style={styles.bannerText}>
               {scenario === 'offline'
-                ? 'Демо: сообщения остаются в очереди'
+                ? copy.queuedNote
                 : scenario === 'identityChanged'
-                  ? 'Демо: ключ изменился. Отправка остановлена.'
+                  ? copy.keyChangedNote
                   : scenario === 'unknown'
-                    ? 'Демо: подтверждение отправки неизвестно'
-                    : 'Демо: следующая отправка завершится ошибкой'}
+                    ? copy.unknownNote
+                    : copy.failedNote}
             </Label>
           </View>
         )
@@ -145,12 +154,12 @@ export function ConversationScreen({
               <View style={styles.flex}>
                 <View style={styles.editLabel}>
                   <Pencil size={16} color={c.accent} />
-                  <Label color={c.text}>Редактирование сообщения</Label>
+                  <Label color={c.text}>{copy.editing}</Label>
                 </View>
               </View>
               <IconButton
                 icon={X}
-                label="Отменить редактирование"
+                label={copy.cancelEdit}
                 color={c.muted}
                 onPress={() => onCancelComposition?.()}
               />

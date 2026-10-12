@@ -1,6 +1,8 @@
+import { useLocalizedCopy } from './localization';
+import { messageTranslations } from './productCopy';
 import React from 'react';
 import { Pressable, StyleSheet, View, findNodeHandle } from 'react-native';
-import { ArrowLeft, MoreHorizontal } from 'lucide-react-native';
+import { ArrowLeft, MoreHorizontal, Search } from 'lucide-react-native';
 import type { TimelineConversation } from './conversationContract';
 import { Palette, typography } from './appearance';
 import { Avatar, IconButton, Label } from './Primitives';
@@ -28,6 +30,7 @@ export function ConversationSurface({
   onBack,
   onProfile,
   onMenu,
+  onSearch,
   onLayout,
   showHeader = true,
   headerAvatar,
@@ -52,10 +55,12 @@ export function ConversationSurface({
   onBack: () => void;
   onProfile?: (handle?: number) => void;
   onMenu?: (handle?: number) => void;
+  onSearch?: (handle?: number) => void;
   onLayout?: React.ComponentProps<typeof View>['onLayout'];
   showHeader?: boolean;
   headerAvatar?: React.ReactNode;
 }) {
+  const copy = useLocalizedCopy(messageTranslations);
   const profile = React.useRef<View>(null);
   return (
     <View
@@ -69,14 +74,14 @@ export function ConversationSurface({
         <View style={[styles.header, { borderBottomColor: c.line }]}>
           <IconButton
             icon={ArrowLeft}
-            label="Назад к списку"
+            label={copy.back}
             onPress={onBack}
             color={c.text}
           />
           <Pressable
             ref={profile}
             accessibilityRole={onProfile ? 'button' : undefined}
-            accessibilityLabel={`Профиль: ${chat.name}`}
+            accessibilityLabel={copy.profile(chat.name)}
             disabled={!onProfile}
             onPress={() =>
               onProfile?.(findNodeHandle(profile.current) ?? undefined)
@@ -93,10 +98,11 @@ export function ConversationSurface({
               </Label>
             </View>
           </Pressable>
+          {onSearch && <IconButton icon={Search} label={copy.search} color={c.muted} onPress={onSearch} />}
           {onMenu && (
             <IconButton
               icon={MoreHorizontal}
-              label="Состояния и настройки макета"
+              label={copy.scenarios}
               onPress={onMenu}
               color={c.muted}
             />
@@ -125,7 +131,7 @@ export function ConversationSurface({
           blocked={blocked}
           pending={pending}
           mode={mode}
-          placeholder={`Написать ${chat.kind === 'channel' ? '#' : '@'}${chat.name}`}
+          placeholder={copy.write(`${chat.kind === 'channel' ? '#' : '@'}${chat.name}`)}
           c={c}
           hasAttachment={hasAttachment}
           onAttach={onAttach}

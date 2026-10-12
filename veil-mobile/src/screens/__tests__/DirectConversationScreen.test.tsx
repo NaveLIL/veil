@@ -140,7 +140,7 @@ describe("DirectConversationScreen identity boundary", () => {
     expect(contentLayer().props.importantForAccessibility).toBe("no-hide-descendants");
     expect(contentLayer().props.pointerEvents).toBe("none");
     expect(renderer.root.findByProps({ testID: "identity-sheet" }).props.accessibilityLabel)
-      .toBe("Identity from Direct");
+      .toBe("Identity from Личный чат");
 
     act(() => renderer.root.findByProps({ testID: "close-identity" }).props.onPress());
     expect(contentLayer().props.importantForAccessibility).toBe("auto");

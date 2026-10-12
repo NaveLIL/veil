@@ -4,17 +4,17 @@
   <color name="colorPrimaryDark">#ffffff</color>
   <color name="activityBackground">#111117</color>
   <!-- Native recovery mirrors the shared desktop/mobile island palette. -->
-  <color name="recoveryBackground">#111117</color>
-  <color name="recoverySurfaceLow">#191A1F</color>
-  <color name="recoverySurface">#1E1F22</color>
-  <color name="recoverySurfaceRaised">#2B2D31</color>
-  <color name="recoverySurfaceFocused">#51486F</color>
-  <color name="recoveryBorder">#14FFFFFF</color>
-  <color name="recoveryPrimary">#6955E0</color>
-  <color name="recoveryPrimaryPressed">#5843C4</color>
-  <color name="recoveryPrimaryText">#FFFFFF</color>
-  <color name="recoveryAccent">#9B8AFB</color>
-  <color name="recoveryText">#EDEDF0</color>
-  <color name="recoveryTextMuted">#9999AA</color>
-  <color name="recoveryDanger">#FF6673</color>
+  <color name="recoveryBackground">#101116</color>
+  <color name="recoverySurfaceLow">#101116</color>
+  <color name="recoverySurface">#191B23</color>
+  <color name="recoverySurfaceRaised">#191B23</color>
+  <color name="recoverySurfaceFocused">#252237</color>
+  <color name="recoveryBorder">#303240</color>
+  <color name="recoveryPrimary">#A996FF</color>
+  <color name="recoveryPrimaryPressed">#9480F0</color>
+  <color name="recoveryPrimaryText">#19142F</color>
+  <color name="recoveryAccent">#A996FF</color>
+  <color name="recoveryText">#F4F3FA</color>
+  <color name="recoveryTextMuted">#B1B0C2</color>
+  <color name="recoveryDanger">#EEA2B6</color>
 </resources>

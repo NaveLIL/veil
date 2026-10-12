@@ -1,11 +1,13 @@
 /** Bundled product copy; identifiers, fingerprints and native values are never translated. */
+import { useCallback } from 'react';
+import { useLanguage, type Locale } from '../../interfacePreview/localization';
 const text: Record<string, string> = {
   'Unlock required': 'Нужно открыть аккаунт',
-  'Veil locked this account when the app left the foreground. Reopen it explicitly to continue.': 'Veil заблокировал аккаунт при уходе в фон. Явно откройте его снова, чтобы продолжить.',
+  'Veil locked this account when the app left the foreground. Reopen it explicitly to continue.': 'Для продолжения разблокируйте Veil.',
   'Local account locked': 'Локальный аккаунт заблокирован',
-  'Your recovery material remains inside the encrypted native vault.': 'Материалы восстановления остаются в зашифрованном native-хранилище.',
+  'Your recovery material remains inside the encrypted native vault.': 'Откройте свой аккаунт на этом устройстве.',
   'Securing local account': 'Защищаем локальный аккаунт',
-  'Waiting for the native encrypted session to settle.': 'Ожидаем завершения перехода защищённой native-сессии.',
+  'Waiting for the native encrypted session to settle.': 'Подготавливаем защищённое хранилище.',
   'Authenticating Veil Node': 'Подключаемся к Node',
   'Establishing the native encrypted transport and account binding.': 'Проверяем защищённое соединение и привязку аккаунта.',
   'Publishing device keys': 'Публикуем ключи устройства',
@@ -17,20 +19,20 @@ const text: Record<string, string> = {
   'Reconciling live messages': 'Согласуем новые сообщения',
   'History is synchronized. Veil is still waiting for safe live-message reconciliation.': 'История синхронизирована. Ожидаем безопасного согласования новых сообщений.',
   'Secure sync is not ready': 'Защищённая синхронизация не готова',
-  'The account is authenticated, but native secure synchronization is still incomplete.': 'Аккаунт аутентифицирован, но защищённая native-синхронизация ещё не завершена.',
+  'The account is authenticated, but native secure synchronization is still incomplete.': 'Вход выполнен. Завершаем проверку переписки.',
   'Connect to your Veil Node': 'Подключитесь к Node Veil',
-  'Only the canonical server origin crosses this UI boundary. Authentication remains native.': 'Укажите канонический HTTPS-адрес сервера. Аутентификация выполняется в native-слое.',
+  'Only the canonical server origin crosses this UI boundary. Authentication remains native.': 'Укажите HTTPS-адрес вашего сервера Veil.',
   'Native secure session': 'Защищённая сессия', 'NODE ACCESS PASS': 'БИЛЕТ ДОСТУПА К NODE',
   'Review invitation': 'Проверьте приглашение',
-  'This pass can register one account. Its bearer never enters JavaScript.': 'Билет разрешает регистрацию одного аккаунта. Его секретный токен не передаётся в JavaScript.',
-  'Origin': 'Адрес Node', 'Reference': 'Локальная ссылка', 'Expires in': 'Осталось времени',
+  'This pass can register one account. Its bearer never enters JavaScript.': 'Одно приглашение — один новый аккаунт. Проверьте адрес сервера.',
+  'Origin': 'Сервер', 'Reference': 'Номер приглашения', 'Expires in': 'Осталось времени',
   'Opening securely...': 'Открываем защищённую сессию...', 'Use access pass': 'Использовать билет', 'Discard invitation': 'Отменить приглашение',
   'Have a Node invitation?': 'Есть приглашение на Node?',
   'Copy the HTTPS invitation link from your Node, then import it here to review the origin before registration.': 'Скопируйте HTTPS-ссылку приглашения и импортируйте её здесь. Перед регистрацией проверьте адрес Node.',
   'Importing securely...': 'Импортируем приглашение...', 'Import invitation from clipboard': 'Импортировать приглашение из буфера',
   'The link stays in the clipboard until you replace or clear it.': 'Ссылка останется в буфере, пока вы не замените или не очистите её.',
   'Unlocking...': 'Открываем аккаунт...', 'Unlock local account': 'Открыть локальный аккаунт',
-  'Canonical Veil Node origin': 'Канонический HTTPS-адрес Node',
+  'Canonical Veil Node origin': 'HTTPS-адрес сервера',
   'Connecting...': 'Подключаемся...', 'Connect securely': 'Подключиться защищённо',
   'Authenticated binding verified': 'Привязка аккаунта подтверждена', 'Binding verification unavailable': 'Проверка привязки недоступна',
   'Refreshing...': 'Обновляем состояние...', 'Refresh secure state': 'Проверить защищённое состояние',
@@ -40,4 +42,21 @@ const text: Record<string, string> = {
   'Veil is locked': 'Veil заблокирован',
   'Securing the local session before this screen can be shown again.': 'Защищаем локальную сессию перед повторным открытием интерфейса.',
 };
-export function runtimeCopy(key: string): string { return text[key] ?? key; }
+const english: Record<string, string> = {
+  'Veil locked this account when the app left the foreground. Reopen it explicitly to continue.': 'Unlock Veil to continue.',
+  'Your recovery material remains inside the encrypted native vault.': 'Open your account on this device.',
+  'Waiting for the native encrypted session to settle.': 'Preparing your secure storage.',
+  'Establishing the native encrypted transport and account binding.': 'Verifying your connection and account.',
+  'Loading the authenticated conversation directory into encrypted local storage.': 'Loading your conversations.',
+  'Validating and storing supported Direct messages before live chat can open.': 'Checking your available messages.',
+  'History is synchronized. Veil is still waiting for safe live-message reconciliation.': 'History is ready. Checking for new messages.',
+  'The account is authenticated, but native secure synchronization is still incomplete.': 'You are signed in. Finishing the conversation check.',
+  'Only the canonical server origin crosses this UI boundary. Authentication remains native.': 'Enter the HTTPS address of your Veil server.',
+  'This pass can register one account. Its bearer never enters JavaScript.': 'One invitation, one new account. Check the server address.',
+  'Canonical Veil Node origin': 'Veil server address', 'Reference': 'Invitation reference',
+};
+export function runtimeCopy(key: string, locale: Locale = 'ru'): string { return locale === 'en' ? english[key] ?? key : text[key] ?? key; }
+export function useRuntimeCopy() {
+  const { locale } = useLanguage();
+  return useCallback((key: string) => runtimeCopy(key, locale), [locale]);
+}

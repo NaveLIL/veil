@@ -37,7 +37,7 @@ function closure(entry, forbid = () => false) {
   return [...visited];
 }
 verifyPreviewSource();
-const presentation = ['useVeilStyles.ts', 'RouteSurface.tsx', 'KeyboardFrame.tsx', 'ConversationSurface.tsx', 'MessageRow.tsx', 'MessageActionsPanel.tsx', 'ChatDeck.tsx', 'DockItem.tsx', 'DirectoryRow.tsx', 'ProfileEntry.tsx', 'ProfilePanelFrame.tsx', 'WallpaperSurface.tsx', 'AppearanceSettings.tsx', 'PresentationContext.tsx', 'VeilState.tsx', 'useAppearanceState.ts'].flatMap(file => closure(`src/interfacePreview/${file}`, file =>
+const presentation = ['useVeilStyles.ts', 'RouteSurface.tsx', 'KeyboardFrame.tsx', 'ConversationSurface.tsx', 'MessageRow.tsx', 'MessageActionsPanel.tsx', 'HistorySearchPanel.tsx', 'availableHistorySearch.ts', 'ChatDeck.tsx', 'DockItem.tsx', 'DirectoryRow.tsx', 'ProfileEntry.tsx', 'ProfilePanelFrame.tsx', 'WallpaperSurface.tsx', 'AppearanceSettings.tsx', 'PresentationContext.tsx', 'VeilState.tsx', 'useAppearanceState.ts'].flatMap(file => closure(`src/interfacePreview/${file}`, file =>
   /\/(native|stores|presenters)\//.test(file) || /\/(model|attachments|useAttachmentTransfers|DesignConversation|.*Bridge|useAppearancePreferences)\.tsx?$/.test(file)));
 const demo = closure('design-preview-index.ts');
 const native = closure('src/components/layout/NativeDesignTimeline.tsx', file =>

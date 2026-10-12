@@ -1,3 +1,5 @@
+import { productTranslations } from '../../interfacePreview/productCopy';
+import { identityTranslations } from '../../presentation/copy/identity';
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   FlatList,
@@ -27,7 +29,13 @@ import { useDirectViewportOwner } from '../../presenters/useDirectViewportOwner'
 import { UserAvatar } from '../identity/UserAvatar';
 import { PublicFailureCard } from '../runtime/PublicFailureCard';
 import { usePresentation } from '../../interfacePreview/PresentationContext';
-import { directCopy } from '../../presentation/copy/direct';
+import { directTranslations } from '../../presentation/copy/direct';
+import { useLanguage, useLocalizedCopy } from '../../interfacePreview/localization';
+import { useNativeWebLinks } from '../../presenters/useNativeWebLinks';
+import { useDirectHistorySearch } from '../../presenters/useDirectHistorySearch';
+import { useProjectionMessageNavigation } from '../../presenters/useProjectionMessageNavigation';
+import { HistorySearchPanel } from '../../interfacePreview/HistorySearchPanel';
+import { useAccessibilityFocus } from '../../interfacePreview/AccessibilityFocusBoundary';
 
 /** Existing native/store authority -> approved presentation. Never imports demo models. */
 export function NativeDesignTimeline({
@@ -49,6 +57,9 @@ export function NativeDesignTimeline({
 }) {
   const p = useDirectTimelinePresenter();
   const ownsViewport = useDirectViewportOwner(p.scope);
+  const { locale } = useLanguage();
+  const copy = useLocalizedCopy(productTranslations);
+  const directCopy = useLocalizedCopy(directTranslations);
   const peer = useChatStore((s) =>
     p.conversationId
       ? s.directMembersByConversation[p.conversationId]?.peer
@@ -86,6 +97,15 @@ export function NativeDesignTimeline({
     messages,
   };
   const actions = useNativeMessageActions(p.scope, messages);
+  const links = useNativeWebLinks(p.scope, messages);
+  const openWebLink = links.open;
+  const openLink = useCallback((message: TimelineMessage, url: string) => {
+    void openWebLink(message, url);
+  }, [openWebLink]);
+  const search = useDirectHistorySearch(p.scope, messages, p.projectionState === 'available');
+  const messageNavigation = useProjectionMessageNavigation({scope:p.scope,messages,available:p.projectionState === 'available',list});
+  const observeMessages = messageNavigation.observe;
+  const focus = useAccessibilityFocus();
   const currentProjection = useRef({ messages, availability: p.projectionState });
   currentProjection.current = { messages, availability: p.projectionState };
   const restore = useCallback(() => {
@@ -121,6 +141,7 @@ export function NativeDesignTimeline({
     return (
     ({ viewableItems }: { viewableItems: ViewToken<TimelineMessage>[] }) => {
       if (!ownsViewport() || scope.current !== owner) return;
+      observeMessages(viewableItems);
       const first = viewableItems.find((item) => item.isViewable);
       if (first && currentMessageIds.current.has(first.item.id)) {
         anchor.current = first.item.id;
@@ -135,7 +156,7 @@ export function NativeDesignTimeline({
       }
     }
     );
-  }, [ownsViewport, p.scope]);
+  }, [ownsViewport, p.scope, observeMessages]);
   const empty = !p.conversationId ? directCopy.choose
     : p.projectionState === 'unavailable' ? directCopy.unavailable
     : p.historyWaitExpired ? directCopy.delayed
@@ -158,16 +179,17 @@ export function NativeDesignTimeline({
         visible
         mode="native"
         showHeader={showHeader && !!onBack}
-        subtitle="Личный чат"
+        subtitle={identityTranslations[locale].direct}
         headerAvatar={peer && <UserAvatar identityKey={peer.identityKey} canonicalServerOrigin={peer.canonicalServerOrigin}
           userId={peer.userId} technicalUsername={peer.username} size={36} />}
         draft={p.draft}
         blocked={!p.canCompose}
         pending={p.pending}
-        notice={actions.notice || (p.busyElsewhere ? 'Завершается отправка в другом чате. Дождитесь её результата.' : '')}
+        notice={messageNavigation.notice || links.notice || actions.notice || (p.busyElsewhere ? copy.sendElsewhere : '')}
         onDraft={p.setDraft}
         onSend={() => void p.sendDraft()}
         onBack={onBack ?? (() => {})}
+        onSearch={p.scope ? search.open : undefined}
         onProfile={
           peer
             ? (handle) => {
@@ -228,6 +250,7 @@ export function NativeDesignTimeline({
             }}
             onContentSizeChange={restore}
             onScrollToIndexFailed={({ index, averageItemLength }) => {
+              if (messageNavigation.failed({index,averageItemLength})) return;
               if (!ownsViewport() || currentProjection.current.availability !== 'available'
                 || index < 0 || index >= currentProjection.current.messages.length) return;
               list.current?.scrollToOffset({
@@ -235,14 +258,14 @@ export function NativeDesignTimeline({
                 animated: false,
               });
             }}
-            ListHeaderComponent={messages.length ? <Text accessibilityLabel="Начало доступной истории"
-              style={[styles.hint, { color: c.muted, paddingBottom: 20 }]}>Начало доступной истории</Text> : null}
+            ListHeaderComponent={messages.length ? <Text accessibilityLabel={copy.historyStart}
+              style={[styles.hint, { color: c.muted, paddingBottom: 20 }]}>{copy.historyStart}</Text> : null}
             ListEmptyComponent={
               <VeilState c={c}
                 kind={p.projectionState === 'unavailable' || p.historyWaitExpired ? 'unavailable' : p.projectionState === 'available' ? 'empty' : 'loading'}
                 testID={p.projectionState === 'unavailable' ? 'direct-history-unavailable' : p.projectionState !== 'available' ? 'direct-history-loading' : undefined}
                 title={empty[0]} detail={empty[1]}
-                action={p.projectionState === 'unavailable' || p.historyWaitExpired ? {label:'Проверить снова', onPress:() => void p.reload()} : undefined} />
+                action={p.projectionState === 'unavailable' || p.historyWaitExpired ? {label:copy.again, onPress:() => void p.reload()} : undefined} />
             }
             renderItem={({ item, index }) => {
               const native = p.messages[index];
@@ -252,7 +275,10 @@ export function NativeDesignTimeline({
                   chat={chat}
                   c={c}
                   selected={actions.selected?.id === item.id}
+                  highlighted={messageNavigation.highlight === item.id}
+                  focusOnHighlight
                   onMessage={actions.open}
+                  onOpenLink={openLink}
                   grouped={canGroup(messages[index - 1], item)}
                   showStatus={showDelivery(item, messages[index + 1])}
                   retryEnabled={false}
@@ -293,9 +319,21 @@ export function NativeDesignTimeline({
           />
         }
       />
-      {actions.selected && <MessageActionsPanel message={actions.selected} c={c} reduceMotion={reduceMotion}
+      {actions.selected && <MessageActionsPanel key={`${p.scope}:${actions.selected.id}`} message={actions.selected} c={c} reduceMotion={reduceMotion}
         capabilities={directTextCapabilities} onClose={actions.close}
+        onOpenLink={openLink}
         onAction={action => { if (action === 'copy') void actions.copy(); }} />}
+      {search.visible && <HistorySearchPanel c={c} reduceMotion={reduceMotion} query={search.query} results={search.results}
+        available={p.projectionState === 'available'} onQuery={search.change}
+        onClose={() => {search.close(); if (search.returnFocus.current && ownsViewport()) focus.restore(search.returnFocus.current);}}
+        onSelect={id => {
+          if (!ownsViewport()) return;
+          search.close();
+          if (messageNavigation.jump(id)) {
+            following.current = false; anchor.current = id;
+            if (p.scope) useChatStore.getState().setDirectViewport(p.scope,id,false);
+          }
+        }} />}
     </View>
   );
 }

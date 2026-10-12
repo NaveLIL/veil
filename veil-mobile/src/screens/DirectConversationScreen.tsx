@@ -10,10 +10,15 @@ import { usePresentation } from '../interfacePreview/PresentationContext';
 import { VeilState } from '../interfacePreview/VeilState';
 import { type Member, useChatStore } from "../stores/chat";
 import type { AuthenticatedStackParamList } from "../presentation/account/routes";
+import { identityTranslations } from '../presentation/copy/identity';
+import { useLocalizedCopy } from '../interfacePreview/localization';
+import { productTranslations } from '../interfacePreview/productCopy';
 
 type Props = NativeStackScreenProps<AuthenticatedStackParamList, "Direct">;
 
 export default function DirectConversationScreen({ navigation, route }: Props) {
+  const copy = useLocalizedCopy(productTranslations);
+  const identityCopy = useLocalizedCopy(identityTranslations);
   const { c } = usePresentation();
   const [navigationOpen, setNavigationOpen] = useState(false);
   const selected = useCallback((conversationId: string) => {
@@ -108,13 +113,13 @@ export default function DirectConversationScreen({ navigation, route }: Props) {
           />
         ) : (
           <VeilState testID="direct-route-pending" c={c} kind="unavailable"
-            title="Личный чат недоступен" detail="Диалог не подтверждён в текущей сессии аккаунта." />
+            title={copy.unavailable} detail={copy.unavailableDetail} />
         )}
       </View>} />
       <IdentityIslandSheet
         profile={identityProfile}
-        contextLabel="Direct conversation"
-        returnLabel="Direct"
+        contextLabel={identityCopy.direct}
+        returnLabel={identityCopy.direct}
         directVerification={identityProfile && directGeneration !== null ? {
           conversationId,
           directGeneration,

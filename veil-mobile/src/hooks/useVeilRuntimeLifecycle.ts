@@ -22,6 +22,7 @@ export interface VeilRuntimeController {
   retryBootstrap: () => Promise<void>;
   verifyIdentityPresence: () => Promise<"present" | "absent" | "unknown">;
   unlock: () => Promise<void>;
+  endSession: (expectedEpoch: number) => Promise<void>;
   connect: (canonicalOrigin: string) => Promise<void>;
   importAccessPass: () => Promise<void>;
   usePendingAccessPass: (flowId: string) => Promise<void>;
@@ -43,6 +44,20 @@ export function useVeilRuntimeLifecycle(): VeilRuntimeController {
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
   const runtimeSubscriptionRef = useRef<EmitterSubscription | null>(null);
   const lockBarrierRef = useRef<Promise<void>>(Promise.resolve());
+  const nativeLockRef = useRef<Promise<void> | null>(null);
+  const lockNeedsRetryRef = useRef(false);
+  const sessionExitRef = useRef<Promise<void> | null>(null);
+
+  const startNativeLock = useCallback((): Promise<void> => {
+    if (nativeLockRef.current) return nativeLockRef.current;
+    const pending = Promise.resolve().then(() => VeilRuntime.lock()).then(
+      () => { lockNeedsRetryRef.current = false; },
+      error => { lockNeedsRetryRef.current = true; throw error; },
+    )
+      .finally(() => { if (nativeLockRef.current === pending) nativeLockRef.current = null; });
+    nativeLockRef.current = pending;
+    return pending;
+  }, []);
 
   const removeRuntimeSubscription = useCallback(() => {
     runtimeSubscriptionRef.current?.remove();
@@ -185,8 +200,7 @@ export function useVeilRuntimeLifecycle(): VeilRuntimeController {
     } else {
       useRuntimeGateStore.getState().enterPrivacy();
       useChatStore.getState().clearRenderableChat();
-      lockBarrierRef.current = Promise.resolve()
-        .then(() => VeilRuntime.lock())
+      lockBarrierRef.current = startNativeLock()
         .then(() => undefined, () => undefined);
     }
 
@@ -200,8 +214,7 @@ export function useVeilRuntimeLifecycle(): VeilRuntimeController {
         removeRuntimeSubscription();
         useRuntimeGateStore.getState().enterPrivacy();
         useChatStore.getState().clearRenderableChat();
-        lockBarrierRef.current = Promise.resolve()
-          .then(() => VeilRuntime.lock())
+        lockBarrierRef.current = startNativeLock()
           // Lock is fail-closed UI policy. Never surface native details here.
           .then(() => undefined, () => undefined);
         return;
@@ -218,7 +231,29 @@ export function useVeilRuntimeLifecycle(): VeilRuntimeController {
       appStateSubscription.remove();
       useChatStore.getState().clearRenderableChat();
     };
-  }, [attachAfterFreshSnapshot, removeRuntimeSubscription]);
+  }, [attachAfterFreshSnapshot, removeRuntimeSubscription, startNativeLock]);
+
+  const endSession = useCallback((expectedEpoch: number): Promise<void> => {
+    if (sessionExitRef.current) return sessionExitRef.current;
+    const gate = useRuntimeGateStore.getState();
+    if (!epochIsCurrent(expectedEpoch) || gate.phase !== "ready" || gate.curtainVisible
+      || !canRenderChat(gate.snapshot, gate.requiresExplicitReopen, gate.publicFailureCode)) {
+      return Promise.resolve();
+    }
+    // Privacy wins over sheet exit animation. Invalidate all old callbacks and
+    // plaintext before native work; encrypted identity is never removed.
+    removeRuntimeSubscription();
+    gate.enterPrivacy();
+    useChatStore.getState().clearRenderableChat();
+    const barrier = startNativeLock();
+    lockBarrierRef.current = barrier;
+    const epoch = useRuntimeGateStore.getState().enterForeground();
+    const pending = attachAfterFreshSnapshot(epoch, barrier).finally(() => {
+      if (sessionExitRef.current === pending) sessionExitRef.current = null;
+    });
+    sessionExitRef.current = pending;
+    return pending;
+  }, [attachAfterFreshSnapshot, epochIsCurrent, removeRuntimeSubscription, startNativeLock]);
 
   const runOperation = useCallback(async (
     operation: SecureOperation,
@@ -262,9 +297,12 @@ export function useVeilRuntimeLifecycle(): VeilRuntimeController {
 
   const retryBootstrap = useCallback(async (): Promise<void> => {
     if (!mountedRef.current || !isActive(appStateRef.current)) return;
+    // A user-requested retry can recover a failed close. Reusing a rejected
+    // barrier forever would make Retry inert; never silently reopen instead.
+    if (lockNeedsRetryRef.current) lockBarrierRef.current = startNativeLock();
     const epoch = useRuntimeGateStore.getState().beginBootstrap();
     await attachAfterFreshSnapshot(epoch, lockBarrierRef.current);
-  }, [attachAfterFreshSnapshot]);
+  }, [attachAfterFreshSnapshot, startNativeLock]);
 
   const verifyIdentityPresence = useCallback(async (): Promise<
     "present" | "absent" | "unknown"
@@ -337,6 +375,7 @@ export function useVeilRuntimeLifecycle(): VeilRuntimeController {
     retryBootstrap,
     verifyIdentityPresence,
     unlock,
+    endSession,
     connect,
     importAccessPass,
     usePendingAccessPass,
@@ -348,6 +387,7 @@ export function useVeilRuntimeLifecycle(): VeilRuntimeController {
     refresh,
     retryBootstrap,
     unlock,
+    endSession,
     usePendingAccessPass,
     verifyIdentityPresence,
   ]);

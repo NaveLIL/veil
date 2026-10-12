@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-05T20:14:48.039Z",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "metroListeners": 0,
+  "adbReverseEmpty": true,
+  "fontScale": "1.0",
+  "originalMotion": {
+    "animator_duration_scale": "1.0",
+    "transition_animation_scale": "1.0",
+    "window_animation_scale": "1.0"
+  },
+  "privateContentRecorded": false,
+  "applicationSourceChanged": false,
+  "method": "Five profile open/grip-close pairs per configuration; public UI preparation before gfxinfo reset; one ADB input; 1800ms settle; only target-app numeric CSV retained; no instrumentation/tree query during sampling",
+  "sourceDefinition": "https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android16-s1-release/libs/hwui/FrameInfo.h",
+  "limitation": "Android phase intervals do not identify JS functions, bitmap ownership or a RenderEffect root cause; configuration comparison is not before/after an application fix",
+  "samples": [],
+  "status": "incomplete",
+  "publicFailure": "Actual public account directory did not become ready",
+  "motionRestored": true
+}

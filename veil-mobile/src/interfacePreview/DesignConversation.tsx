@@ -3,6 +3,7 @@ import React, {
   SetStateAction,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -21,6 +22,11 @@ import {
   chooseAttachment,
   retryTransfer,
 } from './attachments';
+import { HistorySearchPanel } from './HistorySearchPanel';
+import { searchAvailableMessages } from './availableHistorySearch';
+import { webLinkTranslations } from './conversationCopy';
+import { useLocalizedCopy } from './localization';
+import { useAccessibilityFocus } from './AccessibilityFocusBoundary';
 
 /** Demo feature controller. The presentation below receives only UI state and actions. */
 export function DesignConversation({
@@ -48,10 +54,19 @@ export function DesignConversation({
 }) {
   useAttachmentTransfers(session, setSession);
   const interactions = useMessageInteractions(session, setSession, chat.id);
+  const linkCopy = useLocalizedCopy(webLinkTranslations);
   const [picker, setPicker] = useState<string | null>(null);
   const [viewer, setViewer] = useState<Attachment | null>(null);
+  const visit = useMemo(() => ({ chatId: chat.id }), [chat.id]);
+  const currentVisit = useRef(visit);
+  currentVisit.current = visit;
+  const [searchVisit, setSearchVisit] = useState<{ visit: typeof visit } | null>(null);
+  const [queries, setQueries] = useState<Record<string,string>>({});
+  const currentSearch = useRef(searchVisit); currentSearch.current = searchVisit;
+  const searchVisible = searchVisit?.visit === visit;
+  const focus = useAccessibilityFocus();
   const returnFocus = useRef<number | undefined>(undefined);
-  const overlay = !!interactions.selection || !!picker || !!viewer;
+  const overlay = !!interactions.selection || !!picker || !!viewer || searchVisible;
   useEffect(() => {
     onOverlayChange(overlay);
   }, [overlay, onOverlayChange]);
@@ -75,6 +90,12 @@ export function DesignConversation({
       setSession((s) => cancelTransfer(s, id, messageId)),
     [setSession],
   );
+  // Explicit recorder feedback only; the isolated demo never launches a browser.
+  const recordLink = () => {
+    if (currentVisit.current !== visit) return;
+    interactions.close();
+    interactions.report(linkCopy.recorded);
+  };
   return (
     <>
       <ConversationScreen
@@ -110,12 +131,29 @@ export function DesignConversation({
         onCancelTransfer={cancel}
         onSend={interactions.submit}
         onMessage={interactions.inspect}
+        onOpenLink={recordLink}
+        onSearch={handle => {
+          if (currentVisit.current !== visit) return;
+          returnFocus.current = handle;
+          setSearchVisit({ visit });
+        }}
         onRetry={retry}
         onRead={read}
         onBack={onBack}
         onProfile={onProfile}
         onScenarios={onScenarios}
       />
+      {searchVisible && searchVisit && <HistorySearchPanel c={c} reduceMotion={reduceMotion}
+        available query={queries[chat.id] ?? ''} results={searchAvailableMessages(chat.messages,queries[chat.id] ?? '')}
+        onQuery={query => {if (currentSearch.current === searchVisit && currentVisit.current === visit) setQueries(values => ({...values,[chat.id]:query}));}}
+        onClose={() => {
+          if (currentSearch.current !== searchVisit || currentVisit.current !== visit) return;
+          setSearchVisit(null); if (returnFocus.current) focus.restore(returnFocus.current);
+        }}
+        onSelect={id => {
+          if (currentSearch.current !== searchVisit || currentVisit.current !== visit) return;
+          setSearchVisit(null); interactions.jumpTo(id);
+        }} />}
       {interactions.message && (
         <MessageActionsPanel
           key={interactions.message.id}
@@ -124,6 +162,7 @@ export function DesignConversation({
           reduceMotion={reduceMotion}
           onClose={interactions.close}
           onAction={interactions.action}
+          onOpenLink={recordLink}
         />
       )}
       {picker && (

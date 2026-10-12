@@ -17,9 +17,13 @@ class RecoveryFlowControllerTest {
     assertEquals(RecoveryStage.CREATE_REVIEW, flow.stage)
     assertArrayEquals(IntArray(12) { it }, IntArray(12) { flow.wordIndex(it) })
     flow.continueFromCreateReview()
+    assertEquals(1 to 2, flow.challengeProgress())
+    assertEquals(1 to 2, flow.challengeProgress())
     assertFalse(flow.chooseChallengeWord(100))
+    assertEquals(1 to 2, flow.challengeProgress())
     assertEquals(RecoveryIssue.WRONG_CHALLENGE_WORD, flow.issue)
     assertTrue(flow.chooseChallengeWord(0))
+    assertEquals(2 to 2, flow.challengeProgress())
     assertTrue(flow.chooseChallengeWord(2))
     assertEquals(RecoveryStage.READY_TO_COMMIT, flow.stage)
 

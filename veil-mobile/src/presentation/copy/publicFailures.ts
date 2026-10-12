@@ -1,4 +1,5 @@
-import { normalizePublicFailureCodeV1, type PublicFailureCodeV1, type PublicFailurePresentationV1 } from '../../contracts/publicFailureCodesV1';
+import { normalizePublicFailureCodeV1, publicFailurePresentationV1, type PublicFailureCodeV1, type PublicFailurePresentationV1 } from '../../contracts/publicFailureCodesV1';
+import type { Locale } from '../../interfacePreview/localization';
 /** Localized presentation only. Public codes and native mapping remain the existing v1 contract. */
 const copy: Record<PublicFailureCodeV1, [string, string, string]> = {
   'VEIL-SETUP-001': ['Защищённая настройка не началась', 'Не удалось запустить native-церемонию. Изменение локального аккаунта не подтверждено.', 'Закройте Veil, откройте снова и повторите защищённую настройку.'],
@@ -20,7 +21,8 @@ const copy: Record<PublicFailureCodeV1, [string, string, string]> = {
   'VEIL-DIRECT-001': ['Сообщение не отправлено', 'Veil получил однозначный типизированный результат: сообщение не было принято для доставки.', 'Сохраните или измените текст. Новая отправка доступна только в готовом Direct.'],
   'VEIL-DIRECT-002': ['Результат доставки неизвестен', 'Сообщение могло уже попасть собеседнику. Надёжного вывода о доставке нет.', 'Сохраните исходное сообщение и дождитесь аутентифицированного согласования. Не отправляйте повторно вслепую.'],
 };
-export function publicFailureCopy(value: unknown): PublicFailurePresentationV1 {
+export function publicFailureCopy(value: unknown, locale: Locale = 'ru'): PublicFailurePresentationV1 {
+  if (locale === 'en') return publicFailurePresentationV1(value);
   const code=normalizePublicFailureCodeV1(value),[title,description,nextAction]=copy[code];
   return {code,title,description,nextAction};
 }

@@ -1,0 +1,19 @@
+{
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "at": "2026-10-05T18:15:20.277Z",
+  "mode": "return",
+  "launch": "Starting: Intent { cmp=io.veil.mobile.tester/io.veil.mobile.MainActivity }\r\nWarning: Activity not started, intent has been delivered to currently running top-most instance.\r\nStatus: ok\r\nLaunchState: UNKNOWN (0)\r\nActivity: io.veil.mobile.tester/io.veil.mobile.MainActivity\r\nTotalTime: 0\r\nWaitTime: 13\r\nComplete\r\n",
+  "state": {
+    "at": "2026-10-05T18:15:20.251Z",
+    "package": "io.veil.mobile.tester",
+    "publicStates": [
+      "Возвращение в Veil",
+      "Открыть локальный аккаунт"
+    ],
+    "quoteVisible": false,
+    "canContinue": false,
+    "directoryVisible": false,
+    "publicCodes": [],
+    "privateContentRecorded": false
+  }
+}

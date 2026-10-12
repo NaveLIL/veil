@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-05T19:02:37.652Z",
+  "device": "phone-b",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "talkBackRequested": false,
+  "privateContentRecorded": false,
+  "systemReduceMotionRequested": false,
+  "talkBackBound": false,
+  "touchExploration": false,
+  "records": [],
+  "status": "failed",
+  "publicFailure": "IllegalStateException: Public control unavailable: Раскрыть свой профиль",
+  "settingsRestored": true
+}

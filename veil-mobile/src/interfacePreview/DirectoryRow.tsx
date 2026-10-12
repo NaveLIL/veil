@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { productTranslations } from './productCopy';
 import React, { memo } from 'react';
 import { Pressable, View } from 'react-native';
 import { Users } from 'lucide-react-native';
@@ -11,8 +13,9 @@ export const DirectoryRow = memo(function DirectoryRow({ c, id, name, preview, t
 }: { c: Palette; id: string; name: string; preview: string; time?: string;
   unread?: number; hasDraft?: boolean; group?: boolean; avatar: React.ReactNode;
   selected?: boolean; onOpen: (id: string) => void }) {
+  const copy = useLocalizedCopy(productTranslations);
   return <Pressable accessibilityRole="button"
-    accessibilityLabel={`${name}${unread ? `, непрочитанных: ${unread}` : ''}${hasDraft ? ', есть черновик' : ''}`}
+    accessibilityLabel={`${name}${unread ? copy.unreadHint(unread) : ''}${hasDraft ? copy.draftHint : ''}`}
     accessibilityState={{ selected }} onPress={() => onOpen(id)}
     style={({ pressed }) => [styles.chatRow, (pressed || selected) && { backgroundColor: c.surface }]}>
     {avatar}

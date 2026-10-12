@@ -1,0 +1,377 @@
+{
+  "at": "2026-10-05T20:20:46.396Z",
+  "sourceReceipt": "account-profile-framestats-1791231478858.json",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "privateContentRecorded": false,
+  "applicationSourceChanged": false,
+  "interpretation": "Configuration comparison only, not before/after an application fix. Flagged frames excluded from quantiles but retained in original receipt. Pooled samples across numeric window ordinals. No JS/RenderEffect root cause inferred.",
+  "groups": [
+    {
+      "mode": "normal",
+      "path": "profile-open",
+      "samples": 5,
+      "reportedFrames": 218,
+      "reportedJanky": 26,
+      "retainedRows": 218,
+      "ordinaryRows": 209,
+      "flags": {
+        "0": 209,
+        "1": 9
+      },
+      "timing": {
+        "rawTotalMs": {
+          "n": 209,
+          "p50": 5.704,
+          "p95": 12.747,
+          "p99": 19.853,
+          "max": 30.505
+        },
+        "hwuiSyncWaitAdjustedTotalMs": {
+          "n": 209,
+          "p50": 4.986,
+          "p95": 10.619,
+          "p99": 17.679,
+          "max": 29.734
+        },
+        "inputDelayMs": {
+          "n": 209,
+          "p50": 0.394,
+          "p95": 1.154,
+          "p99": 7.891,
+          "max": 8.425
+        },
+        "animationIntervalMs": {
+          "n": 209,
+          "p50": 0.358,
+          "p95": 1.099,
+          "p99": 4.626,
+          "max": 14.58
+        },
+        "traversalIntervalMs": {
+          "n": 209,
+          "p50": 0.099,
+          "p95": 1.377,
+          "p99": 2.488,
+          "max": 5.969
+        },
+        "drawToSyncQueueMs": {
+          "n": 209,
+          "p50": 0.022,
+          "p95": 0.073,
+          "p99": 0.232,
+          "max": 0.267
+        },
+        "renderThreadWaitMs": {
+          "n": 209,
+          "p50": 0.273,
+          "p95": 2.749,
+          "p99": 5.697,
+          "max": 15.347
+        },
+        "syncToIssueMs": {
+          "n": 209,
+          "p50": 0.1,
+          "p95": 0.175,
+          "p99": 0.238,
+          "max": 0.571
+        },
+        "issueToSwapMs": {
+          "n": 209,
+          "p50": 0.778,
+          "p95": 2.103,
+          "p99": 5.85,
+          "max": 19.11
+        },
+        "swapToCompletedMs": {
+          "n": 209,
+          "p50": 2.559,
+          "p95": 6.549,
+          "p99": 7.807,
+          "max": 8.035
+        },
+        "approximateGpuDrawMs": {
+          "n": 209,
+          "p50": 2.559,
+          "p95": 6.549,
+          "p99": 7.807,
+          "max": 8.035
+        }
+      }
+    },
+    {
+      "mode": "normal",
+      "path": "profile-grip-close",
+      "samples": 5,
+      "reportedFrames": 204,
+      "reportedJanky": 16,
+      "retainedRows": 136,
+      "ordinaryRows": 136,
+      "flags": {
+        "0": 136
+      },
+      "timing": {
+        "rawTotalMs": {
+          "n": 136,
+          "p50": 5.486,
+          "p95": 17.06,
+          "p99": 32.844,
+          "max": 35.752
+        },
+        "hwuiSyncWaitAdjustedTotalMs": {
+          "n": 136,
+          "p50": 5.351,
+          "p95": 17.013,
+          "p99": 32.491,
+          "max": 35.269
+        },
+        "inputDelayMs": {
+          "n": 136,
+          "p50": 0.374,
+          "p95": 1.704,
+          "p99": 16.439,
+          "max": 19.349
+        },
+        "animationIntervalMs": {
+          "n": 136,
+          "p50": 0.325,
+          "p95": 0.693,
+          "p99": 9.61,
+          "max": 12.9
+        },
+        "traversalIntervalMs": {
+          "n": 136,
+          "p50": 0.072,
+          "p95": 0.133,
+          "p99": 0.206,
+          "max": 0.615
+        },
+        "drawToSyncQueueMs": {
+          "n": 136,
+          "p50": 0.029,
+          "p95": 0.056,
+          "p99": 0.244,
+          "max": 0.268
+        },
+        "renderThreadWaitMs": {
+          "n": 136,
+          "p50": 0.113,
+          "p95": 0.75,
+          "p99": 1.831,
+          "max": 1.87
+        },
+        "syncToIssueMs": {
+          "n": 136,
+          "p50": 0.098,
+          "p95": 0.197,
+          "p99": 0.218,
+          "max": 0.222
+        },
+        "issueToSwapMs": {
+          "n": 136,
+          "p50": 0.648,
+          "p95": 3.88,
+          "p99": 21.251,
+          "max": 24.621
+        },
+        "swapToCompletedMs": {
+          "n": 136,
+          "p50": 2.841,
+          "p95": 6.808,
+          "p99": 7.658,
+          "max": 7.725
+        },
+        "approximateGpuDrawMs": {
+          "n": 136,
+          "p50": 2.841,
+          "p95": 6.808,
+          "p99": 7.658,
+          "max": 7.725
+        }
+      }
+    },
+    {
+      "mode": "reduced",
+      "path": "profile-open",
+      "samples": 5,
+      "reportedFrames": 33,
+      "reportedJanky": 16,
+      "retainedRows": 33,
+      "ordinaryRows": 23,
+      "flags": {
+        "0": 23,
+        "1": 10
+      },
+      "timing": {
+        "rawTotalMs": {
+          "n": 23,
+          "p50": 7.305,
+          "p95": 30.593,
+          "p99": 34.187,
+          "max": 34.187
+        },
+        "hwuiSyncWaitAdjustedTotalMs": {
+          "n": 23,
+          "p50": 7.116,
+          "p95": 30.362,
+          "p99": 34.008,
+          "max": 34.008
+        },
+        "inputDelayMs": {
+          "n": 23,
+          "p50": 0.292,
+          "p95": 26.12,
+          "p99": 30.03,
+          "max": 30.03
+        },
+        "animationIntervalMs": {
+          "n": 23,
+          "p50": 0.794,
+          "p95": 4.086,
+          "p99": 4.212,
+          "max": 4.212
+        },
+        "traversalIntervalMs": {
+          "n": 23,
+          "p50": 0.169,
+          "p95": 1.387,
+          "p99": 1.709,
+          "max": 1.709
+        },
+        "drawToSyncQueueMs": {
+          "n": 23,
+          "p50": 0.031,
+          "p95": 0.448,
+          "p99": 0.696,
+          "max": 0.696
+        },
+        "renderThreadWaitMs": {
+          "n": 23,
+          "p50": 0.18,
+          "p95": 1.753,
+          "p99": 1.803,
+          "max": 1.803
+        },
+        "syncToIssueMs": {
+          "n": 23,
+          "p50": 0.097,
+          "p95": 0.22,
+          "p99": 0.277,
+          "max": 0.277
+        },
+        "issueToSwapMs": {
+          "n": 23,
+          "p50": 1.068,
+          "p95": 2.746,
+          "p99": 2.826,
+          "max": 2.826
+        },
+        "swapToCompletedMs": {
+          "n": 23,
+          "p50": 3.293,
+          "p95": 7.943,
+          "p99": 10.437,
+          "max": 10.437
+        },
+        "approximateGpuDrawMs": {
+          "n": 23,
+          "p50": 3.293,
+          "p95": 7.943,
+          "p99": 10.437,
+          "max": 10.437
+        }
+      }
+    },
+    {
+      "mode": "reduced",
+      "path": "profile-grip-close",
+      "samples": 5,
+      "reportedFrames": 5,
+      "reportedJanky": 5,
+      "retainedRows": 5,
+      "ordinaryRows": 5,
+      "flags": {
+        "0": 5
+      },
+      "timing": {
+        "rawTotalMs": {
+          "n": 5,
+          "p50": 19.27,
+          "p95": 21.6,
+          "p99": 21.6,
+          "max": 21.6
+        },
+        "hwuiSyncWaitAdjustedTotalMs": {
+          "n": 5,
+          "p50": 19.156,
+          "p95": 21.513,
+          "p99": 21.513,
+          "max": 21.513
+        },
+        "inputDelayMs": {
+          "n": 5,
+          "p50": 0.256,
+          "p95": 0.537,
+          "p99": 0.537,
+          "max": 0.537
+        },
+        "animationIntervalMs": {
+          "n": 5,
+          "p50": 14.01,
+          "p95": 15.934,
+          "p99": 15.934,
+          "max": 15.934
+        },
+        "traversalIntervalMs": {
+          "n": 5,
+          "p50": 0.073,
+          "p95": 0.102,
+          "p99": 0.102,
+          "max": 0.102
+        },
+        "drawToSyncQueueMs": {
+          "n": 5,
+          "p50": 0.048,
+          "p95": 0.068,
+          "p99": 0.068,
+          "max": 0.068
+        },
+        "renderThreadWaitMs": {
+          "n": 5,
+          "p50": 0.115,
+          "p95": 0.14,
+          "p99": 0.14,
+          "max": 0.14
+        },
+        "syncToIssueMs": {
+          "n": 5,
+          "p50": 0.132,
+          "p95": 0.197,
+          "p99": 0.197,
+          "max": 0.197
+        },
+        "issueToSwapMs": {
+          "n": 5,
+          "p50": 0.97,
+          "p95": 1.472,
+          "p99": 1.472,
+          "max": 1.472
+        },
+        "swapToCompletedMs": {
+          "n": 5,
+          "p50": 2.099,
+          "p95": 4.653,
+          "p99": 4.653,
+          "max": 4.653
+        },
+        "approximateGpuDrawMs": {
+          "n": 5,
+          "p50": 2.099,
+          "p95": 4.653,
+          "p99": 4.653,
+          "max": 4.653
+        }
+      }
+    }
+  ]
+}

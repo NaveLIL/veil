@@ -78,7 +78,7 @@ internal class RecoveryWordChoiceButton(
 
   override fun onDraw(canvas: Canvas) {
     super.onDraw(canvas)
-    val active = isPressed || isFocused
+    val active = isPressed || isFocused || isSelected
     backgroundPaint.color =
       if (active) pressedBackgroundColor else restingBackgroundColor
     borderPaint.color = if (active) activeBorderColor else restingBorderColor
@@ -88,8 +88,8 @@ internal class RecoveryWordChoiceButton(
       0f,
       width.toFloat(),
       height.toFloat(),
-      dp(12).toFloat(),
-      dp(12).toFloat(),
+      dp(16).toFloat(),
+      dp(16).toFloat(),
       backgroundPaint,
     )
     canvas.drawRoundRect(
@@ -97,8 +97,8 @@ internal class RecoveryWordChoiceButton(
       0f,
       width.toFloat(),
       height.toFloat(),
-      dp(12).toFloat(),
-      dp(12).toFloat(),
+      dp(16).toFloat(),
+      dp(16).toFloat(),
       borderPaint,
     )
     val baseline = (height - paint.fontMetrics.ascent - paint.fontMetrics.descent) / 2f

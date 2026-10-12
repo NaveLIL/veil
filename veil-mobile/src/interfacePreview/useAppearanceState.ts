@@ -1,12 +1,16 @@
 import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 import { AppearancePreferences, defaultPreferences } from './appearancePreferences';
+import { useLocalizedCopy } from './localization';
+import { appearanceTranslations } from './appearanceCopy';
 export type AppearanceStorage = { loadPreferences: () => Promise<AppearancePreferences>; savePreferences: (value: AppearancePreferences) => Promise<string | null> };
 
 export function useAppearanceState(storage: AppearanceStorage) {
+  const copy = useLocalizedCopy(appearanceTranslations);
   const [preferences, setPreferences] =
     useState<AppearancePreferences>(defaultPreferences);
   const [ready, setReady] = useState(false);
-  const [error, setError] = useState('');
+  const [errorKey, setError] = useState<'loadDelayed' | 'loadFailed' | 'saveFailed' | null>(null);
+  const error = errorKey ? copy[errorKey] : '';
   const mounted = useRef(true);
   const pending = useRef<AppearancePreferences | null>(null);
   const saving = useRef(false);
@@ -20,7 +24,7 @@ export function useAppearanceState(storage: AppearanceStorage) {
     const deadline = setTimeout(() => {
       if (!valid()) return;
       settled = true;
-      setError('Локальное оформление пока недоступно. Используется стандартная тема.');
+      setError('loadDelayed');
       setReady(true);
     }, 5000);
     storage.loadPreferences()
@@ -32,7 +36,7 @@ export function useAppearanceState(storage: AppearanceStorage) {
       .catch(() => {
         if (valid())
           setError(
-            'Настройки пока только в памяти: локальное хранилище недоступно.',
+            'loadFailed',
           );
       })
       .finally(() => {
@@ -61,7 +65,7 @@ export function useAppearanceState(storage: AppearanceStorage) {
             try {
               const wallpaper = await storage.savePreferences(value);
               if (mounted.current) {
-                setError('');
+                setError(null);
                 setPreferences((current) =>
                   current === value && current.wallpaper !== wallpaper
                     ? { ...current, wallpaper }
@@ -71,7 +75,7 @@ export function useAppearanceState(storage: AppearanceStorage) {
             } catch {
               if (mounted.current)
                 setError(
-                  'Не удалось сохранить оформление. Изменения остаются в памяти.',
+                  'saveFailed',
                 );
             }
           }

@@ -95,11 +95,11 @@ internal class RecoveryPhraseGridView(
         cellTop.toFloat(),
         cellRight,
         cellBottom.toFloat(),
-        dp(10).toFloat(),
-        dp(10).toFloat(),
+        dp(16).toFloat(),
+        dp(16).toFloat(),
         cellPaint,
       )
-      val left = cellLeft + dp(10)
+      val left = cellLeft + dp(8)
       val baseline = paddingTop + row * cellHeight + baselineOffset
       canvas.drawText(POSITION_LABELS[position], left, baseline, positionPaint)
 
@@ -129,10 +129,11 @@ internal class RecoveryPhraseGridView(
     super.onDetachedFromWindow()
   }
 
-  private fun columnsFor(availableWidth: Int): Int = when {
-    resources.configuration.fontScale >= LARGE_FONT_SCALE -> 1
-    availableWidth >= dp(THREE_COLUMN_MIN_WIDTH_DP) -> 3
-    else -> 2
+  private fun columnsFor(availableWidth: Int): Int {
+    // Public dictionary geometry, never truncate a selected word or reduce SP.
+    val minCell = wordPaint.measureText("mmmmmmmm") + positionLabelWidth() + dp(24)
+    val available = availableWidth - paddingLeft - paddingRight
+    return when { available >= minCell * 3 -> 3; available >= minCell * 2 -> 2; else -> 1 }
   }
 
   private fun cellHeight(): Int {
@@ -156,10 +157,8 @@ internal class RecoveryPhraseGridView(
   companion object {
     private const val CELL_HEIGHT_DP = 50
     private const val CELL_VERTICAL_PADDING_DP = 20
-    private const val THREE_COLUMN_MIN_WIDTH_DP = 420
-    private const val LARGE_FONT_SCALE = 1.5f
-    private const val POSITION_LABEL_WIDTH_DP = 30
-    private const val POSITION_LABEL_GAP_DP = 8
+    private const val POSITION_LABEL_WIDTH_DP = 18
+    private const val POSITION_LABEL_GAP_DP = 4
     private const val UNSET_INDEX = -1
     private const val UNSET_LABEL = "\u2014"
     private val POSITION_LABELS = Array(24) { position -> (position + 1).toString() + "." }

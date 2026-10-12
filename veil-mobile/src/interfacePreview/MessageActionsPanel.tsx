@@ -1,5 +1,6 @@
+import { messageTranslations } from './productCopy';
 import React, { useRef, useState } from 'react';
-import { VeilSheet } from './VeilSheet';
+import { VeilSheet, type VeilSheetControls } from './VeilSheet';
 import {
   Pressable,
   ScrollView,
@@ -9,18 +10,15 @@ import {
   AccessibilityInfo,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Copy, Pencil, Reply, Trash2, X } from 'lucide-react-native';
+import { Copy, Pencil, Reply, Trash2, X, ExternalLink } from 'lucide-react-native';
+import { messageWebLinks } from './webLinks';
+import { webLinkTranslations } from './conversationCopy';
+import { useLocalizedCopy } from './localization';
 import { geometry, Palette, typography } from './appearance';
 import { TimelineMessage, ConversationCapabilities, designCapabilities } from './conversationContract';
 import { availableActions, MessageAction } from './messageActionCapabilities';
 import { useAccessibilityFocus } from './AccessibilityFocusBoundary';
 
-const labels: Record<MessageAction, string> = {
-  reply: 'Ответить',
-  copy: 'Копировать',
-  edit: 'Редактировать',
-  delete: 'Удалить',
-};
 const icons = { reply: Reply, copy: Copy, edit: Pencil, delete: Trash2 };
 export function MessageActionsPanel({
   message,
@@ -29,6 +27,7 @@ export function MessageActionsPanel({
   onClose,
   onAction,
   capabilities = designCapabilities,
+  onOpenLink,
 }: {
   message: TimelineMessage;
   capabilities?: ConversationCapabilities;
@@ -36,13 +35,24 @@ export function MessageActionsPanel({
   reduceMotion: boolean;
   onClose: () => void;
   onAction: (action: MessageAction) => void;
+  onOpenLink?: (message: TimelineMessage, url: string) => void;
 }) {
+  const copy = useLocalizedCopy(messageTranslations);
+  const webLinkCopy = useLocalizedCopy(webLinkTranslations);
   const [confirming, setConfirming] = useState(false);
   const heading = useRef<Text>(null);
+  const dismiss = useRef<VeilSheetControls>(null);
+  const command = useRef<(() => void) | null>(null);
+  const runAfterDismiss = (action:() => void) => {
+    if (command.current) return;
+    command.current = action;
+    dismiss.current?.dismiss();
+  };
   const focus = useAccessibilityFocus();
   return (
-    <VeilSheet c={c} reduceMotion={reduceMotion} onClose={onClose}
-      closeLabel="Закрыть действия сообщения" style={{ maxHeight: '75%', margin: geometry.inset }}
+    <VeilSheet c={c} reduceMotion={reduceMotion} dismissRef={dismiss}
+      onClose={() => {const action = command.current; command.current = null; onClose(); action?.();}}
+      closeLabel={copy.closeActions} style={{ maxHeight: '75%', margin: geometry.inset }}
       onShow={() => { focus.cancel(); if (heading.current) AccessibilityInfo.sendAccessibilityEvent(heading.current, 'focus'); }}>
         <SafeAreaView
           edges={['bottom']}
@@ -58,7 +68,7 @@ export function MessageActionsPanel({
               accessibilityRole="header"
               style={[styles.title, { color: c.text }]}
             >
-              {confirming ? 'Удалить сообщение?' : 'Сообщение'}
+              {confirming ? copy.deleteQuestion : copy.message}
             </Text>
           </View>
           <ScrollView contentContainerStyle={styles.content}>
@@ -71,18 +81,17 @@ export function MessageActionsPanel({
             {confirming ? (
               <>
                 <Text style={[styles.preview, { color: c.muted }]}>
-                  В макете текст исчезнет, а ответы сохранят ссылку на удалённое
-                  сообщение.
+                  {copy.deleteDemoNote}
                 </Text>
                 <Action
-                  label="Подтвердить удаление"
+                  label={copy.confirmDelete}
                   destructive
                   icon={Trash2}
                   c={c}
-                  onPress={() => onAction('delete')}
+                  onPress={() => runAfterDismiss(() => onAction('delete'))}
                 />
                 <Action
-                  label="Отмена"
+                  label={copy.cancel}
                   icon={X}
                   c={c}
                   onPress={() => setConfirming(false)}
@@ -92,16 +101,20 @@ export function MessageActionsPanel({
               availableActions(message, capabilities).map((action) => (
                 <Action
                   key={action}
-                  label={labels[action]}
+                  label={copy.actions[action]}
                   destructive={action === 'delete'}
                   icon={icons[action]}
                   c={c}
                   onPress={() =>
-                    action === 'delete' ? setConfirming(true) : onAction(action)
+                    action === 'delete' ? setConfirming(true) : runAfterDismiss(() => onAction(action))
                   }
                 />
               ))
             )}
+            {!confirming && !message.deleted && onOpenLink && messageWebLinks(message.text).map((link, index) => (
+              <Action key={`link-${index}`} label={webLinkCopy.open(index + 1, link.url)}
+                icon={ExternalLink} c={c} onPress={() => runAfterDismiss(() => onOpenLink(message, link.url))} />
+            ))}
           </ScrollView>
         </SafeAreaView>
     </VeilSheet>

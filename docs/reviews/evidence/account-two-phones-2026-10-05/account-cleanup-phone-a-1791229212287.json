@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-05T19:40:10.155Z",
+  "device": "phone-a",
+  "privateContentRecorded": false,
+  "accountDataChanged": false,
+  "accountUninstalled": false,
+  "probeCleanup": [
+    {
+      "package": "io.veil.accountprobe",
+      "result": "Success"
+    },
+    {
+      "package": "io.veil.designprobe",
+      "result": "Success"
+    }
+  ],
+  "settings": {
+    "font_scale": "1.0",
+    "animator_duration_scale": "1.0",
+    "transition_animation_scale": "1.0",
+    "window_animation_scale": "1.0",
+    "enabled_accessibility_services": "com.symantec.mobilesecurity/com.symantec.mobilesecurity.appadvisor.ScanAccessibilityService",
+    "accessibility_enabled": "1",
+    "wifi_on": "1",
+    "mobile_data": "1"
+  },
+  "installedProductPackages": [
+    {
+      "package": "io.veil.mobile.tester",
+      "installed": true
+    },
+    {
+      "package": "io.veil.mobile.designpreview",
+      "installed": true
+    }
+  ],
+  "wakefulness": "Awake",
+  "systemKeyguardShowing": false
+}

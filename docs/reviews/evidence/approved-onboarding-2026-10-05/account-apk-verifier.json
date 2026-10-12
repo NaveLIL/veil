@@ -1,0 +1,275 @@
+{
+  "schema": "veil.android-first-tester-bootstrap-evidence.v1",
+  "verificationScope": "first-tester-bootstrap",
+  "releaseReady": false,
+  "deferredGates": [
+    "production-certificate-separation",
+    "release-readiness",
+    "physical-device"
+  ],
+  "verified": true,
+  "verifiedAtUtc": "2026-10-05T18:09:17.839Z",
+  "apk": {
+    "sha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+    "sizeBytes": 98256638
+  },
+  "signer": {
+    "count": 1,
+    "certificateSha256": "f5df868d3f517c0853225840e2c4f67f2d7b20d05b183bf1ab396e530fc3f250",
+    "productionCertificateState": "not-provisioned",
+    "productionSeparationVerified": false,
+    "expectedTesterCertificateMatched": true,
+    "debugCertificateRejected": true,
+    "signatureSchemePolicy": {
+      "v1": false,
+      "v2": true,
+      "v3": false,
+      "v3.1": false,
+      "v4": false
+    }
+  },
+  "branding": {
+    "iconResource": "@drawable/ic_veil_tester_launcher",
+    "roundIconResource": "@drawable/ic_veil_tester_launcher",
+    "applicationLabelResource": "@string/app_name",
+    "recoveryActivityLabelResource": "@string/recovery_activity_label",
+    "app_name": "Veil Tester",
+    "recovery_activity_label": "Veil Tester secure identity setup",
+    "recovery_brand": "VEIL TESTER · DIRECT PREVIEW"
+  },
+  "manifest": {
+    "applicationId": "io.veil.mobile.tester",
+    "versionCode": 2026100514,
+    "versionName": "0.1.0-tester.20261005.onboarding.1",
+    "minSdkVersion": 24,
+    "targetSdkVersion": 35,
+    "debuggable": false,
+    "hasNetworkSecurityConfig": false,
+    "usesCleartextTraffic": false,
+    "backupAndTransferPolicy": {
+      "allowBackupManifestFlag": false,
+      "fullBackupContentManifestValue": false,
+      "backupAgentManifestValue": null,
+      "backupOverrideAttributesPresent": [],
+      "dataExtractionRulesResource": "@xml/data_extraction_rules",
+      "cloudBackup": {
+        "disableIfNoEncryptionCapabilities": true,
+        "excludedDomains": [
+          "root",
+          "file",
+          "database",
+          "sharedpref",
+          "external",
+          "device_root",
+          "device_file",
+          "device_database",
+          "device_sharedpref"
+        ]
+      },
+      "deviceTransfer": {
+        "excludedDomains": [
+          "root",
+          "file",
+          "database",
+          "sharedpref",
+          "external",
+          "device_root",
+          "device_file",
+          "device_database",
+          "device_sharedpref"
+        ]
+      }
+    },
+    "componentInventory": [
+      {
+        "type": "activity",
+        "name": "io.veil.mobile.MainActivity",
+        "enabled": true,
+        "exported": true,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "activity",
+        "name": "io.veil.mobile.recovery.RecoveryActivity",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "service",
+        "name": "io.veil.mobile.push.VeilPushService",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "service",
+        "name": "io.veil.mobile.runtime.VeilEventsService",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "provider",
+        "name": "expo.modules.filesystem.FileSystemFileProvider",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": "io.veil.mobile.tester.FileSystemFileProvider",
+        "grantUriPermissions": true
+      },
+      {
+        "type": "provider",
+        "name": "androidx.startup.InitializationProvider",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": "io.veil.mobile.tester.androidx-startup",
+        "grantUriPermissions": false
+      },
+      {
+        "type": "receiver",
+        "name": "androidx.profileinstaller.ProfileInstallReceiver",
+        "enabled": true,
+        "exported": true,
+        "permission": "android.permission.DUMP",
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "service",
+        "name": "androidx.camera.core.impl.MetadataHolderService",
+        "enabled": false,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "activity",
+        "name": "com.google.mlkit.vision.codescanner.internal.GmsBarcodeScanningDelegateActivity",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "service",
+        "name": "com.google.mlkit.common.internal.MlKitComponentDiscoveryService",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "provider",
+        "name": "com.google.mlkit.common.internal.MlKitInitProvider",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": "io.veil.mobile.tester.mlkitinitprovider",
+        "grantUriPermissions": false
+      },
+      {
+        "type": "activity",
+        "name": "com.google.android.gms.common.api.GoogleApiActivity",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "service",
+        "name": "com.google.android.datatransport.runtime.backends.TransportBackendDiscovery",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "service",
+        "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService",
+        "enabled": true,
+        "exported": false,
+        "permission": "android.permission.BIND_JOB_SERVICE",
+        "authorities": null,
+        "grantUriPermissions": false
+      },
+      {
+        "type": "receiver",
+        "name": "com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver",
+        "enabled": true,
+        "exported": false,
+        "permission": null,
+        "authorities": null,
+        "grantUriPermissions": false
+      }
+    ],
+    "activities": {
+      "main": {
+        "exported": true
+      },
+      "recovery": {
+        "exported": false,
+        "excludeFromRecents": true,
+        "stateNotNeeded": true,
+        "noHistory": false
+      }
+    },
+    "permissionPolicy": {
+      "requested": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CAMERA",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.HIDE_OVERLAY_WINDOWS",
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "io.veil.mobile.tester.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "declaredSignaturePermission": {
+        "name": "io.veil.mobile.tester.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "protectionLevel": "signature"
+      }
+    },
+    "metadata": {
+      "ALLOW_READY_SCREEN_CAPTURE": "false",
+      "BUILD_CHANNEL": "tester",
+      "ENROLLMENT_HTTPS_HOST": "tester.invalid",
+      "ENROLLMENT_SCHEME": "veil-tester",
+      "EXPO_UPDATES_ENABLED": "false",
+      "SOURCE_COMMIT": "ac5229522a4d482fa3382050008211bd70edbc82"
+    }
+  },
+  "contents": {
+    "requiredAssets": [
+      "assets/index.android.bundle"
+    ],
+    "veilFfiAbis": [
+      "arm64-v8a",
+      "x86_64"
+    ]
+  },
+  "tools": {
+    "selection": "explicit-paths",
+    "aapt2Source": "explicit-path",
+    "apksignerSource": "explicit-path",
+    "apkanalyzerSource": "explicit-path"
+  }
+}

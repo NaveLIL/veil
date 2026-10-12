@@ -1,0 +1,162 @@
+{
+  "at": "2026-10-05T19:49:30.091Z",
+  "baseCommit": "ac5229522a4d482fa3382050008211bd70edbc82",
+  "category": "VERIFIED BY SOURCE INSPECTION",
+  "scope": "I2 device binding, Direct single-target history/routing, revocation terminology and wire-version gates",
+  "files": {
+    "veil-client/src/direct.rs": "03fff5253826db861f296800800823d94b8fa1fc3076b9797273472b426bbf15",
+    "veil-client/src/api.rs": "65ed1db070b37bbe87e2210e92595836b15310160fe14106e74c3cd1d066c4a8",
+    "veil-server/internal/gateway/hub.go": "9dc82fe0b3a42599970b93480a3f1cfd180502c7d115a0a3eb31f4966478310d",
+    "veil-client/src/direct_history.rs": "177c47c7dc9c66594873dfc31409f466e00bb576a4df3fb70ac3c26ea38aa855",
+    "veil-server/internal/auth/device_handler.go": "6a63983b9fffed9fa91bcef2ec7b5b92f72660648943ed31c42cab7139673871",
+    "veil-server/internal/db/device_bindings.go": "ed99e67c803dfb3ef723aed245ef71933de2f06f8e7adcbbb40de5969687f752",
+    "veil-ffi/src/lib.rs": "1628818d878be75a76220cb4b34492ce82c6f1847177db0e93a8a127c4c03f84",
+    "veil-mobile/android/app/src/main/java/io/veil/mobile/runtime/VeilMobileRuntime.kt": "a0b2675f66dfee54ef940dc9d7bf5ef7b83d6ab485c6ce8e7eccae3f1fc91b48",
+    "veil-desktop/src-tauri/src/lib.rs": "b1661feb14060004c6548566ca492ac076f0ef61fd24961df5564f375a9ef9b7",
+    "veil-desktop/src/stores/app.ts": "665ecacc9728e5a62b47b7fed7fba6194273842d0d740974dd78cd874417fe68",
+    "veil-server/internal/authmw/rest_dispatch.go": "3207b05993a6c63a02354fff94f793179c8ba3149abeee5c0e0fa2ec6b154007",
+    "veil-client/src/ws_auth_v3.rs": "75becf016991eefa6966431eb8baf97dd92403bd614e313021be7a335c654a7a",
+    "veil-server/internal/auth/ws_v3_verifier.go": "100486d5b73d9dbe47c1e36ed926550f05c77e7f5d59f79cafb02345687aa03b"
+  },
+  "sourceRanges": [
+    {
+      "fact": "single-target-prekey-binding",
+      "file": "veil-client/src/direct.rs",
+      "start": 695,
+      "end": 743,
+      "normalizedExcerptSha256": "ca5f2efb24a290854d135600c39458a347d7e8ea683b809d5ab8e09e303f3266"
+    },
+    {
+      "fact": "single-target-durable-text",
+      "file": "veil-client/src/api.rs",
+      "start": 6212,
+      "end": 6247,
+      "normalizedExcerptSha256": "d786ad3151f139ab6c2259c50c637c9372b81d1bc672e210fdd31fec00ae0765"
+    },
+    {
+      "fact": "direct-binding-admission",
+      "file": "veil-server/internal/gateway/hub.go",
+      "start": 1046,
+      "end": 1089,
+      "normalizedExcerptSha256": "6d077d6ae99cf571b2b84486f8e76596634d5a9e18ffbc5023de972d0750c632"
+    },
+    {
+      "fact": "direct-exact-device-routing",
+      "file": "veil-server/internal/gateway/hub.go",
+      "start": 1152,
+      "end": 1174,
+      "normalizedExcerptSha256": "a2b4095553cf22c008c93207af0ac5147c7030d89251750936da1e4e04354044"
+    },
+    {
+      "fact": "other-device-history",
+      "file": "veil-client/src/direct_history.rs",
+      "start": 912,
+      "end": 959,
+      "normalizedExcerptSha256": "7225984ec9e73aad5001858999c958b55bbba00e9a91c31c10906724783b4a82"
+    },
+    {
+      "fact": "signed-device-binding-write",
+      "file": "veil-server/internal/auth/device_handler.go",
+      "start": 132,
+      "end": 217,
+      "normalizedExcerptSha256": "4da29dfd75fc138acdfb0550d20bcd2e0277df2e4c83ea4dd9689e52dfcfe45d"
+    },
+    {
+      "fact": "irreversible-revoked-binding-head",
+      "file": "veil-server/internal/db/device_bindings.go",
+      "start": 171,
+      "end": 200,
+      "normalizedExcerptSha256": "7670afa61131a19be84741fd9f573b312dfc03485da8ea97d5f137bd4e2dd1fb"
+    },
+    {
+      "fact": "runtime-revoked-is-storage-uncertain",
+      "file": "veil-client/src/api.rs",
+      "start": 3714,
+      "end": 3729,
+      "normalizedExcerptSha256": "cf04d6c5b0b4bdefea5a225404d380154e47e38da531067283eacb1104dae152"
+    },
+    {
+      "fact": "mobile-unavailable-advisory",
+      "file": "veil-ffi/src/lib.rs",
+      "start": 2961,
+      "end": 3004,
+      "normalizedExcerptSha256": "2dc56dcb3756a63aa307ef6509ab7dd369b77f8b55e5cb48e808de0b2b46a4e5"
+    },
+    {
+      "fact": "mobile-projection-invalidation",
+      "file": "veil-ffi/src/lib.rs",
+      "start": 2679,
+      "end": 2689,
+      "normalizedExcerptSha256": "3ed9b978331c01f71a7c2c177e007fb78888d3999e34244fc458d74d3438c258"
+    },
+    {
+      "fact": "kotlin-replay-scope",
+      "file": "veil-mobile/android/app/src/main/java/io/veil/mobile/runtime/VeilMobileRuntime.kt",
+      "start": 3627,
+      "end": 3677,
+      "normalizedExcerptSha256": "1bf5965e9360919814e0f1006124dcc220c51df3d7991ffbde04434c169fbdd3"
+    },
+    {
+      "fact": "kotlin-lock-scope",
+      "file": "veil-mobile/android/app/src/main/java/io/veil/mobile/runtime/VeilMobileRuntime.kt",
+      "start": 4434,
+      "end": 4467,
+      "normalizedExcerptSha256": "bf5a3d58cb7f7dc936fbe830b027df41a64bc573989f762618d48734bbfaea12"
+    },
+    {
+      "fact": "desktop-quarantine-emission",
+      "file": "veil-desktop/src-tauri/src/lib.rs",
+      "start": 1129,
+      "end": 1192,
+      "normalizedExcerptSha256": "9b3d99454b30a08e8368c6d14f0f762a7ff89d99718367ec55625b4ea7624886"
+    },
+    {
+      "fact": "desktop-quarantine-consumer",
+      "file": "veil-desktop/src/stores/app.ts",
+      "start": 3704,
+      "end": 3709,
+      "normalizedExcerptSha256": "27fd9e54de06c059e0c640ec6f0d80fc60c7b31bc69b615f0130bf2fb3849135"
+    },
+    {
+      "fact": "desktop-identity-notice",
+      "file": "veil-desktop/src/stores/app.ts",
+      "start": 4118,
+      "end": 4131,
+      "normalizedExcerptSha256": "36e934e0cfa0e0a318e830498bc473d5068e241dc2024836f962051802843956"
+    },
+    {
+      "fact": "mandatory-rest-v2",
+      "file": "veil-server/internal/authmw/rest_dispatch.go",
+      "start": 12,
+      "end": 43,
+      "normalizedExcerptSha256": "5ba6a7a8f335419b238008ef0b1e8c68c126e2d60f062c626fae17fa2dbb6064"
+    },
+    {
+      "fact": "client-ws-exact-v3",
+      "file": "veil-client/src/ws_auth_v3.rs",
+      "start": 353,
+      "end": 426,
+      "normalizedExcerptSha256": "b44947dd0df34f7018aa2a95cd42f65a1bb881f4254638ba73f031639e47b87e"
+    },
+    {
+      "fact": "server-ws-exact-v3",
+      "file": "veil-server/internal/auth/ws_v3_verifier.go",
+      "start": 157,
+      "end": 180,
+      "normalizedExcerptSha256": "247d03e70a68274b3b8ce46365135c0c5fbfe72d14d234dc1990bdbef1f5114a"
+    },
+    {
+      "fact": "server-version-metadata-only",
+      "file": "veil-server/internal/auth/ws_v3_verifier.go",
+      "start": 404,
+      "end": 421,
+      "normalizedExcerptSha256": "968218133caf19c25acf4e7d0a7127c8d8506d2dc5b86b4de03862dad785e32d"
+    }
+  ],
+  "runtimeScenarioExecuted": false,
+  "deployedNodeVersionVerified": false,
+  "sameAccountLinkingVerified": false,
+  "supportedReleasePairsEstablished": false,
+  "privateContentRecorded": false,
+  "coreOrContractModified": false
+}

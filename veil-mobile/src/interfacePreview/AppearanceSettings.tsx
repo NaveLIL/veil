@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { appearanceTranslations } from './appearanceCopy';
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Check } from 'lucide-react-native';
@@ -9,6 +11,7 @@ import {
   typography,
 } from './appearance';
 import { Button, Label, SettingSwitch, Stepper } from './Primitives';
+import { LanguagePicker } from './LanguagePicker';
 type Setter<T> = React.Dispatch<React.SetStateAction<T>>;
 type Props = {
   c: Palette;
@@ -55,25 +58,27 @@ export function AppearanceSettings({
   onLock,
   onScenarios,
   onAbout,
-  ownershipLabel = 'Настройки этого макета',
-  lockLabel = 'Посмотреть экран блокировки',
+  ownershipLabel,
+  lockLabel,
 }: Props) {
+  const copy = useLocalizedCopy(appearanceTranslations);
   return (
     <ScrollView contentContainerStyle={styles.settingsContent}>
+      <LanguagePicker c={c} />
       <Label color={c.text} style={styles.heading}>
-        Внешний вид
+        {copy.title}
       </Label>
       <Label color={c.muted} style={styles.caption}>
-        {ownershipLabel}
+        {ownershipLabel ?? copy.demoOwnership}
       </Label>
       <Label color={c.muted} style={styles.sectionLabel}>
-        ЦВЕТОВАЯ СХЕМА
+        {copy.colors}
       </Label>
       {(Object.keys(palettes) as ThemeName[]).map((name) => (
         <Pressable
           key={name}
           accessibilityRole="radio"
-          accessibilityLabel={`Тема ${name}`}
+          accessibilityLabel={copy.theme(name)}
           accessibilityState={{ checked: theme === name }}
           onPress={() => setTheme(name)}
           style={[
@@ -103,7 +108,7 @@ export function AppearanceSettings({
         </Pressable>
       ))}
       <Label color={c.muted} style={styles.sectionLabel}>
-        ПОДЛОЖКА
+        {copy.wallpaper}
       </Label>
       <View style={[styles.wallpaperSample, { backgroundColor: c.tint }]}>
         {wallpaper && (
@@ -127,7 +132,7 @@ export function AppearanceSettings({
         </View>
       </View>
       <Button
-        label={picking ? 'Открываем выбор…' : 'Выбрать изображение'}
+        label={picking ? copy.picking : copy.pick}
         onPress={() => {
           void chooseWallpaper();
         }}
@@ -139,7 +144,7 @@ export function AppearanceSettings({
         </Label>
       )}
       <Button
-        label="Вернуть стандартный фон"
+        label={copy.reset}
         onPress={() => {
           setWallpaper(null);
           setShowWallpaper(true);
@@ -149,47 +154,45 @@ export function AppearanceSettings({
         c={c}
       />
       <SettingSwitch
-        label="Показывать подложку"
+        label={copy.show}
         value={showWallpaper}
         onChange={setShowWallpaper}
         c={c}
       />
       <Stepper
-        label="Затемнение"
+        label={copy.dim}
         value={`${dim}%`}
         onMinus={() => setDim((v) => Math.max(0, v - 10))}
         onPlus={() => setDim((v) => Math.min(90, v + 10))}
         c={c}
       />
       <Stepper
-        label="Размытие фото"
+        label={copy.blur}
         value={`${blur} px`}
         onMinus={() => setBlur((v) => Math.max(0, v - 2))}
         onPlus={() => setBlur((v) => Math.min(24, v + 2))}
         c={c}
       />
       <Label color={c.muted} style={styles.caption}>
-        Картинка выбирается на устройстве. Острова сохраняют контраст при любом
-        фоне. Оформление сохраняется локально; сообщения и черновики — только в
-        памяти.
+        {copy.imageNote}
       </Label>
       <Label color={c.muted} style={styles.sectionLabel}>
-        ДВИЖЕНИЕ
+        {copy.motion}
       </Label>
       <SettingSwitch
-        label="Уменьшить анимации"
+        label={copy.reduce}
         value={reduceMotion}
         onChange={setReduceMotion}
         c={c}
       />
       {systemReduceMotion && (
         <Label color={c.muted} style={styles.caption}>
-          Анимации уже уменьшены настройкой Android.
+          {copy.systemReduce}
         </Label>
       )}
-      <Button label={lockLabel} onPress={onLock} c={c} />
-      {onScenarios && <Button label="Сценарии сообщений" onPress={onScenarios} c={c} />}
-      <Button label={onScenarios ? 'О дизайн-макете' : 'О Veil'} onPress={onAbout} c={c} />
+      <Button label={lockLabel ?? copy.previewLock} onPress={onLock} c={c} />
+      {onScenarios && <Button label={copy.scenarios} onPress={onScenarios} c={c} />}
+      <Button label={onScenarios ? copy.aboutDemo : copy.about} onPress={onAbout} c={c} />
     </ScrollView>
   );
 }

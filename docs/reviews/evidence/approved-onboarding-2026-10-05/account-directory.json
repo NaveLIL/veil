@@ -1,0 +1,17 @@
+{
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "at": "2026-10-05T18:10:47.818Z",
+  "mode": "directory",
+  "state": {
+    "at": "2026-10-05T18:10:47.808Z",
+    "package": "io.veil.mobile.tester",
+    "publicStates": [
+      "Сообщения"
+    ],
+    "quoteVisible": false,
+    "canContinue": false,
+    "directoryVisible": true,
+    "publicCodes": [],
+    "privateContentRecorded": false
+  }
+}

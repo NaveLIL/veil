@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-05T21:05:26.565Z",
+  "receipt": "account-three-button-1791234060487.json",
+  "status": "passed",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "externalProbeSha256": "a175538bf864a0bf455535ecb0de17d1ceee78eeb0e64a7e80e1cb9342731528",
+  "actualBackPaths": 5,
+  "footerGapDp": 21,
+  "originalConfigurationRestored": true,
+  "privateContentRecorded": false,
+  "applicationSourceChanged": false,
+  "scope": "Public empty account routes and blank Contacts IME; no message or protected ceremony evidence"
+}

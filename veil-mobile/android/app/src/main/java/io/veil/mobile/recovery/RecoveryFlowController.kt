@@ -186,6 +186,12 @@ internal class RecoveryFlowController(
     position
   }
 
+  /** Non-secret UI counter, derived from the existing draft contract. */
+  fun challengeProgress(): Pair<Int, Int> = synchronized(this) {
+    ensureStage(RecoveryStage.CREATE_CHALLENGE)
+    (challengeSlot + 1) to draft.challengeCount()
+  }
+
   fun challengeChoices(): IntArray = synchronized(this) {
     ensureStage(RecoveryStage.CREATE_CHALLENGE)
     IntArray(draft.challengeChoiceCount()) { choice ->

@@ -337,7 +337,7 @@ describe("App native runtime privacy gate", () => {
     useMobileSettingsStore.getState().setAllowReadyScreenshots(true);
 
     const view = render(<App />);
-    expect(view.getByTestId("runtime-bootstrap")).toBeTruthy();
+    await waitFor(() => expect(view.getByTestId("runtime-bootstrap")).toBeTruthy());
     expect(view.queryByText("ONBOARDING")).toBeNull();
     expect(view.queryByTestId("mock-native-setup-committed")).toBeNull();
     await waitFor(() => expect(mockReconcileIdentitySetup).toHaveBeenCalledTimes(1));

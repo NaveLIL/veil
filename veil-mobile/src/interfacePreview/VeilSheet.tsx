@@ -4,13 +4,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { geometry, motion, Palette } from './appearance';
 import { LiveBlur, useModalBackdrop } from './LiveBlur';
 import { useSheetMotion } from './useSheetMotion';
+import { useLocalizedCopy } from './localization';
+import { productTranslations } from './productCopy';
 
 /** Fixed modal window; only the sheet moves. A grip exposes dismiss without a cross. */
 export type VeilSheetControls = { dismiss: () => void };
 export function VeilSheet({ visible = true, c, reduceMotion, onClose, onShow, onBack, dismissRef,
-  closeLabel = 'Закрыть панель', style, children,
+  closeLabel, style, children,
 }: { visible?: boolean; c: Palette; reduceMotion: boolean; onClose: () => void;
   onShow?: () => void; onBack?: () => void; dismissRef?: React.Ref<VeilSheetControls>; closeLabel?: string; style?: ViewStyle; children: React.ReactNode }) {
+  const copy = useLocalizedCopy(productTranslations);
+  const label = closeLabel ?? copy.closePanel;
   const { height } = useWindowDimensions();
   const sheet = useSheetMotion(visible, reduceMotion, height, onClose);
   useImperativeHandle(dismissRef, () => ({ dismiss: sheet.dismiss }), [sheet.dismiss]);
@@ -25,9 +29,9 @@ export function VeilSheet({ visible = true, c, reduceMotion, onClose, onShow, on
         <LiveBlur blurRadius={underlayBlur} blurTransitionMs={reduceMotion ? 0 : motion.transitionDuration}
           style={style?.height ? styles.flex : undefined}>
         <View {...sheet.panHandlers}>
-        <Pressable accessibilityRole="button" accessibilityLabel={closeLabel}
-          accessibilityHint="Смахните панель вниз или активируйте, чтобы закрыть"
-          accessibilityActions={[{ name: 'dismiss', label: closeLabel }]}
+        <Pressable accessibilityRole="button" accessibilityLabel={label}
+          accessibilityHint={copy.dismissHint}
+          accessibilityActions={[{ name: 'dismiss', label }]}
           onAccessibilityAction={sheet.dismiss} onPress={sheet.dismiss} style={styles.handleTouch}>
           <View importantForAccessibility="no-hide-descendants" style={[styles.handle, { backgroundColor: c.muted }]} />
         </Pressable>

@@ -14,13 +14,15 @@ import { usePresentation } from '../interfacePreview/PresentationContext';
 import { geometry, typography } from '../interfacePreview/appearance';
 import { VeilState } from '../interfacePreview/VeilState';
 import { UserAvatar } from '../components/identity/UserAvatar';
-import { contactsCopy as copy } from '../presentation/copy/contacts';
+import { contactsTranslations } from '../presentation/copy/contacts';
+import { useLocalizedCopy } from '../interfacePreview/localization';
 import { useContactsPresenter } from '../presenters/contacts';
 import { useAccountNavigation } from '../presentation/account/useAccountNavigation';
 import { useChatStore } from '../stores/chat';
 import type { AuthenticatedStackParamList } from '../presentation/account/routes';
 
 export default function ContactSearchScreen({ navigation }: NativeStackScreenProps<AuthenticatedStackParamList, 'Contacts'>) {
+  const copy = useLocalizedCopy(contactsTranslations);
   const { c } = usePresentation();
   const opened = useRef<{ id: string; peer: string; origin: string; userId: string; generation: number } | null>(null);
   const opening = useRef(false);
@@ -67,7 +69,7 @@ export default function ContactSearchScreen({ navigation }: NativeStackScreenPro
           onPress={openResult} style={({ pressed }) => [styles.result, { backgroundColor: c.surface }, pressed && { opacity: 0.7 }]}>
           {p.binding && <UserAvatar canonicalServerOrigin={p.binding.canonicalServerOrigin} userId={item.userId} technicalUsername={item.username} size={44} />}
           <View style={styles.meta}><Text style={[styles.name, { color: c.text }]}>{item.username}</Text>
-            <Text style={[styles.hint, { color: c.muted }]}>Личный чат · проверка личности отдельно</Text></View>
+            <Text style={[styles.hint, { color: c.muted }]}>{copy.resultHint}</Text></View>
           <ChevronRight accessible={false} color={c.muted} size={20} />
         </Pressable>}
         ListEmptyComponent={<VeilState c={c} kind={!p.available ? 'unavailable' : busy ? 'loading' : p.status === 'error' ? 'error' : 'empty'}

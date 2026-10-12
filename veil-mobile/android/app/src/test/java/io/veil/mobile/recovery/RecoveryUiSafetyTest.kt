@@ -43,11 +43,17 @@ class RecoveryUiSafetyTest {
 
   @Test
   fun alphabetKeepsFortyEightDpTargetsOnCompactAndLargeFontLayouts() {
-    assertEquals(4, RecoveryUiSafety.alphabetColumns(screenWidthDp = 320, fontScale = 1f))
-    assertEquals(4, RecoveryUiSafety.alphabetColumns(screenWidthDp = 359, fontScale = 1f))
-    assertEquals(5, RecoveryUiSafety.alphabetColumns(screenWidthDp = 360, fontScale = 1f))
-    assertEquals(8, RecoveryUiSafety.alphabetColumns(screenWidthDp = 600, fontScale = 1f))
+    assertEquals(5, RecoveryUiSafety.alphabetColumns(screenWidthDp = 320, fontScale = 1f))
+    assertEquals(6, RecoveryUiSafety.alphabetColumns(screenWidthDp = 359, fontScale = 1f))
+    assertEquals(6, RecoveryUiSafety.alphabetColumns(screenWidthDp = 360, fontScale = 1f))
+    assertEquals(7, RecoveryUiSafety.alphabetColumns(screenWidthDp = 390, fontScale = 1f))
+    assertEquals(7, RecoveryUiSafety.alphabetColumns(screenWidthDp = 600, fontScale = 1f))
     assertEquals(4, RecoveryUiSafety.alphabetColumns(screenWidthDp = 600, fontScale = 1.5f))
+    for (width in listOf(240, 320, 360, 390, 600)) {
+      for (scale in listOf(1f, 1.3f, 1.5f, 2f)) {
+        assertTrue((width - 48) / RecoveryUiSafety.alphabetColumns(width, scale) >= 48)
+      }
+    }
   }
 
   @Test

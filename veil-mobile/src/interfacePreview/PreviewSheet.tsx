@@ -1,4 +1,8 @@
-import React from 'react';
+import { useLocalizedCopy } from './localization';
+import { demoTranslations } from './demoCopy';
+import React, { useEffect, useRef } from 'react';
+import { welcomeTranslations } from '../presentation/copy/welcome';
+import type { VeilSheetControls } from './VeilSheet';
 import { VeilSheet } from './VeilSheet';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -19,13 +23,7 @@ type Props = {
   onScenario: (scenario: Scenario) => void;
   addIncoming: (count: number) => void;
   returnFocus?: number;
-};
-const scenarioNames: Record<Scenario, string> = {
-  normal: 'Обычный чат',
-  offline: 'Нет сети',
-  failure: 'Ошибка отправки',
-  unknown: 'Статус неизвестен',
-  identityChanged: 'Ключ изменился',
+  onStartup?: () => void;
 };
 export function PreviewSheet({
   sheet,
@@ -37,11 +35,19 @@ export function PreviewSheet({
   onScenario,
   addIncoming,
   returnFocus,
+  onStartup,
 }: Props) {
+  const copy = useLocalizedCopy(demoTranslations);
+  const startupCopy = useLocalizedCopy(welcomeTranslations);
+  const startupRequested = useRef(false), dismiss = useRef<VeilSheetControls>(null);
+  useEffect(() => { startupRequested.current = false; return () => { startupRequested.current = false; }; }, [sheet]);
   const focus = useModalAccessibility(sheet !== null, returnFocus);
   return (
-    <VeilSheet visible={sheet !== null} c={c} reduceMotion={reduceMotion} onClose={onClose}
-      onShow={focus.onShow} closeLabel="Закрыть" style={{ maxHeight: '88%' }}>
+    <VeilSheet visible={sheet !== null} c={c} reduceMotion={reduceMotion} dismissRef={dismiss} onClose={() => {
+      const requested = startupRequested.current; startupRequested.current = false;
+      onClose(); if (requested) onStartup?.();
+    }}
+      onShow={focus.onShow} closeLabel={copy.close} style={{ maxHeight: '88%' }}>
         <SafeAreaView
           edges={['bottom']}
           style={[styles.sheet, { backgroundColor: c.surface }]}
@@ -49,9 +55,9 @@ export function PreviewSheet({
           <View style={styles.sheetHeading}>
             <Text ref={focus.heading} accessible accessibilityRole="header" style={[styles.cardTitle, styles.flex, {color:c.text}]}>
               {sheet === 'profile'
-                ? 'О разговоре'
+                ? copy.conversationInfo
                 : sheet === 'scenarios'
-                  ? 'Сценарии сообщений'
+                  ? copy.scenarios
                   : 'Veil Design'}
             </Text>
           </View>
@@ -59,25 +65,23 @@ export function PreviewSheet({
             {sheet === 'scenarios' ? (
               <>
                 <ScenarioPicker value={scenario} onChange={onScenario} c={c} />
+                {onStartup && <Button label={startupCopy.preview} c={c} onPress={() => { startupRequested.current = true; dismiss.current?.dismiss(); }} />}
                 {chat && (
                   <>
                     <Label color={c.muted} style={styles.sectionLabel}>
-                      ПРОВЕРКА ИСТОРИИ
-                    </Label>
+                      {copy.historyCheck}</Label>
                     <Button
-                      label="Добавить входящее демо-сообщение"
+                      label={copy.addIncoming}
                       onPress={() => addIncoming(1)}
                       c={c}
                     />
                     <Button
-                      label="Добавить 3 входящих сообщения"
+                      label={copy.addThree}
                       onPress={() => addIncoming(3)}
                       c={c}
                     />
                     <Label color={c.muted} style={styles.caption}>
-                      Прокрутите историю вверх и добавьте сообщения: ваше место
-                      сохранится, а внизу появится счётчик.
-                    </Label>
+                      {copy.incomingNote}</Label>
                   </>
                 )}
               </>
@@ -93,38 +97,27 @@ export function PreviewSheet({
                   <>
                     <Shield size={24} color={c.accent} />
                     <Label color={c.text} style={styles.cardTitle}>
-                      Личность не подтверждена
-                    </Label>
+                      {copy.unverified}</Label>
                     <Label color={c.muted} style={styles.body}>
-                      В настоящем Veil доверие подтверждается сравнением ключей.
-                      Имя и аватар не являются доказательством личности.
-                    </Label>
+                      {copy.trustNote}</Label>
                   </>
                 ) : (
                   <Label color={c.muted} style={styles.body}>
-                    Демо{' '}
+                    {copy.demo}{' '}
                     {chat.kind === 'group'
-                      ? 'группового чата'
-                      : 'канала пространства'}
-                    . Проверяем навигацию и внешний вид. Подключение к серверу и
-                    групповое шифрование не используются.
-                  </Label>
+                      ? copy.groupGenitive
+                      : copy.channelGenitive}
+                    {copy.spaceNote}</Label>
                 )}
               </>
             ) : (
               <>
                 <Label color={c.text} style={styles.cardTitle}>
-                  Veil на маленьком экране
-                </Label>
+                  {copy.smallScreen}</Label>
                 <Label color={c.muted} style={styles.body}>
-                  Отдельный дизайн-макет с вымышленными разговорами. Без
-                  регистрации, Access Pass и подключения к мессенджеру.
-                  Скриншоты разрешены.
-                </Label>
+                  {copy.previewNote}</Label>
                 <Label color={c.muted} style={styles.body}>
-                  Демо-сообщения живут в памяти до перезапуска. Оформление и
-                  обработанная картинка сохраняются локально на этом устройстве.
-                </Label>
+                  {copy.previewStorage}</Label>
                 <Label color={c.muted} style={styles.body}>
                   Veil © NaveLIL · AGPL-3.0-or-later. Composer pattern adapted
                   from Rocket.Chat.ReactNative 4.77.0.
@@ -148,6 +141,15 @@ function ScenarioPicker({
   onChange: (scenario: Scenario) => void;
   c: Palette;
 }) {
+  const copy = useLocalizedCopy(demoTranslations);
+  const scenarioNames: Record<Scenario, string> = {
+  normal: copy.normal,
+  offline: copy.offline,
+  failure: copy.failure,
+  unknown: copy.unknown,
+  identityChanged: copy.identityChanged,
+};
+
   return (
     <View>
       {(Object.keys(scenarioNames) as Scenario[]).map((scenario) => (
@@ -166,8 +168,7 @@ function ScenarioPicker({
         </Pressable>
       ))}
       <Label color={c.muted} style={styles.body}>
-        Это состояния вымышленной переписки. Сетевые ошибки не создаются.
-      </Label>
+        {copy.scenarioNote}</Label>
     </View>
   );
 }

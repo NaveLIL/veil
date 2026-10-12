@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-05T20:34:40.033Z",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "privateContentRecorded": false,
+  "status": "passed",
+  "sourceReceipts": [
+    "account-font-en-phone-a-1791232273462.json",
+    "account-english-validation-1791232320567.json",
+    "account-english-talkback-1791232444764.json",
+    "account-public-probe-phone-a-1791232407836.json"
+  ],
+  "language": "en",
+  "fontScales": [
+    "1.0",
+    "1.3",
+    "1.5",
+    "2.0"
+  ],
+  "inspectedTargetsPerScale": 13,
+  "talkBackSteps": 25,
+  "actualFocusChecks": 11,
+  "containment": true,
+  "profileDismissFocusReturn": true,
+  "returnObservedByNextStateBeforeFocusAction": true,
+  "originalLanguageAndFontRestored": true,
+  "limitation": "Public account traversal/accessibility geometry only; no protected secret/message/composer audit, visual clipping guarantee or human spoken audit"
+}

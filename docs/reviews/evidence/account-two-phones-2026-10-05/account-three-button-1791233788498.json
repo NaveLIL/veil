@@ -1,0 +1,154 @@
+{
+  "at": "2026-10-05T20:56:21.743Z",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "privateContentRecorded": false,
+  "applicationSourceChanged": false,
+  "accountDataChanged": false,
+  "method": "Existing mutable Android navigation-mode category only; verify actual resource, secure mode and visible SystemUI Back/Home/Recents; ordinary Back taps; public account routes/IME/numeric geometry; restore exact original overlay category",
+  "steps": [
+    {
+      "at": "2026-10-05T20:56:27.672Z",
+      "device": "phone-a",
+      "package": "io.veil.mobile.tester",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[63,2103][1017,2277]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[255,2198][903,2252]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[36,137][180,281]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": true
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[261,149][759,233]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[759,119][903,263]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[903,119][1047,263]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Пока нет личных чатов",
+          "class": "android.view.View",
+          "bounds": "[403,908][874,974]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найдите контакт по точному username. Личность проверяется отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[321,1010][957,1181]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[484,1248][795,1392]",
+          "clickable": true,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.TextView",
+          "bounds": "[520,1290][759,1350]",
+          "clickable": false,
+          "enabled": true,
+          "checked": false,
+          "selected": false
+        }
+      ],
+      "privateContentRecorded": false
+    }
+  ],
+  "originalNavigationOverlays": [
+    {
+      "package": "com.samsung.internal.systemui.navbar.sec_gestural",
+      "enabled": false,
+      "category": "com.android.internal.navigation_bar_mode",
+      "mutable": "true"
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.threebutton",
+      "enabled": false,
+      "category": "com.android.internal.navigation_bar_mode",
+      "mutable": "true"
+    },
+    {
+      "package": "com.samsung.internal.systemui.navbar.sec_gestural_no_hint",
+      "enabled": false,
+      "category": "com.android.internal.navigation_bar_mode",
+      "mutable": "true"
+    },
+    {
+      "package": "com.samsung.internal.systemui.navbar.gestural_no_hint",
+      "enabled": true,
+      "category": "com.android.internal.navigation_bar_mode",
+      "mutable": "true"
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.gestural",
+      "enabled": false,
+      "category": "com.android.internal.navigation_bar_mode",
+      "mutable": "true"
+    },
+    {
+      "package": "com.android.internal.systemui.navbar.transparent",
+      "enabled": true,
+      "category": "null",
+      "mutable": "true"
+    }
+  ],
+  "originalOverlay": "com.samsung.internal.systemui.navbar.gestural_no_hint",
+  "originalSecureMode": "2",
+  "originalSamsungGestureSetting": "1",
+  "originalFont": "1.0",
+  "externalProbeSha256": "a175538bf864a0bf455535ecb0de17d1ceee78eeb0e64a7e80e1cb9342731528",
+  "status": "incomplete",
+  "publicFailure": "Own navigation probe install failed"
+}

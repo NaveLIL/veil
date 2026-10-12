@@ -1,3 +1,4 @@
+import { messageTranslations, productTranslations } from './productCopy';
 import React, { memo, useRef, useEffect } from 'react';
 import {
   findNodeHandle,
@@ -18,6 +19,10 @@ import { AttachmentCard } from './AttachmentCard';
 import type { Attachment } from './attachmentContract';
 import { deliveryLabel } from './deliveryPresentation';
 import { useAccessibilityFocus } from './AccessibilityFocusBoundary';
+import { MessageBody } from './MessageBody';
+import { messageWebLinks } from './webLinks';
+import { webLinkTranslations } from './conversationCopy';
+import { useLanguage, useLocalizedCopy } from './localization';
 export const MessageRow = memo(function MessageRow({
   item,
   chat,
@@ -35,6 +40,8 @@ export const MessageRow = memo(function MessageRow({
   avatar,
   onAuthor,
   deliveryDetail,
+  onOpenLink,
+  focusOnHighlight = false,
 }: {
   item: TimelineMessage;
   chat: TimelineConversation;
@@ -52,7 +59,12 @@ export const MessageRow = memo(function MessageRow({
   avatar?: React.ReactNode;
   onAuthor?: (handle: number) => void;
   deliveryDetail?: React.ReactNode;
+  onOpenLink?: (message: TimelineMessage, url: string) => void;
+  focusOnHighlight?: boolean;
 }) {
+  const copy = useLocalizedCopy(messageTranslations), product = useLocalizedCopy(productTranslations);
+  const { locale } = useLanguage();
+  const webLinkCopy = useLocalizedCopy(webLinkTranslations);
   const authorTrigger = useRef<View>(null);
   const messageButton = useRef<View>(null);
   const wasSelected = useRef(selected);
@@ -64,16 +76,22 @@ export const MessageRow = memo(function MessageRow({
     }
     wasSelected.current = selected;
   }, [selected, focus]);
-  const status = item.own && !item.deleted ? deliveryLabel(item.delivery) : '';
+  useEffect(() => {
+    if (!highlighted || !focusOnHighlight) return;
+    const handle = focus.remember(messageButton);
+    if (handle) focus.restore(handle);
+  }, [highlighted, focusOnHighlight, focus]);
+  const status = item.own && !item.deleted ? deliveryLabel(item.delivery, locale) : '';
   const StatusIcon =
     item.delivery === 'queued'
       ? Clock3
       : item.delivery === 'failed' || item.delivery === 'unknown'
         ? CircleAlert
         : Check;
-  const name = item.own ? 'Вы' : (item.author ?? chat.name);
+  const name = item.own ? product.you : (item.author ?? chat.name);
+  const links = onOpenLink && !item.deleted ? messageWebLinks(item.text) : [];
   const initials = item.own
-    ? 'В'
+    ? product.youInitial
     : item.author
       ? item.author.slice(0, 2).toUpperCase()
       : chat.initials;
@@ -111,7 +129,7 @@ export const MessageRow = memo(function MessageRow({
             importantForAccessibility={onAuthor ? 'auto' : 'no-hide-descendants'}
             accessibilityRole={onAuthor ? 'button' : undefined}
             accessibilityLabel={
-              onAuthor ? `Сведения об отправителе: ${name}` : undefined
+              onAuthor ? copy.sender(name) : undefined
             }
             onPress={
               onAuthor
@@ -146,26 +164,28 @@ export const MessageRow = memo(function MessageRow({
             disabled={item.deleted}
             accessibilityRole={onMessage ? 'button' : 'text'}
             accessibilityHint={
-              onMessage ? 'Открыть действия сообщения' : undefined
+              onMessage ? copy.openActions : undefined
             }
             accessibilityState={{ disabled: !!item.deleted }}
             accessibilityActions={
-              item.deleted || !onMessage
-                ? []
-                : [{ name: 'longpress', label: 'Действия сообщения' }]
+              [
+                ...(!item.deleted && onMessage ? [{ name: 'longpress', label: copy.actionTitle }] : []),
+                ...links.map((link, index) => ({ name: `open-link-${index}`, label: webLinkCopy.open(index + 1, link.url) })),
+              ]
             }
             onAccessibilityAction={(event) => {
               if (!item.deleted && event.nativeEvent.actionName === 'longpress')
                 onMessage?.(item);
+              const link = links.find((_, index) => event.nativeEvent.actionName === `open-link-${index}`);
+              if (link) onOpenLink?.(item, link.url);
             }}
-            accessibilityLabel={`${name}: ${item.deleted ? 'Сообщение удалено' : item.text}. ${item.time}. ${status}`}
+            accessibilityLabel={`${name}: ${item.deleted ? copy.deleted : item.text}. ${item.time}. ${status}`}
             onPress={onMessage ? () => onMessage(item) : undefined}
             onLongPress={onMessage ? () => onMessage(item) : undefined}
             style={styles.messageTap}
           >
-            <Text style={[styles.messageText, { color: c.text }]}>
-              {item.deleted ? 'Сообщение удалено' : item.text}
-            </Text>
+            <MessageBody message={item} c={c} style={[styles.messageText, { color: c.text }]}
+              onOpenLink={onOpenLink} onMessage={onMessage} />
           </Pressable>
         )}
         {item.attachment && !item.deleted && (
@@ -182,19 +202,19 @@ export const MessageRow = memo(function MessageRow({
               <Pressable
                 ref={messageButton}
                 accessibilityRole="button"
-                accessibilityLabel={`Действия с вложением: ${item.attachment.name}. ${item.time}. ${status}`}
+                accessibilityLabel={`${copy.attachmentActions(item.attachment.name)}. ${item.time}. ${status}`}
                 onPress={() => onMessage?.(item)}
                 style={styles.retry}
               >
                 <Text style={[styles.caption, { color: c.muted }]}>
-                  Действия
+                  {copy.actionsShort}
                 </Text>
               </Pressable>
             )}
           </>
         )}
         {item.edited && !item.deleted && (
-          <Text style={[styles.caption, { color: c.muted }]}>изменено</Text>
+          <Text style={[styles.caption, { color: c.muted }]}>{copy.edited}</Text>
         )}
         {!!status &&
           showStatus &&
@@ -216,12 +236,12 @@ export const MessageRow = memo(function MessageRow({
           !item.attachment && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Повторить демо-сообщение"
+              accessibilityLabel={copy.retryDemo}
               onPress={() => onRetry(chat.id, item.id)}
               style={styles.retry}
             >
               <Text style={[styles.caption, { color: c.accent }]}>
-                Повторить
+                {copy.retry}
               </Text>
             </Pressable>
           )}

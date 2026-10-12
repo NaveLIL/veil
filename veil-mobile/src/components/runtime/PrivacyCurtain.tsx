@@ -1,4 +1,5 @@
-import { runtimeCopy } from '../../presentation/copy/runtime';
+import { PhaseShiftMark } from '../brand/PhaseShiftMark';
+import { useRuntimeCopy } from '../../presentation/copy/runtime';
 import React from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,6 +10,7 @@ import { usePresentation } from "../../interfacePreview/PresentationContext";
 import { useVeilStyles } from "../../interfacePreview/useVeilStyles";
 
 export function PrivacyCurtain({ reducedMotion = false }: { reducedMotion?: boolean }) {
+  const runtimeCopy = useRuntimeCopy();
   const { c } = usePresentation();
   const styles = useVeilStyles(createStyles);
   return (
@@ -22,7 +24,7 @@ export function PrivacyCurtain({ reducedMotion = false }: { reducedMotion?: bool
     >
       <SafeAreaView style={styles.safe}>
         <View style={styles.mark} importantForAccessibility="no">
-          <Text style={styles.markText}>V</Text>
+          <PhaseShiftMark size={64} />
         </View>
         <Text style={styles.title}>{runtimeCopy("Veil is locked")}</Text>
         <Text style={styles.body}>{runtimeCopy("Securing the local session before this screen can be shown again.")}</Text>

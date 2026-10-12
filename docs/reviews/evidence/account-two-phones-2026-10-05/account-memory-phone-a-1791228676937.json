@@ -1,0 +1,75 @@
+{
+  "at": "2026-10-05T19:30:02.887Z",
+  "device": "phone-a",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "method": "20 ordinary profile open/grip-close cycles; aggregate dumpsys meminfo at ready baseline, 10 and 20 cycles, then 10-second idle; no heap or app-data capture, no forced GC",
+  "privateContentRecorded": false,
+  "samples": [
+    {
+      "cycles": 0,
+      "at": "2026-10-05T19:30:15.269Z",
+      "summary": [
+        "Java Heap:    15644                          33008",
+        "Native Heap:    30288                          32860",
+        "Graphics:    53596                          53596",
+        "TOTAL PSS:   175604            TOTAL RSS:   243952       TOTAL SWAP PSS:    25324",
+        "Views:      142         ViewRootImpl:        1",
+        "AppContexts:        5           Activities:        1",
+        "Local Binders:       27        Proxy Binders:       71",
+        "Parcel memory:       13         Parcel count:       37",
+        "Death Recipients:        0             WebViews:        0"
+      ]
+    },
+    {
+      "cycles": 10,
+      "at": "2026-10-05T19:30:41.214Z",
+      "summary": [
+        "Java Heap:    26712                          49940",
+        "Native Heap:    35800                          38448",
+        "Graphics:   141612                         141612",
+        "TOTAL PSS:   277979            TOTAL RSS:   355412       TOTAL SWAP PSS:    17379",
+        "Views:      212         ViewRootImpl:       11",
+        "AppContexts:        5           Activities:        1",
+        "Local Binders:       43        Proxy Binders:      107",
+        "Parcel memory:       13         Parcel count:       38",
+        "Death Recipients:        0             WebViews:        0"
+      ]
+    },
+    {
+      "cycles": 20,
+      "at": "2026-10-05T19:31:06.717Z",
+      "summary": [
+        "Java Heap:    26936                          50172",
+        "Native Heap:    39188                          41828",
+        "Graphics:   152712                         152712",
+        "TOTAL PSS:   294018            TOTAL RSS:   367944       TOTAL SWAP PSS:    18419",
+        "Views:      212         ViewRootImpl:       11",
+        "AppContexts:        5           Activities:        1",
+        "Local Binders:       67        Proxy Binders:      106",
+        "Parcel memory:       14         Parcel count:       42",
+        "Death Recipients:        0             WebViews:        0"
+      ]
+    },
+    {
+      "cycles": 20,
+      "at": "2026-10-05T19:31:16.937Z",
+      "summary": [
+        "Java Heap:    14516                          37740",
+        "Native Heap:    32656                          35296",
+        "Graphics:   152712                         152712",
+        "TOTAL PSS:   275058            TOTAL RSS:   348928       TOTAL SWAP PSS:    18421",
+        "Views:      142         ViewRootImpl:        1",
+        "AppContexts:        5           Activities:        1",
+        "Local Binders:       67        Proxy Binders:       64",
+        "Parcel memory:       14         Parcel count:       42",
+        "Death Recipients:        0             WebViews:        0"
+      ]
+    }
+  ],
+  "probeReceipts": [
+    "account-public-probe-phone-a-1791228615030.json",
+    "account-public-probe-phone-a-1791228640984.json",
+    "account-public-probe-phone-a-1791228666475.json"
+  ],
+  "status": "passed"
+}

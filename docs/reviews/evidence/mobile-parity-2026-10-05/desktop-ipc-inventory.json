@@ -1,0 +1,1538 @@
+{
+  "schema": "veil.desktop-public-command-source-inventory.v1",
+  "generatedAt": "2026-10-05T10:56:03.069Z",
+  "baseCommit": "ac5229522a4d482fa3382050008211bd70edbc82",
+  "scope": "registered Tauri commands and literal call candidates in all tracked non-test/non-visual desktop TS/TSX production sources",
+  "limitations": [
+    "Registration alone is not a user feature",
+    "Literal call candidates require manual source trace; local-only UI and dynamic command names may need separate inspection",
+    "No device/native execution, crypto assessment or supported-version compatibility claim"
+  ],
+  "files": {
+    "veil-desktop/src/App.tsx": "8df236506abe9c52cd1c52a8d4e0300756b6c1a9098987d24f2cc31d589ff605",
+    "veil-desktop/src/components/brand/VeilMark.tsx": "1a962549a960d4f17671f6a63b8e86e85c17bb43278b05b7a00a39f6de52c183",
+    "veil-desktop/src/components/chat/FriendsPanel.tsx": "35cf157ade5983750a04a20547865cf382f59b1939f25aca44a96656f73e8cf0",
+    "veil-desktop/src/components/chat/LockScreen.tsx": "d92008cacac74553cb0e36e2a382b0b3d86122ddfc3544bfbdde9b6b9f0d0853",
+    "veil-desktop/src/components/chat/MessageRenderer.tsx": "f566f9d00cff9938bcc8da2fbf72d47f9bcf40a6d4df45147db0d43820707188",
+    "veil-desktop/src/components/chat/OnboardingScreen.tsx": "a4be1910d668e9d46c5afdcac4fd019dba849b1416d5a1a9f8acdbba7f585bca",
+    "veil-desktop/src/components/chat/SettingsScreen.tsx": "a55f3abfe31a9801b674599f032d05547da884df990eaa5568a00aa93971ad8f",
+    "veil-desktop/src/components/identity/IdentityIsland.tsx": "df92e24f17f5e71475870a3174a1c3d7c87ce610c730dd874dac4a4444197d42",
+    "veil-desktop/src/components/identity/IdentityTrigger.tsx": "1024d53dfe0f13ab59ca1f4388b6803d9fc8f7c835e9c7682291d79ece8b9e2b",
+    "veil-desktop/src/components/identity/Phaseprint.tsx": "7f4c9689240da853d71b2b873b0d47fff8f75c3f6218c9c60afcc1861c5936cb",
+    "veil-desktop/src/components/identity/UserAvatar.tsx": "858d61b05a6352a819cd6edf16840a7e501feccf3955b64a20dfe1d9ebf7a014",
+    "veil-desktop/src/components/identity/avatarIdentity.ts": "2b22e43e8e342c549495e5569d946f1623572fcea7b2a76f10cdfa90a4fb36a7",
+    "veil-desktop/src/components/identity/avatarRegistry.ts": "348ce6e9017aa1e3184ba9ca9196952eb715bbc46917fd819cdba830eae14a87",
+    "veil-desktop/src/components/identity/identityProfile.ts": "0401ea387ecad4e58b5f5f9c8da3df267c4ae5dc012a2f69b850c5b820e6889a",
+    "veil-desktop/src/components/identity/identityRenderBudget.ts": "088f309990ae8c1260a95d9f2c81ca74e7b8db096cc655e9175bf1cb454e4c5d",
+    "veil-desktop/src/components/layout/RightIsland.tsx": "30275d18f9aa796fa85b2330887c0919a4e2a6cdbabaeb6a4c7963b4c8888f93",
+    "veil-desktop/src/components/layout/ServerRail.tsx": "d0e21c02e1c2a93d75055292bc465574d5538733595f13232a7cb736ff0f2e27",
+    "veil-desktop/src/components/layout/WindowTitlebar.tsx": "e140ae5eb7541557e33cf2807be93c9186a74419f27087e99091e4435698a74c",
+    "veil-desktop/src/components/server/CreateChannelDialog.tsx": "5dbdab2ba668026ae7050b03bacb729756740752dad12a011da172ad0f6fba99",
+    "veil-desktop/src/components/server/CreateInviteDialog.tsx": "0a3d6b7c343bfaa9aae1d798acf5b3839b8ed3ca9ceeb7ed29a6915194c9ffde",
+    "veil-desktop/src/components/server/CreateServerDialog.tsx": "182966e54ddc86c5c877cb09e76fb8d6f439016a563c5d619beccf12da43a395",
+    "veil-desktop/src/components/server/ServerSettingsScreen.tsx": "ea4e727d538d39095db02ac1cd5365b547a36c9f5323569a990d720ab9f5c2ef",
+    "veil-desktop/src/components/spaces/SpaceCreateMenu.tsx": "72cb4329bf76e79ec8f32c33c93e2d7694fc927828e1b1f9ef014df00615b4eb",
+    "veil-desktop/src/components/spaces/SpaceMark.tsx": "353a3d574bd1a9a4b94b1f1ae504c76e56beba394e86799236686173aff99e65",
+    "veil-desktop/src/components/spaces/VeilLinkJoinDialog.tsx": "a56d3ae254f7ec89d8ffff4434a2bf8a04ed97847b732089dc4d8f0ae0f1f86d",
+    "veil-desktop/src/components/ui/CommandPalette.tsx": "3c2038f17049706f946f79fedc153dd4b53aa6c6f39b4334cbf57a868d298655",
+    "veil-desktop/src/components/ui/DecisionDialogHost.tsx": "14a9d5f25b2d435619fc7d9fb2a762ea8ed801dd0d1f26c134c6d3621c542f78",
+    "veil-desktop/src/components/ui/Island.tsx": "6853f5e8a5c4de21f03ab6fa8f6e1835bf46314116afb6bdc25d4570eb6438c4",
+    "veil-desktop/src/components/ui/IslandDialog.tsx": "6b61e381f89bb174ab9e9d7f4ab7988281c25b811d208d75d8c217a0d08bd95b",
+    "veil-desktop/src/components/ui/IslandSelect.tsx": "87a4b6289f0f6f0fba47228fdaa5d38f363273201a55ab6f0bdd61af78eb794d",
+    "veil-desktop/src/components/ui/IslandSheet.tsx": "8e074016c4a9705f96296b829e75e8f3e2681a4496228df78c09be2ccdb39bd2",
+    "veil-desktop/src/components/ui/badge.tsx": "6e820c35d9ce36516aaf8b620dc9d92870f496243f4fec36c3c80319836cc250",
+    "veil-desktop/src/components/ui/button.tsx": "bb2ccbd05098b905168e44c43e042b51022cf0a44c4a178fe711d53b31eb90de",
+    "veil-desktop/src/components/ui/context-menu.tsx": "3d0e5011967a2d8507c9094aecb44a032b9558b10eb5a34000dccd1b5d3c34d7",
+    "veil-desktop/src/components/ui/emoji-picker.tsx": "a40a19b260eed7dbab2a236207cc582244d4be2f39bb9552c8f7c69c79bc00fe",
+    "veil-desktop/src/components/ui/input.tsx": "32b9b2ecdb101f2559c4038144d950d369be3b6761d60cbc36819488f196fa48",
+    "veil-desktop/src/components/ui/switch.tsx": "46fdf1d1fe910250be610369184531e6bc8e1a9c9245f1196902524f3f3ee87b",
+    "veil-desktop/src/components/ui/textarea.tsx": "441c949d6fc23af41ec9f19e8039386ecdbab46c49241c91ae36dc4cdbf6baa9",
+    "veil-desktop/src/components/ui/toast.tsx": "d57e31509a177e06a26e6bdb2a8acc3dc23f4218cc7d4fa4ae50bcab2792659f",
+    "veil-desktop/src/components/ui/tooltip.tsx": "f124528b5fc04eea87be9e36b96b6ebe83ca7d5204a01a74337e970cb7a4a93f",
+    "veil-desktop/src/lib/decisionDialog.ts": "c5fc1a3d211ce8cfd85b94a909911697b7b1963f80d0ab421b6ddca600ae1213",
+    "veil-desktop/src/lib/identityIpcBoundary.ts": "253a2876b5a05f1ab538c1b3b9ace1a17904060c0b02e32cea603b5859a88abc",
+    "veil-desktop/src/lib/messageSendAcceptance.ts": "269446abf37f9fd954458db8f417e185c12942945dbec42e0152b31efd012b0f",
+    "veil-desktop/src/lib/utils.ts": "9e45d6d21e0d57bf85930ba2bf6fdd9f5f0175d1129844356081a6050975deb1",
+    "veil-desktop/src/lib/zIndex.ts": "db4345ee56c94603abc919d06e5939274b3c02dd7594b97e63d1345c4c3ec988",
+    "veil-desktop/src/main.tsx": "792826d27b837dbb9952afba6149b0696102b75ecda1ca5e33a504a1f651a063",
+    "veil-desktop/src/security/conversationCrypto.ts": "3ee32f2e33c444f3db3ccc279ec099513ee152d160f62eb43d5d0705387204b6",
+    "veil-desktop/src/stores/app.ts": "665ecacc9728e5a62b47b7fed7fba6194273842d0d740974dd78cd874417fe68",
+    "veil-desktop/src/stores/appearance.ts": "df0b94054d7d237d58612115db3f3bcbefd4cb072b173c06356bd5edacb1fc63",
+    "veil-desktop/src-tauri/src/lib.rs": "b1661feb14060004c6548566ca492ac076f0ef61fd24961df5564f375a9ef9b7"
+  },
+  "registry": [
+    {
+      "registered": "generate_mnemonic",
+      "command": "generate_mnemonic",
+      "line": 13436,
+      "calls": [
+        {
+          "command": "generate_mnemonic",
+          "source": "veil-desktop/src/components/chat/OnboardingScreen.tsx",
+          "line": 127,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "validate_mnemonic_cmd",
+      "command": "validate_mnemonic_cmd",
+      "line": 13437,
+      "calls": [
+        {
+          "command": "validate_mnemonic_cmd",
+          "source": "veil-desktop/src/components/chat/OnboardingScreen.tsx",
+          "line": 150,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "init_identity",
+      "command": "init_identity",
+      "line": 13438,
+      "calls": [
+        {
+          "command": "init_identity",
+          "source": "veil-desktop/src/components/chat/OnboardingScreen.tsx",
+          "line": 156,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_identity_key",
+      "command": "get_identity_key",
+      "line": 13439,
+      "calls": [
+        {
+          "command": "get_identity_key",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2205,
+          "callee": "invoke"
+        },
+        {
+          "command": "get_identity_key",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2258,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "store_seed",
+      "command": "store_seed",
+      "line": 13440,
+      "calls": [
+        {
+          "command": "store_seed",
+          "source": "veil-desktop/src/components/chat/OnboardingScreen.tsx",
+          "line": 157,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "has_stored_identity",
+      "command": "has_stored_identity",
+      "line": 13441,
+      "calls": [
+        {
+          "command": "has_stored_identity",
+          "source": "veil-desktop/src/App.tsx",
+          "line": 1957,
+          "callee": "invoke"
+        },
+        {
+          "command": "has_stored_identity",
+          "source": "veil-desktop/src/components/chat/OnboardingScreen.tsx",
+          "line": 61,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "open_project_repository",
+      "command": "open_project_repository",
+      "line": 13442,
+      "calls": [
+        {
+          "command": "open_project_repository",
+          "source": "veil-desktop/src/components/chat/SettingsScreen.tsx",
+          "line": 314,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "set_pin",
+      "command": "set_pin",
+      "line": 13443,
+      "calls": [
+        {
+          "command": "set_pin",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2184,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "verify_pin",
+      "command": "verify_pin",
+      "line": 13444,
+      "calls": [
+        {
+          "command": "verify_pin",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2196,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "has_pin",
+      "command": "has_pin",
+      "line": 13445,
+      "calls": [
+        {
+          "command": "has_pin",
+          "source": "veil-desktop/src/components/chat/SettingsScreen.tsx",
+          "line": 254,
+          "callee": "invoke"
+        },
+        {
+          "command": "has_pin",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2234,
+          "callee": "invoke"
+        },
+        {
+          "command": "has_pin",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2255,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "clear_pin",
+      "command": "clear_pin",
+      "line": 13446,
+      "calls": [
+        {
+          "command": "clear_pin",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2189,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "reveal_recovery_phrase",
+      "command": "reveal_recovery_phrase",
+      "line": 13447,
+      "calls": [
+        {
+          "command": "reveal_recovery_phrase",
+          "source": "veil-desktop/src/components/chat/SettingsScreen.tsx",
+          "line": 125,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "lock_app",
+      "command": "lock_app",
+      "line": 13448,
+      "calls": [
+        {
+          "command": "lock_app",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2248,
+          "callee": "invoke"
+        },
+        {
+          "command": "lock_app",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3688,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "sign_out",
+      "command": "sign_out",
+      "line": 13449,
+      "calls": [
+        {
+          "command": "sign_out",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2275,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "sign_out_for_node_access_pass",
+      "command": "sign_out_for_node_access_pass",
+      "line": 13450,
+      "calls": [
+        {
+          "command": "sign_out_for_node_access_pass",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2298,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "touch_activity",
+      "command": "touch_activity",
+      "line": 13451,
+      "calls": [
+        {
+          "command": "touch_activity",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2385,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "idle_seconds",
+      "command": "idle_seconds",
+      "line": 13452,
+      "calls": [
+        {
+          "command": "idle_seconds",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2355,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_auto_lock_seconds",
+      "command": "get_auto_lock_seconds",
+      "line": 13453,
+      "calls": [
+        {
+          "command": "get_auto_lock_seconds",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2369,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "set_auto_lock_seconds",
+      "command": "set_auto_lock_seconds",
+      "line": 13454,
+      "calls": [
+        {
+          "command": "set_auto_lock_seconds",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2376,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "init_from_seed",
+      "command": "init_from_seed",
+      "line": 13455,
+      "calls": [
+        {
+          "command": "init_from_seed",
+          "source": "veil-desktop/src/App.tsx",
+          "line": 1966,
+          "callee": "invoke"
+        },
+        {
+          "command": "init_from_seed",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2329,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "take_messaging_state_reset_notice",
+      "command": "take_messaging_state_reset_notice",
+      "line": 13456,
+      "calls": [
+        {
+          "command": "take_messaging_state_reset_notice",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1400,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_conversations",
+      "command": "get_conversations",
+      "line": 13457,
+      "calls": [
+        {
+          "command": "get_conversations",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2392,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "mark_conversation_read",
+      "command": "mark_conversation_read",
+      "line": 13458,
+      "calls": [
+        {
+          "command": "mark_conversation_read",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1533,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_conversation_crypto_diagnostics",
+      "command": "get_conversation_crypto_diagnostics",
+      "line": 13459,
+      "calls": [
+        {
+          "command": "get_conversation_crypto_diagnostics",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1590,
+          "callee": "invoke"
+        },
+        {
+          "command": "get_conversation_crypto_diagnostics",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1688,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_messages",
+      "command": "get_messages",
+      "line": 13460,
+      "calls": [
+        {
+          "command": "get_messages",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2436,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "upload_prekeys",
+      "command": "upload_prekeys",
+      "line": 13461,
+      "calls": [
+        {
+          "command": "upload_prekeys",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1597,
+          "callee": "invoke"
+        },
+        {
+          "command": "upload_prekeys",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2510,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "connect_to_server",
+      "command": "connect_to_server",
+      "line": 13462,
+      "calls": [
+        {
+          "command": "connect_to_server",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1578,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "confirm_authenticated_session_scope",
+      "command": "confirm_authenticated_session_scope",
+      "line": 13463,
+      "calls": [
+        {
+          "command": "confirm_authenticated_session_scope",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1600,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "send_message",
+      "command": "send_message",
+      "line": 13464,
+      "calls": [
+        {
+          "command": "send_message",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1718,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "send_attachment_message",
+      "command": "send_attachment_message",
+      "line": 13465,
+      "calls": [
+        {
+          "command": "send_attachment_message",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1783,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "save_message_attachment",
+      "command": "save_message_attachment",
+      "line": 13466,
+      "calls": [
+        {
+          "command": "save_message_attachment",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1804,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "create_attachment_media_source",
+      "command": "create_attachment_media_source",
+      "line": 13467,
+      "calls": [
+        {
+          "command": "create_attachment_media_source",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1816,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_push_subscriptions",
+      "command": "list_push_subscriptions",
+      "line": 13468,
+      "calls": [
+        {
+          "command": "list_push_subscriptions",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1831,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "delete_push_subscription",
+      "command": "delete_push_subscription",
+      "line": 13469,
+      "calls": [
+        {
+          "command": "delete_push_subscription",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1841,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "update_push_subscription_policy",
+      "command": "update_push_subscription_policy",
+      "line": 13470,
+      "calls": [
+        {
+          "command": "update_push_subscription_policy",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1854,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "discard_failed_outgoing_message",
+      "command": "discard_failed_outgoing_message",
+      "line": 13471,
+      "calls": [
+        {
+          "command": "discard_failed_outgoing_message",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1871,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "edit_message",
+      "command": "edit_message",
+      "line": 13472,
+      "calls": [
+        {
+          "command": "edit_message",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1899,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "delete_message",
+      "command": "delete_message",
+      "line": 13473,
+      "calls": [
+        {
+          "command": "delete_message",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1915,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "send_typing",
+      "command": "send_typing",
+      "line": 13474,
+      "calls": [
+        {
+          "command": "send_typing",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1938,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "toggle_reaction",
+      "command": "toggle_reaction",
+      "line": 13475,
+      "calls": [
+        {
+          "command": "toggle_reaction",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1973,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_reactions",
+      "command": "get_reactions",
+      "line": 13476,
+      "calls": []
+    },
+    {
+      "registered": "create_dm",
+      "command": "create_dm",
+      "line": 13477,
+      "calls": [
+        {
+          "command": "create_dm",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2138,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "is_connected",
+      "command": "is_connected",
+      "line": 13478,
+      "calls": []
+    },
+    {
+      "registered": "search_messages",
+      "command": "search_messages",
+      "line": 13479,
+      "calls": [
+        {
+          "command": "search_messages",
+          "source": "veil-desktop/src/components/ui/CommandPalette.tsx",
+          "line": 253,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_search_result_context",
+      "command": "get_search_result_context",
+      "line": 13480,
+      "calls": [
+        {
+          "command": "get_search_result_context",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2474,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_search_coverage",
+      "command": "get_search_coverage",
+      "line": 13481,
+      "calls": [
+        {
+          "command": "get_search_coverage",
+          "source": "veil-desktop/src/components/ui/CommandPalette.tsx",
+          "line": 298,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "clear_search_index",
+      "command": "clear_search_index",
+      "line": 13482,
+      "calls": []
+    },
+    {
+      "registered": "rebuild_search_index",
+      "command": "rebuild_search_index",
+      "line": 13483,
+      "calls": [
+        {
+          "command": "rebuild_search_index",
+          "source": "veil-desktop/src/components/ui/CommandPalette.tsx",
+          "line": 526,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "ensure_search_backfill",
+      "command": "ensure_search_backfill",
+      "line": 13484,
+      "calls": []
+    },
+    {
+      "registered": "cancel_search_rebuild",
+      "command": "cancel_search_rebuild",
+      "line": 13485,
+      "calls": [
+        {
+          "command": "cancel_search_rebuild",
+          "source": "veil-desktop/src/components/ui/CommandPalette.tsx",
+          "line": 574,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "appearance::get_appearance_settings",
+      "command": "get_appearance_settings",
+      "line": 13486,
+      "calls": [
+        {
+          "command": "get_appearance_settings",
+          "source": "veil-desktop/src/stores/appearance.ts",
+          "line": 236,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "appearance::save_appearance_settings",
+      "command": "save_appearance_settings",
+      "line": 13487,
+      "calls": [
+        {
+          "command": "save_appearance_settings",
+          "source": "veil-desktop/src/stores/appearance.ts",
+          "line": 248,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "appearance::choose_appearance_wallpaper",
+      "command": "choose_appearance_wallpaper",
+      "line": 13488,
+      "calls": [
+        {
+          "command": "choose_appearance_wallpaper",
+          "source": "veil-desktop/src/stores/appearance.ts",
+          "line": 314,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "appearance::load_appearance_wallpaper",
+      "command": "load_appearance_wallpaper",
+      "line": 13489,
+      "calls": [
+        {
+          "command": "load_appearance_wallpaper",
+          "source": "veil-desktop/src/stores/appearance.ts",
+          "line": 216,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "appearance::remove_appearance_wallpaper",
+      "command": "remove_appearance_wallpaper",
+      "line": 13490,
+      "calls": [
+        {
+          "command": "remove_appearance_wallpaper",
+          "source": "veil-desktop/src/stores/appearance.ts",
+          "line": 336,
+          "callee": "invoke"
+        },
+        {
+          "command": "remove_appearance_wallpaper",
+          "source": "veil-desktop/src/stores/appearance.ts",
+          "line": 359,
+          "callee": "invoke"
+        },
+        {
+          "command": "remove_appearance_wallpaper",
+          "source": "veil-desktop/src/stores/appearance.ts",
+          "line": 375,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "create_group",
+      "command": "create_group",
+      "line": 13491,
+      "calls": [
+        {
+          "command": "create_group",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2530,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_group_members",
+      "command": "get_group_members",
+      "line": 13492,
+      "calls": [
+        {
+          "command": "get_group_members",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2563,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "send_friend_request",
+      "command": "send_friend_request",
+      "line": 13493,
+      "calls": [
+        {
+          "command": "send_friend_request",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2013,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "respond_friend_request",
+      "command": "respond_friend_request",
+      "line": 13494,
+      "calls": [
+        {
+          "command": "respond_friend_request",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2050,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "remove_friend",
+      "command": "remove_friend",
+      "line": 13495,
+      "calls": [
+        {
+          "command": "remove_friend",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2073,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "request_friend_list",
+      "command": "request_friend_list",
+      "line": 13496,
+      "calls": [
+        {
+          "command": "request_friend_list",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 1992,
+          "callee": "invoke"
+        },
+        {
+          "command": "request_friend_list",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2032,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "send_presence",
+      "command": "send_presence",
+      "line": 13497,
+      "calls": [
+        {
+          "command": "send_presence",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2090,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "search_user",
+      "command": "search_user",
+      "line": 13498,
+      "calls": [
+        {
+          "command": "search_user",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2105,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "create_server",
+      "command": "create_server",
+      "line": 13499,
+      "calls": [
+        {
+          "command": "create_server",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3091,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_servers",
+      "command": "list_servers",
+      "line": 13500,
+      "calls": [
+        {
+          "command": "list_servers",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2905,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_server",
+      "command": "get_server",
+      "line": 13501,
+      "calls": []
+    },
+    {
+      "registered": "get_cached_network_profile",
+      "command": "get_cached_network_profile",
+      "line": 13502,
+      "calls": [
+        {
+          "command": "get_cached_network_profile",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2720,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_cached_identity_verification",
+      "command": "get_cached_identity_verification",
+      "line": 13503,
+      "calls": [
+        {
+          "command": "get_cached_identity_verification",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2761,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_network_profile",
+      "command": "get_network_profile",
+      "line": 13504,
+      "calls": [
+        {
+          "command": "get_network_profile",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2683,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "update_network_profile",
+      "command": "update_network_profile",
+      "line": 13505,
+      "calls": [
+        {
+          "command": "update_network_profile",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2795,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "update_profile_avatar",
+      "command": "update_profile_avatar",
+      "line": 13506,
+      "calls": [
+        {
+          "command": "update_profile_avatar",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2820,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "remove_profile_avatar",
+      "command": "remove_profile_avatar",
+      "line": 13507,
+      "calls": [
+        {
+          "command": "remove_profile_avatar",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2837,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_identity_verification",
+      "command": "get_identity_verification",
+      "line": 13508,
+      "calls": [
+        {
+          "command": "get_identity_verification",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2855,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "confirm_identity_verification",
+      "command": "confirm_identity_verification",
+      "line": 13509,
+      "calls": [
+        {
+          "command": "confirm_identity_verification",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2881,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "update_server",
+      "command": "update_server",
+      "line": 13510,
+      "calls": [
+        {
+          "command": "update_server",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3383,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "delete_server",
+      "command": "delete_server",
+      "line": 13511,
+      "calls": [
+        {
+          "command": "delete_server",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3112,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "leave_server",
+      "command": "leave_server",
+      "line": 13512,
+      "calls": [
+        {
+          "command": "leave_server",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3140,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_server_members",
+      "command": "list_server_members",
+      "line": 13513,
+      "calls": [
+        {
+          "command": "list_server_members",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2958,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "kick_server_member",
+      "command": "kick_server_member",
+      "line": 13514,
+      "calls": [
+        {
+          "command": "kick_server_member",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3626,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "ban_server_member",
+      "command": "ban_server_member",
+      "line": 13515,
+      "calls": [
+        {
+          "command": "ban_server_member",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4357,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_server_bans",
+      "command": "list_server_bans",
+      "line": 13516,
+      "calls": [
+        {
+          "command": "list_server_bans",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4377,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "unban_server_member",
+      "command": "unban_server_member",
+      "line": 13517,
+      "calls": [
+        {
+          "command": "unban_server_member",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4398,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_channels",
+      "command": "list_channels",
+      "line": 13518,
+      "calls": [
+        {
+          "command": "list_channels",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2931,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "create_channel",
+      "command": "create_channel",
+      "line": 13519,
+      "calls": [
+        {
+          "command": "create_channel",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3169,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "update_channel",
+      "command": "update_channel",
+      "line": 13520,
+      "calls": [
+        {
+          "command": "update_channel",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3412,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "reorder_channels",
+      "command": "reorder_channels",
+      "line": 13521,
+      "calls": [
+        {
+          "command": "reorder_channels",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3478,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "delete_channel",
+      "command": "delete_channel",
+      "line": 13522,
+      "calls": [
+        {
+          "command": "delete_channel",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3197,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_roles",
+      "command": "list_roles",
+      "line": 13523,
+      "calls": [
+        {
+          "command": "list_roles",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3073,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "create_role",
+      "command": "create_role",
+      "line": 13524,
+      "calls": [
+        {
+          "command": "create_role",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3502,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "update_role",
+      "command": "update_role",
+      "line": 13525,
+      "calls": [
+        {
+          "command": "update_role",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3528,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "delete_role",
+      "command": "delete_role",
+      "line": 13526,
+      "calls": [
+        {
+          "command": "delete_role",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3559,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "assign_role",
+      "command": "assign_role",
+      "line": 13527,
+      "calls": [
+        {
+          "command": "assign_role",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3578,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "unassign_role",
+      "command": "unassign_role",
+      "line": 13528,
+      "calls": [
+        {
+          "command": "unassign_role",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3602,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "create_invite",
+      "command": "create_invite",
+      "line": 13529,
+      "calls": [
+        {
+          "command": "create_invite",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3225,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_invites",
+      "command": "list_invites",
+      "line": 13530,
+      "calls": [
+        {
+          "command": "list_invites",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3646,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "revoke_invite",
+      "command": "revoke_invite",
+      "line": 13531,
+      "calls": [
+        {
+          "command": "revoke_invite",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3661,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "revoke_all_invites",
+      "command": "revoke_all_invites",
+      "line": 13532,
+      "calls": [
+        {
+          "command": "revoke_all_invites",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4413,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "list_channel_overwrites",
+      "command": "list_channel_overwrites",
+      "line": 13533,
+      "calls": [
+        {
+          "command": "list_channel_overwrites",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4319,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "upsert_channel_overwrite",
+      "command": "upsert_channel_overwrite",
+      "line": 13534,
+      "calls": [
+        {
+          "command": "upsert_channel_overwrite",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4339,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_pending_veil_link",
+      "command": "get_pending_veil_link",
+      "line": 13535,
+      "calls": [
+        {
+          "command": "get_pending_veil_link",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3285,
+          "callee": "invoke"
+        },
+        {
+          "command": "get_pending_veil_link",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4247,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "cancel_pending_veil_link",
+      "command": "cancel_pending_veil_link",
+      "line": 13536,
+      "calls": [
+        {
+          "command": "cancel_pending_veil_link",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3299,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "stage_node_access_pass_from_clipboard",
+      "command": "stage_node_access_pass_from_clipboard",
+      "line": 13537,
+      "calls": [
+        {
+          "command": "stage_node_access_pass_from_clipboard",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3242,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "get_pending_node_access_pass",
+      "command": "get_pending_node_access_pass",
+      "line": 13538,
+      "calls": [
+        {
+          "command": "get_pending_node_access_pass",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3257,
+          "callee": "invoke"
+        },
+        {
+          "command": "get_pending_node_access_pass",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 4269,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "cancel_pending_node_access_pass",
+      "command": "cancel_pending_node_access_pass",
+      "line": 13539,
+      "calls": [
+        {
+          "command": "cancel_pending_node_access_pass",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3275,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "preview_invite",
+      "command": "preview_invite",
+      "line": 13540,
+      "calls": [
+        {
+          "command": "preview_invite",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3314,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "use_invite",
+      "command": "use_invite",
+      "line": 13541,
+      "calls": [
+        {
+          "command": "use_invite",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3332,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "mark_channel_conversation",
+      "command": "mark_channel_conversation",
+      "line": 13542,
+      "calls": [
+        {
+          "command": "mark_channel_conversation",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2651,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "hydrate_channel_sender_keys",
+      "command": "hydrate_channel_sender_keys",
+      "line": 13543,
+      "calls": [
+        {
+          "command": "hydrate_channel_sender_keys",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2655,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "sender_key_distribution_status",
+      "command": "sender_key_distribution_status",
+      "line": 13544,
+      "calls": [
+        {
+          "command": "sender_key_distribution_status",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 3056,
+          "callee": "invoke"
+        }
+      ]
+    },
+    {
+      "registered": "distribute_sender_key",
+      "command": "distribute_sender_key",
+      "line": 13545,
+      "calls": [
+        {
+          "command": "distribute_sender_key",
+          "source": "veil-desktop/src/stores/app.ts",
+          "line": 2996,
+          "callee": "invoke"
+        }
+      ]
+    }
+  ]
+}

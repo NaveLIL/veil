@@ -17,6 +17,7 @@
     "ios": "expo run:ios",
     "native:android": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-android-native.ps1",
     "verify:uniffi-production-surface": "node scripts/verify-uniffi-production-surface.mjs",
+    "verify:localization": "node scripts/verify-localization-source.mjs",
     "verify:android-production-bundle": "node scripts/verify-android-production-bundle.mjs",
     "verify:android-tester-apk": "node scripts/verify-android-tester-apk.mjs",
     "test:android-tester-apk-verifier": "node --test scripts/verify-android-tester-apk.test.mjs",

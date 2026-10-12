@@ -20,12 +20,9 @@ internal object RecoveryUiSafety {
   fun alphabetColumns(screenWidthDp: Int, fontScale: Float): Int {
     require(screenWidthDp > 0)
     require(fontScale > 0f)
-    return when {
-      fontScale >= 1.5f -> 4
-      screenWidthDp >= 600 -> 8
-      screenWidthDp < 360 -> 4
-      else -> 5
-    }
+    // Fixed 24dp safe insets, no horizontal key margins, targets remain >=48dp.
+    val availableColumns = ((screenWidthDp - 48) / 48).coerceAtLeast(1)
+    return minOf(availableColumns, if (fontScale >= 1.5f) 4 else 7)
   }
 
   /** Converts stale/native UI failures into the Activity's generic fail-closed path. */

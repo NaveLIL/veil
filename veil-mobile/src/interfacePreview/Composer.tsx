@@ -1,3 +1,5 @@
+import { useLocalizedCopy } from './localization';
+import { messageTranslations } from './productCopy';
 import React, { useState } from 'react';
 import {
   Pressable,
@@ -36,6 +38,7 @@ export function Composer({
   mode?: 'demo' | 'native';
   pending?: boolean;
 }) {
+  const copy = useLocalizedCopy(messageTranslations);
   const { fontScale, height: viewportHeight } = useWindowDimensions();
   const [contentHeight, setContentHeight] = useState(48);
   const minHeight = Math.max(48, Math.ceil(22 * fontScale + 24));
@@ -55,10 +58,10 @@ export function Composer({
   // when system text scaling leaves less width between its two actions.
   const fieldPlaceholder = blocked
     ? fontScale >= 1.3
-      ? 'Остановлено'
-      : 'Отправка остановлена'
+      ? copy.stopped
+      : copy.sendStopped
     : fontScale >= 1.3
-      ? 'Сообщение'
+      ? copy.message
       : placeholder;
   return (
     <View style={styles.area}>
@@ -66,7 +69,7 @@ export function Composer({
         {onAttach && !blocked && !editing && (
           <IconButton
             icon={Plus}
-            label="Добавить вложение"
+            label={copy.attach}
             color={c.muted}
             onPress={onAttach}
           />
@@ -74,7 +77,7 @@ export function Composer({
         <TextInput
           testID={mode === 'native' ? 'direct-composer' : 'preview-composer'}
           accessibilityLabel={
-            mode === 'demo' ? 'Текст демо-сообщения' : 'Текст сообщения'
+            mode === 'demo' ? copy.demoInput : copy.input
           }
           value={value}
           onChangeText={onChange}
@@ -101,10 +104,10 @@ export function Composer({
           accessibilityRole="button"
           accessibilityLabel={
             editing
-              ? 'Сохранить изменения'
+              ? copy.save
               : mode === 'demo'
-                ? 'Отправить демо-сообщение'
-                : 'Отправить сообщение'
+                ? copy.demoSend
+                : copy.send
           }
           accessibilityState={{ disabled, busy: pending }}
           style={({ pressed }) => [
@@ -120,8 +123,8 @@ export function Composer({
       </View>
       <Text style={[styles.note, { color: c.muted }]}>
         {mode === 'demo'
-          ? 'Демо · сообщения остаются на этом устройстве'
-          : 'Личные сообщения · Veil'}
+          ? copy.demoNote
+          : copy.nativeNote}
       </Text>
     </View>
   );

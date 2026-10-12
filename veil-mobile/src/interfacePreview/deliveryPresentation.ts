@@ -1,3 +1,5 @@
+import type { Locale } from './localization';
+import { messageTranslations } from './productCopy';
 import type {
   TimelineMessage as DemoMessage,
   Delivery,
@@ -5,16 +7,17 @@ import type {
 import { canGroup } from './messageGrouping';
 
 /** MobileDirectMessageDelivery exposes sent, never delivered/read (veil-ffi). */
-export function deliveryLabel(delivery?: Delivery): string {
+export function deliveryLabel(delivery?: Delivery, locale: Locale = 'ru'): string {
+  const copy = messageTranslations[locale];
   switch (delivery) {
     case 'accepted':
-      return 'Отправлено';
+      return copy.sent;
     case 'queued':
-      return 'В очереди';
+      return copy.queued;
     case 'failed':
-      return 'Не отправлено';
+      return copy.failed;
     case 'unknown':
-      return 'Подтверждение неизвестно';
+      return copy.unknown;
     default:
       return '';
   }

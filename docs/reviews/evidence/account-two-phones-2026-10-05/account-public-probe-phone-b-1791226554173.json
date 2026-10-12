@@ -1,0 +1,8024 @@
+{
+  "at": "2026-10-05T18:55:17.223Z",
+  "device": "phone-b",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "talkBackRequested": true,
+  "privateContentRecorded": false,
+  "trainingTookForeground": true,
+  "talkBackBound": true,
+  "touchExploration": true,
+  "records": [
+    {
+      "op": "unlockIfNeeded",
+      "ordinaryNativeAction": "Открыть локальный аккаунт",
+      "publicNodes": [
+        {
+          "label": "Подключение",
+          "class": "android.view.View",
+          "bounds": "[90,214][1350,293]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Проверяем диалоги",
+          "class": "android.view.View",
+          "bounds": "[90,1521][1350,1653]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Загружаем подтверждённый список диалогов в зашифрованное локальное хранилище.",
+          "class": "android.widget.TextView",
+          "bounds": "[90,1713][1350,1879]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Привязка аккаунта подтверждена",
+          "class": "android.widget.TextView",
+          "bounds": "[336,1969][1104,2035]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ожидаем проверку диалогов",
+          "class": "android.widget.TextView",
+          "bounds": "[314,2296][1125,2386]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "continueIfNeeded",
+      "notNeeded": true,
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Раскрыть свой профиль",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Раскрыть свой профиль",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964619
+          ]
+        },
+        {
+          "label": "Ваш профиль",
+          "class": "android.view.View",
+          "bounds": "[79,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Текущий аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1648][1370,1753]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1753][1370,1821]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Имя и аватар — контекст. Проверка ключей собеседника доступна в его профиле; этот экран не подтверждает собственную личность.",
+          "class": "android.widget.TextView",
+          "bounds": "[252,2234][1310,2582]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "missing",
+      "label": "Поиск чатов",
+      "verified": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964622
+          ]
+        },
+        {
+          "label": "Ваш профиль",
+          "class": "android.view.View",
+          "bounds": "[79,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Текущий аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1648][1370,1753]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1753][1370,1821]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Имя и аватар — контекст. Проверка ключей собеседника доступна в его профиле; этот экран не подтверждает собственную личность.",
+          "class": "android.widget.TextView",
+          "bounds": "[252,2234][1310,2582]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Настройки",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964625
+          ]
+        },
+        {
+          "label": "Ваш профиль",
+          "class": "android.view.View",
+          "bounds": "[79,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Текущий аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1648][1370,1753]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[365,1753][1370,1821]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Имя и аватар — контекст. Проверка ключей собеседника доступна в его профиле; этот экран не подтверждает собственную личность.",
+          "class": "android.widget.TextView",
+          "bounds": "[252,2234][1310,2582]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Настройки",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964630
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление. Идентичность и защищённое восстановление",
+          "class": "android.widget.Button",
+          "bounds": "[98,1205][1343,1465]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства. Этот телефон и доступ других устройств",
+          "class": "android.widget.Button",
+          "bounds": "[98,1465][1343,1727]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность. Блокировка, защита экрана и доверие",
+          "class": "android.widget.Button",
+          "bounds": "[98,1727][1343,2072]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления. Доступные настройки уведомлений",
+          "class": "android.widget.Button",
+          "bounds": "[98,2072][1343,2334]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид. Тема, подложка и движение",
+          "class": "android.widget.Button",
+          "bounds": "[98,2334][1343,2596]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение. Адрес сервера и состояние связи",
+          "class": "android.widget.Button",
+          "bounds": "[98,2596][1343,2858]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище. Локальные зашифрованные данные",
+          "class": "android.widget.Button",
+          "bounds": "[98,2858][1343,3116]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Внешний вид",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964632
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление. Идентичность и защищённое восстановление",
+          "class": "android.widget.Button",
+          "bounds": "[98,1205][1343,1465]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства. Этот телефон и доступ других устройств",
+          "class": "android.widget.Button",
+          "bounds": "[98,1465][1343,1727]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность. Блокировка, защита экрана и доверие",
+          "class": "android.widget.Button",
+          "bounds": "[98,1727][1343,2072]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления. Доступные настройки уведомлений",
+          "class": "android.widget.Button",
+          "bounds": "[98,2072][1343,2334]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид. Тема, подложка и движение",
+          "class": "android.widget.Button",
+          "bounds": "[98,2334][1343,2596]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение. Адрес сервера и состояние связи",
+          "class": "android.widget.Button",
+          "bounds": "[98,2596][1343,2858]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище. Локальные зашифрованные данные",
+          "class": "android.widget.Button",
+          "bounds": "[98,2858][1343,3116]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Внешний вид",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964636
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.RadioButton",
+          "bounds": "[57,1341][412,1522]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": true,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.TextView",
+          "bounds": "[128,1389][340,1472]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "English",
+          "class": "android.widget.RadioButton",
+          "bounds": "[442,1341][771,1522]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "English",
+          "class": "android.widget.TextView",
+          "bounds": "[513,1389][700,1472]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1566][1384,1671]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1671][1384,1743]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "ЦВЕТОВАЯ СХЕМА",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1833][1384,1893]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Veil",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2001][1336,2084]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Midnight",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2241][1336,2324]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ocean",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2481][1231,2564]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Forest",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2721][1336,2804]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "OLED",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2961][1336,3044]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "English",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964638
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.RadioButton",
+          "bounds": "[57,1341][412,1522]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": true,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.TextView",
+          "bounds": "[128,1389][340,1472]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "English",
+          "class": "android.widget.RadioButton",
+          "bounds": "[442,1341][771,1522]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "English",
+          "class": "android.widget.TextView",
+          "bounds": "[513,1389][700,1472]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1566][1384,1671]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1671][1384,1743]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "ЦВЕТОВАЯ СХЕМА",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1833][1384,1893]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Veil",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2001][1336,2084]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Midnight",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2241][1336,2324]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ocean",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2481][1231,2564]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Forest",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2721][1336,2804]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "OLED",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2961][1336,3044]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Назад к настройкам профиля",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964640
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.RadioButton",
+          "bounds": "[57,1341][412,1522]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": true,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Русский",
+          "class": "android.widget.TextView",
+          "bounds": "[128,1389][340,1472]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "English",
+          "class": "android.widget.RadioButton",
+          "bounds": "[442,1341][771,1522]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "English",
+          "class": "android.widget.TextView",
+          "bounds": "[513,1389][700,1472]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1566][1384,1671]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки этого устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1671][1384,1743]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "ЦВЕТОВАЯ СХЕМА",
+          "class": "android.widget.TextView",
+          "bounds": "[56,1833][1384,1893]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Veil",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2001][1336,2084]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Midnight",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2241][1336,2324]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ocean",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2481][1231,2564]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Forest",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2721][1336,2804]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "OLED",
+          "class": "android.widget.TextView",
+          "bounds": "[312,2961][1336,3044]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Назад к настройкам профиля",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964643
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление. Идентичность и защищённое восстановление",
+          "class": "android.widget.Button",
+          "bounds": "[98,1205][1343,1465]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства. Этот телефон и доступ других устройств",
+          "class": "android.widget.Button",
+          "bounds": "[98,1465][1343,1727]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность. Блокировка, защита экрана и доверие",
+          "class": "android.widget.Button",
+          "bounds": "[98,1727][1343,2072]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления. Доступные настройки уведомлений",
+          "class": "android.widget.Button",
+          "bounds": "[98,2072][1343,2334]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид. Тема, подложка и движение",
+          "class": "android.widget.Button",
+          "bounds": "[98,2334][1343,2596]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение. Адрес сервера и состояние связи",
+          "class": "android.widget.Button",
+          "bounds": "[98,2596][1343,2858]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище. Локальные зашифрованные данные",
+          "class": "android.widget.Button",
+          "bounds": "[98,2858][1343,3116]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Устройства",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964645
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление. Идентичность и защищённое восстановление",
+          "class": "android.widget.Button",
+          "bounds": "[98,1205][1343,1465]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства. Этот телефон и доступ других устройств",
+          "class": "android.widget.Button",
+          "bounds": "[98,1465][1343,1727]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность. Блокировка, защита экрана и доверие",
+          "class": "android.widget.Button",
+          "bounds": "[98,1727][1343,2072]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления. Доступные настройки уведомлений",
+          "class": "android.widget.Button",
+          "bounds": "[98,2072][1343,2334]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид. Тема, подложка и движение",
+          "class": "android.widget.Button",
+          "bounds": "[98,2334][1343,2596]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение. Адрес сервера и состояние связи",
+          "class": "android.widget.Button",
+          "bounds": "[98,2596][1343,2858]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище. Локальные зашифрованные данные",
+          "class": "android.widget.Button",
+          "bounds": "[98,2858][1343,3116]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Устройства",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964649
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Это устройство",
+          "class": "android.view.View",
+          "bounds": "[97,1204][1342,1276]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Телефон Android",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1348][1126,1431]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Активен",
+          "class": "android.widget.TextView",
+          "bounds": "[1171,1353][1343,1425]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Перезапуск приложения",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1526][726,1692]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "После перезапуска Veil откройте защищённую сессию снова.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1707][726,1923]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Повторное открытие аккаунта",
+          "class": "android.widget.TextView",
+          "bounds": "[770,1652][1344,1796]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Управление устройствами",
+          "class": "android.view.View",
+          "bounds": "[97,2110][1342,2182]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Добавить устройство",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2250][939,2333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Для привязки потребуется отдельный защищённый native-контракт.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2348][939,2492]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2335][1343,2407]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Просмотр и отзыв доступа",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2587][939,2670]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2592][1343,2664]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Привязка устройства не должна передавать recovery-фразу или корневую идентичность через QR.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2732][1342,2876]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Назад к настройкам профиля",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964651
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Это устройство",
+          "class": "android.view.View",
+          "bounds": "[97,1204][1342,1276]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Телефон Android",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1348][1126,1431]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Активен",
+          "class": "android.widget.TextView",
+          "bounds": "[1171,1353][1343,1425]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Перезапуск приложения",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1526][726,1692]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "После перезапуска Veil откройте защищённую сессию снова.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,1707][726,1923]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Повторное открытие аккаунта",
+          "class": "android.widget.TextView",
+          "bounds": "[770,1652][1344,1796]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Управление устройствами",
+          "class": "android.view.View",
+          "bounds": "[97,2110][1342,2182]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Добавить устройство",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2250][939,2333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Для привязки потребуется отдельный защищённый native-контракт.",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2348][939,2492]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2335][1343,2407]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Просмотр и отзыв доступа",
+          "class": "android.widget.TextView",
+          "bounds": "[98,2587][939,2670]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Пока недоступно",
+          "class": "android.widget.TextView",
+          "bounds": "[984,2592][1343,2664]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Привязка устройства не должна передавать recovery-фразу или корневую идентичность через QR.",
+          "class": "android.widget.TextView",
+          "bounds": "[97,2732][1342,2876]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Назад к настройкам профиля",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964654
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление. Идентичность и защищённое восстановление",
+          "class": "android.widget.Button",
+          "bounds": "[98,1205][1343,1465]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства. Этот телефон и доступ других устройств",
+          "class": "android.widget.Button",
+          "bounds": "[98,1465][1343,1727]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность. Блокировка, защита экрана и доверие",
+          "class": "android.widget.Button",
+          "bounds": "[98,1727][1343,2072]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления. Доступные настройки уведомлений",
+          "class": "android.widget.Button",
+          "bounds": "[98,2072][1343,2334]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид. Тема, подложка и движение",
+          "class": "android.widget.Button",
+          "bounds": "[98,2334][1343,2596]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение. Адрес сервера и состояние связи",
+          "class": "android.widget.Button",
+          "bounds": "[98,2596][1343,2858]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище. Локальные зашифрованные данные",
+          "class": "android.widget.Button",
+          "bounds": "[98,2858][1343,3116]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Закрыть свой профиль",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Закрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[4,569][1436,749]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342,
+            1056964661
+          ]
+        },
+        {
+          "label": "Назад к настройкам профиля",
+          "class": "android.widget.Button",
+          "bounds": "[79,749][259,929]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки приложения",
+          "class": "android.view.View",
+          "bounds": "[259,786][1408,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.view.View",
+          "bounds": "[79,929][303,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Профиль",
+          "class": "android.widget.TextView",
+          "bounds": "[79,973][303,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.view.View",
+          "bounds": "[378,929][643,1109]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Настройки",
+          "class": "android.widget.TextView",
+          "bounds": "[378,973][643,1056]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление. Идентичность и защищённое восстановление",
+          "class": "android.widget.Button",
+          "bounds": "[98,1205][1343,1465]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Аккаунт и восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1250][1224,1333]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Идентичность и защищённое восстановление",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1348][1224,1420]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства. Этот телефон и доступ других устройств",
+          "class": "android.widget.Button",
+          "bounds": "[98,1465][1343,1727]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Устройства",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1512][1224,1595]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Этот телефон и доступ других устройств",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1610][1224,1682]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность. Блокировка, защита экрана и доверие",
+          "class": "android.widget.Button",
+          "bounds": "[98,1727][1343,2072]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Конфиденциальность и безопасность",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1774][1224,1940]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Блокировка, защита экрана и доверие",
+          "class": "android.widget.TextView",
+          "bounds": "[282,1955][1224,2027]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления. Доступные настройки уведомлений",
+          "class": "android.widget.Button",
+          "bounds": "[98,2072][1343,2334]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Уведомления",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2119][1224,2202]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Доступные настройки уведомлений",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2217][1224,2289]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид. Тема, подложка и движение",
+          "class": "android.widget.Button",
+          "bounds": "[98,2334][1343,2596]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Внешний вид",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2381][1224,2464]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Тема, подложка и движение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2479][1224,2551]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение. Адрес сервера и состояние связи",
+          "class": "android.widget.Button",
+          "bounds": "[98,2596][1343,2858]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Node и соединение",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2643][1224,2726]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Адрес сервера и состояние связи",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2741][1224,2813]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище. Локальные зашифрованные данные",
+          "class": "android.widget.Button",
+          "bounds": "[98,2858][1343,3116]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Хранилище",
+          "class": "android.widget.TextView",
+          "bounds": "[282,2905][1224,2988]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Локальные зашифрованные данные",
+          "class": "android.widget.TextView",
+          "bounds": "[282,3003][1224,3075]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Закрыть свой профиль",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "state",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Найти контакт",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Найти контакт",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            32,
+            64,
+            2097152,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": false,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1824][901,1907]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1952][1227,2024]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Точное имя пользователя",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            32,
+            128,
+            2097152,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": false,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1824][901,1907]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1952][1227,2024]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "focus",
+      "label": "Назад",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Назад",
+          "class": "android.widget.Button",
+          "bounds": "[50,220][230,400]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Новый личный чат",
+          "class": "android.view.View",
+          "bounds": "[252,221][1392,326]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя на текущем Node",
+          "class": "android.widget.TextView",
+          "bounds": "[252,326][1392,398]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Точное имя пользователя",
+          "class": "android.widget.EditText",
+          "bounds": "[75,493][1185,673]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            32,
+            64,
+            2097152,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти пользователя",
+          "class": "android.widget.Button",
+          "bounds": "[1186,494][1366,674]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": false,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите точный username. Имя не подтверждает личность — ключи проверяются отдельно.",
+          "class": "android.widget.TextView",
+          "bounds": "[72,722][1370,866]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Кого найдём?",
+          "class": "android.view.View",
+          "bounds": "[540,1824][901,1907]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Введите username собеседника на этом сервере.",
+          "class": "android.widget.TextView",
+          "bounds": "[214,1952][1227,2024]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "click",
+      "label": "Назад",
+      "accepted": true,
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    },
+    {
+      "op": "state",
+      "publicNodes": [
+        {
+          "label": "Раскрыть свой профиль",
+          "class": "android.widget.Button",
+          "bounds": "[79,2824][1361,3041]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Ваш аккаунт",
+          "class": "android.widget.TextView",
+          "bounds": "[319,2942][1219,3010]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.view.View",
+          "bounds": "[46,198][226,378]",
+          "focused": true,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": true,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            128,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Сообщения",
+          "class": "android.widget.TextView",
+          "bounds": "[327,213][1040,318]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Поиск чатов",
+          "class": "android.widget.Button",
+          "bounds": "[1040,176][1220,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "Найти контакт",
+          "class": "android.widget.Button",
+          "bounds": "[1220,176][1400,356]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": true,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            1,
+            4,
+            8,
+            16,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,534][1365,606]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        },
+        {
+          "label": "История откроется после выбора чата",
+          "class": "android.widget.TextView",
+          "bounds": "[531,819][1365,891]",
+          "focused": false,
+          "inputFocused": false,
+          "enabled": true,
+          "clickable": false,
+          "selected": false,
+          "checked": false,
+          "actions": [
+            4,
+            8,
+            64,
+            256,
+            512,
+            131072,
+            16908342
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "passed",
+  "settingsRestored": true
+}

@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-05T18:50:03.603Z",
+  "device": "phone-b",
+  "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+  "talkBackRequested": true,
+  "privateContentRecorded": false,
+  "talkBackBound": false,
+  "touchExploration": false,
+  "records": [],
+  "status": "failed",
+  "publicFailure": "IllegalStateException: Public account foreground unavailable",
+  "settingsRestored": true
+}

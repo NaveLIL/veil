@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-05T19:38:52.170Z",
+  "category": "DEMO ONLY / VERIFIED ON DEVICE",
+  "syntheticFixtureDataOnly": true,
+  "talkBackBound": true,
+  "touchExploration": true,
+  "acceptedTalkBackOperations": 18,
+  "completedBaselineOperations": 20,
+  "baselineCaptures": 8,
+  "sourceReceipts": [
+    "design12-product-first-talkback-links.json",
+    "design12-product-first-baselines.json"
+  ],
+  "status": "passed"
+}

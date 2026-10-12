@@ -1,0 +1,173 @@
+{
+  "schema": "veil.approved-onboarding.device-evidence.v1",
+  "at": "2026-10-05T18:15:39.028Z",
+  "sourceSnapshotSha256": "ffb0f6db3cba0776b721b8a7dd06ba554501f6e88c61e2978fa294ffe56f5a45",
+  "artifacts": [
+    {
+      "mode": "account",
+      "package": "io.veil.mobile.tester",
+      "file": "Veil-Tester-approved-onboarding.apk",
+      "sha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+      "bytes": 98256638,
+      "installedOnAuthorizedDevice": true,
+      "installedSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a"
+    },
+    {
+      "mode": "design",
+      "package": "io.veil.mobile.designpreview",
+      "file": "Veil-Design-approved-onboarding.apk",
+      "sha256": "2d4f51f63ab902b179e3f85c596120e6b616bc5952bc38188fa4562876341652",
+      "bytes": 39575286,
+      "installedOnAuthorizedDevice": true,
+      "installedSha256": "2d4f51f63ab902b179e3f85c596120e6b616bc5952bc38188fa4562876341652"
+    }
+  ],
+  "model": "SM-S911B",
+  "android": 16,
+  "account": [
+    {
+      "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+      "at": "2026-10-05T18:10:06.211Z",
+      "mode": "cold",
+      "launch": "Starting: Intent { cmp=io.veil.mobile.tester/io.veil.mobile.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: io.veil.mobile.tester/io.veil.mobile.MainActivity\r\nTotalTime: 413\r\nWaitTime: 416\r\nComplete\r\n",
+      "state": {
+        "at": "2026-10-05T18:10:06.193Z",
+        "package": "io.veil.mobile.tester",
+        "publicStates": [
+          "Локальный аккаунт заблокирован",
+          "Возвращение в Veil",
+          "Открыть локальный аккаунт"
+        ],
+        "quoteVisible": false,
+        "canContinue": false,
+        "directoryVisible": false,
+        "publicCodes": [],
+        "privateContentRecorded": false
+      }
+    },
+    {
+      "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+      "at": "2026-10-05T18:10:24.876Z",
+      "mode": "unlock",
+      "state": {
+        "action": "unlock",
+        "nativeGatePreserved": true
+      }
+    },
+    {
+      "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+      "at": "2026-10-05T18:10:47.818Z",
+      "mode": "directory",
+      "state": {
+        "at": "2026-10-05T18:10:47.808Z",
+        "package": "io.veil.mobile.tester",
+        "publicStates": [
+          "Сообщения"
+        ],
+        "quoteVisible": false,
+        "canContinue": false,
+        "directoryVisible": true,
+        "publicCodes": [],
+        "privateContentRecorded": false
+      }
+    },
+    {
+      "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+      "at": "2026-10-05T18:15:20.277Z",
+      "mode": "return",
+      "launch": "Starting: Intent { cmp=io.veil.mobile.tester/io.veil.mobile.MainActivity }\r\nWarning: Activity not started, intent has been delivered to currently running top-most instance.\r\nStatus: ok\r\nLaunchState: UNKNOWN (0)\r\nActivity: io.veil.mobile.tester/io.veil.mobile.MainActivity\r\nTotalTime: 0\r\nWaitTime: 13\r\nComplete\r\n",
+      "state": {
+        "at": "2026-10-05T18:15:20.251Z",
+        "package": "io.veil.mobile.tester",
+        "publicStates": [
+          "Возвращение в Veil",
+          "Открыть локальный аккаунт"
+        ],
+        "quoteVisible": false,
+        "canContinue": false,
+        "directoryVisible": false,
+        "publicCodes": [],
+        "privateContentRecorded": false
+      }
+    },
+    {
+      "artifactSha256": "ccf11cabcc0149c269bd51b1a9a646a8a666215f8b237525a3686b47fcc1f22a",
+      "at": "2026-10-05T18:15:38.857Z",
+      "mode": "returned-directory",
+      "state": {
+        "at": "2026-10-05T18:15:38.846Z",
+        "package": "io.veil.mobile.tester",
+        "publicStates": [
+          "Сообщения"
+        ],
+        "quoteVisible": false,
+        "canContinue": false,
+        "directoryVisible": true,
+        "publicCodes": [],
+        "privateContentRecorded": false
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "kind": "100",
+      "fontScale": "1.0",
+      "completed": true
+    },
+    {
+      "kind": "130",
+      "fontScale": "1.3",
+      "completed": true
+    },
+    {
+      "kind": "150",
+      "fontScale": "1.5",
+      "completed": true
+    },
+    {
+      "kind": "200",
+      "fontScale": "2.0",
+      "completed": true
+    },
+    {
+      "kind": "talkback",
+      "fontScale": "1.0",
+      "completed": true,
+      "talkBackBound": true
+    },
+    {
+      "kind": "reduce",
+      "fontScale": "1.0",
+      "completed": true
+    }
+  ],
+  "fontSettingsRestored": "1.0",
+  "motionSettingsRestored": {
+    "animator_duration_scale": "1.0",
+    "transition_animation_scale": "1.0",
+    "window_animation_scale": "1.0"
+  },
+  "nativeTests": [
+    {
+      "variant": "testDebugUnitTest",
+      "suites": 9,
+      "tests": 95,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "variant": "testReleaseUnitTest",
+      "suites": 9,
+      "tests": 95,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "limits": [
+    "Public fixture TalkBack focus/actions were checked with the real bound service, not a full human spoken-navigation audit.",
+    "Native protected registration/restoration was not exercised over the retained enrolled account.",
+    "No new desktop/mobile Direct exchange, frame-performance or multi-device claim."
+  ]
+}
