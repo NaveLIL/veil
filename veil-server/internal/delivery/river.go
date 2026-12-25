@@ -110,7 +110,7 @@ func (*Worker) NextRetry(job *river.Job[MessageRef]) time.Time {
 // Production adoption must join the deployment migrator's shared coordination.
 func MigrateExperiment(ctx context.Context, pool *pgxpool.Pool) error {
 	if pool == nil || pool.Config().MaxConns < 2 {
-		return errors.New("River migration requires at least two pool connections")
+		return errors.New("migrating River requires at least two pool connections")
 	}
 	ctx, cancel := context.WithTimeout(ctx, time.Minute)
 	defer cancel()
@@ -142,7 +142,7 @@ func MigrateExperiment(ctx context.Context, pool *pgxpool.Pool) error {
 		return err
 	}
 	if !validation.OK {
-		return errors.New("River schema validation failed")
+		return errors.New("failed to validate River schema")
 	}
 	return lock.Commit(ctx)
 }

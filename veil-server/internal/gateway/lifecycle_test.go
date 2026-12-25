@@ -74,7 +74,7 @@ func TestShutdownJoinsBlockedHandshakeAndRun(t *testing.T) {
 	started := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !h.admitSession() {
-			http.Error(w, "stopping", 503)
+			http.Error(w, "stopping", http.StatusServiceUnavailable)
 			return
 		}
 		defer h.sessions.Done()
