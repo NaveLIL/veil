@@ -84,11 +84,11 @@ x86_64 и её проверке приведены в [отчёте для macOS
 
 ## Проверка сборки
 
-[Публичные сборки](https://github.com/NaveLIL/veil/releases) привязаны к тегам.
-Сверьте платформу и имя файла с выпуском. Для Desktop найдите соответствующую
-строку в `SHA256SUMS`. Для Android проверьте список файлов конкретного выпуска
-и назначение APK. Демонстрационный интерфейс и клиент с доступом к аккаунту
-публикуются отдельно.
+### Desktop
+
+В [выпуске Desktop](https://github.com/NaveLIL/veil/releases) выберите пакет
+для своей платформы. Сверьте имя файла и найдите соответствующую строку
+в `SHA256SUMS` из того же выпуска.
 
 ~~~powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\Veil-windows-x64-setup.exe
@@ -111,6 +111,21 @@ Get-AuthenticodeSignature -LiteralPath .\Veil-windows-x64-setup.exe
 останавливается. Для обязательной подписи предусмотрен
 `VEIL_REQUIRE_WINDOWS_SIGNING=true`. Порядок публикации и смены активного
 манифеста описан в [инструкции оператора](../deploy/README.md).
+
+### Android
+
+В выпуск Desktop файл APK не входит. Для Android важно различать три источника.
+
+- [Тестовый выпуск Mobile 12.1](https://github.com/NaveLIL/veil/releases/tag/mobile-test-20261005-12-1)
+  содержит два APK, `build-manifest.json` и `SHA256SUMS.txt`. В этой версии
+  Design показывает интерфейс, а Account Tester работает с аккаунтом.
+  Сравните хеш выбранного файла со строкой из этого же выпуска.
+- [Сборка для внутренних тестов](../.github/workflows/mobile-tester.yml)
+  проверяет сертификат, версию и коммит. Участники с доступом к запуску
+  могут скачать `app-internalTester.apk` и `veil-android-tester-evidence.json`
+  из раздела Artifacts в GitHub Actions в течение 14 дней.
+- [Обычная проверка Android](../.github/workflows/mobile.yml) собирает
+  отладочный APK для проверки сборки. У него другой тип подписи.
 
 ## За пределами локального компьютера
 
