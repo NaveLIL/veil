@@ -2,7 +2,7 @@ name: Rust CI
 
 on:
   push:
-    branches: [master, main, "ds/beta-all-2026-07-21"]
+    branches: [master, main, "ds/beta-all-2026-07-21", "ce/mobile-design12-20261005"]
     paths:
       - "veil-crypto/**"
       - "veil-store/**"
