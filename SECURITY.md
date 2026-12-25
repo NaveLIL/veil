@@ -1,137 +1,107 @@
-# Security Policy / Политика безопасности
+# Безопасность Veil · Security policy
 
-Veil находится в стадии **pre-release**. Проект ещё не проходил независимый
-криптографический или комплексный security-аудит. Открытый исходный код,
-внутренние review-документы и автоматические тесты не являются заменой
-внешнего аудита или гарантией безопасности.
+**[Сообщить приватно · Report privately](https://github.com/NaveLIL/veil/security/advisories/new)**　·　[English](#english)　·　[security.txt](https://veil.erez.pro/.well-known/security.txt)
 
-Veil is **pre-release** software. It has not completed an independent
-cryptographic or comprehensive security audit. Public source code, internal
-review notes, and automated tests are not a substitute for an external audit
-or a security guarantee.
+Если есть риск раскрытия переписки, подмены устройства или обхода прав
+доступа, начните с приватного сообщения. Публичные Issues, обсуждения и PR
+не подходят для деталей неисправленной уязвимости.
 
 ## Русский
 
-### Поддерживаемые версии
-
-| Поверхность | Security-поддержка |
-|---|---|
-| Текущая ветка **master** | Исправления принимаются на основе риска, без SLA |
-| Последний опубликованный Preview, если он есть | Best effort; может потребоваться обновление до новой Preview-сборки |
-| Старые Preview и неофициальные/ручные сборки | Не поддерживаются |
-| Изменённые форки и сторонние Veil Node | Отвечает оператор; общие upstream-уязвимости можно сообщать нам |
-
-У Veil пока нет стабильной поддерживаемой версии. Исправления обычно сначала
-попадают в master. Backport для старых Preview не обещается.
-
 ### Как сообщить об уязвимости
 
-Не создавайте публичный Issue, Discussion или Pull Request с деталями
-неисправленной уязвимости. Предпочтительный канал —
-[приватный GitHub security advisory](https://github.com/NaveLIL/veil/security/advisories/new).
-Если GitHub недоступен, отправьте приватное сообщение на
-**security@erez.pro** с темой **[Veil Security]**. Актуальные машиночитаемые
-контакты опубликованы в
-[security.txt](https://veil.erez.pro/.well-known/security.txt).
+Предпочтительный канал — [приватный отчёт GitHub](https://github.com/NaveLIL/veil/security/advisories/new).
+Если GitHub недоступен, напишите на **security@erez.pro** с темой
+**[Veil Security]**. Почта не гарантирует сквозное шифрование. Начните
+с краткого описания и согласуйте способ передачи чувствительных материалов
+до отправки вложений.
 
-Почта не заявлена как канал со сквозным шифрованием. **Не отправляйте
-чувствительные данные**, включая:
+Для первичной оценки нужны четыре детали.
 
-- recovery phrase, PIN, приватные ключи, токены, cookie и пароли;
-- plaintext сообщений, реальные контактные данные и содержимое аккаунтов;
-- production-базы, дампы памяти и полные несаницированные логи;
-- рабочий exploit против чужого аккаунта или публичного Veil Node.
+- Версии клиента и сервера, платформа и по возможности хеш коммита.
+- Исходные права участника и доступ, который он получает.
+- Шаги воспроизведения на своём узле с вымышленными данными.
+- Ожидаемый результат, фактическое поведение и возможные последствия.
 
-Используйте тестовый Node, синтетические аккаунты и минимальный PoC. Сначала
-опишите находку текстом; если нужен более защищённый способ передачи
-материалов, запросите его до отправки вложений.
+Для ошибок доставки полезно указать, что произошло раньше — смена устройства,
+изменение состава группы или восстановление связи. Замените реальные имена
+и адреса обозначениями `A`, `B`, `node.example`.
 
-Полезно указать:
+**Не отправляйте** фразы восстановления, PIN-коды, закрытые ключи, пароли,
+токены, cookie, тексты переписок, контакты, рабочие базы, дампы памяти,
+полные журналы или готовый код атаки на чужой аккаунт либо публичный узел.
 
-- компонент, платформу, версию Preview и точный Git commit;
-- предполагаемое влияние и модель атакующего;
-- минимальные воспроизводимые шаги или безопасный PoC;
-- ожидаемое и фактическое поведение;
-- очищенные логи, stack trace и возможное исправление, если оно известно.
+### Поддерживаемые версии
+
+| Версия | Поддержка |
+| --- | --- |
+| Текущая ветка `master` | Здесь обычно появляются первые исправления. Приоритет зависит от риска |
+| Последняя опубликованная Preview | Может потребоваться обновление до следующей сборки |
+| Ранние Preview и неофициальные сборки | Не поддерживаются |
+| Сторонние узлы и форки | За установку отвечает оператор. Общие ошибки Veil можно сообщать сюда |
+
+Veil пока не имеет стабильного выпуска и независимого криптографического
+или комплексного аудита. Автоматические проверки и внутренние отчёты
+описывают только проверенные сценарии. Сроки исправления и перенос изменений
+в старые версии не гарантируются.
 
 ### Безопасное исследование
 
-Проверяйте только собственные аккаунты, устройства и инфраструктуру либо
-системы, на тестирование которых у вас есть явное разрешение. Не нарушайте
-приватность, не закрепляйтесь в системе, не изменяйте чужие данные и не
-ухудшайте доступность сервиса. Социальная инженерия, фишинг, DDoS и массовое
-сканирование не являются допустимым способом проверки.
-
-Обычные ошибки доступности тестового сервиса, спам, feature requests и
-проблемы локальной установки без security-влияния следует направлять через
-обычные Issue-шаблоны.
+Используйте свои устройства, аккаунты и инфраструктуру либо получите явное
+разрешение их владельца. Не читайте и не меняйте чужие данные, не сохраняйте
+доступ к системе, не нарушайте работу сервиса. Фишинг, социальная инженерия,
+массовое сканирование и отказ в обслуживании выходят за рамки этой политики.
+Для обычных сбоев, вопросов установки и предложений есть [поддержка](SUPPORT.md).
 
 ### Координация раскрытия
 
-Мы постараемся подтвердить получение, оценить влияние и согласовать дальнейшие
-шаги, но Preview-проект не предоставляет SLA и не обещает вознаграждение.
-Пожалуйста, дайте проекту разумный срок — ориентир до **90 дней** — до
-публичного раскрытия. При активной эксплуатации или высоком риске сроки могут
-быть согласованы отдельно.
+Постараемся подтвердить получение отчёта, оценить риск и согласовать дальнейшие
+действия. Просим оставить время для исправления до публичного раскрытия,
+обычно до **90 дней**. При активной эксплуатации или высоком риске согласуем
+срок отдельно. Гарантированного срока ответа и обещанного вознаграждения нет.
 
 ## English
 
-### Supported versions
-
-| Surface | Security support |
-|---|---|
-| Current **master** branch | Risk-based fixes on a best-effort basis, without an SLA |
-| Latest published Preview, if one exists | Best effort; upgrading to a newer Preview may be required |
-| Old Previews and unofficial/manual builds | Unsupported |
-| Modified forks and third-party Veil Nodes | Operator responsibility; shared upstream flaws are welcome |
-
-Veil does not yet have a stable supported release. Fixes normally land on
-master first, and backports to older Preview builds are not promised.
-
 ### Reporting a vulnerability
 
-Do not open a public Issue, Discussion, or Pull Request containing details of
-an unpatched vulnerability. Prefer a
-[private GitHub security advisory](https://github.com/NaveLIL/veil/security/advisories/new).
+Use [GitHub private vulnerability reporting](https://github.com/NaveLIL/veil/security/advisories/new).
 If GitHub is unavailable, email **security@erez.pro** with the subject
-**[Veil Security]**. The current machine-readable contacts are published in
-[security.txt](https://veil.erez.pro/.well-known/security.txt).
+**[Veil Security]**. Keep unpatched issues out of public issues, discussions
+and pull requests. Email offers no assurance of end-to-end encryption.
+Start with a short description and agree on a suitable channel before sending
+sensitive attachments.
 
-Email is not represented as an end-to-end encrypted reporting channel. **Do
-not send sensitive data**, including:
+Include the client and node versions, platform, commit if known, starting
+privileges, expected and observed behavior, and impact. Describe the smallest
+reproduction using synthetic data on a node you control. For delivery bugs,
+include the order of device, membership and network changes.
 
-- recovery phrases, PINs, private keys, tokens, cookies, or passwords;
-- message plaintext, real contact details, or real account content;
-- production databases, memory dumps, or full unsanitized logs;
-- a working exploit against another person or a public Veil Node.
+Never send recovery phrases, PINs, private keys, credentials, cookies, tokens,
+real messages or contacts, production databases, memory dumps, raw logs
+or working exploits against other accounts or public nodes.
 
-Use a test Node, synthetic accounts, and the smallest safe proof of concept.
-Describe the finding in text first. If sensitive supporting material is truly
-necessary, ask for an appropriate transfer method before sending attachments.
+### Supported versions
 
-Please include:
+Fixes normally land on `master` first. We assess reports against the current
+branch and the latest published preview on a best-effort basis. A new build
+may be required. Old previews and unofficial builds are unsupported. Operators
+maintain their own deployments and forks. Reports of shared upstream defects
+are welcome.
 
-- affected component, platform, Preview version, and exact Git commit;
-- expected impact and attacker model;
-- minimal reproduction steps or a safe proof of concept;
-- expected and actual behavior;
-- sanitized logs, stack traces, and a suggested mitigation if known.
+Veil has no stable release and has not undergone an independent cryptographic
+or comprehensive security audit. There is no SLA or guarantee of backports.
 
 ### Research boundaries
 
-Test only accounts, devices, and infrastructure you own or are explicitly
-authorized to assess. Do not invade privacy, establish persistence, modify
-other users' data, or degrade service availability. Social engineering,
-phishing, denial of service, and broad automated scanning are not acceptable
-testing methods.
-
-Routine Preview outages, spam, feature requests, and local setup problems
-without security impact belong in the regular Issue templates.
+Test only systems, accounts and devices you own or have explicit permission
+to test. Respect privacy and availability. Do not access other people's data,
+modify their accounts, establish persistence, use social engineering or phishing,
+scan at scale or attempt denial of service. See [support](SUPPORT.md#english-summary)
+for routine outages, setup questions and feature requests.
 
 ### Coordinated disclosure
 
-We will make a best-effort attempt to acknowledge the report, assess impact,
-and coordinate next steps, but this Preview project offers no response SLA or
-guaranteed reward. Please allow a reasonable remediation window, normally up
-to **90 days**, before public disclosure. Active exploitation or unusually
-high risk may require a separately coordinated timeline.
+We aim to acknowledge reports, assess impact and agree on next steps.
+Please allow time for remediation, normally up to **90 days**, before public
+disclosure. Active exploitation or high risk may call for a different timeline.
+We cannot guarantee a response time or reward.
