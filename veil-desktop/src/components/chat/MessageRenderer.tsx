@@ -1,4 +1,7 @@
-import { Component, For, Show, createSignal, JSX } from "solid-js";
+import { Component, For, Show, createSignal, createContext, useContext, JSX } from "solid-js";
+import { mentionParts } from "@/lib/roomMentions";
+
+const MentionContext = createContext<(user: string) => string>();
 
 /**
  * SAFE Markdown renderer for chat messages.
@@ -232,8 +235,14 @@ function parseBlocks(text: string, depth = 0): Node[] {
 /* ── Render nodes to JSX ───────────────────────────── */
 const RenderNode: Component<{ node: Node }> = (props) => {
   switch (props.node.type) {
-    case "text":
-      return <>{props.node.value}</>;
+    case "text": {
+      const label = useContext(MentionContext);
+      const value = props.node.value;
+      if (!label || !value.includes("<@")) return <>{value}</>;
+      return <For each={mentionParts(value)}>{(part, i) =>
+        i() % 2 ? <bdi class="veil-mention">{label(part)}</bdi> : part
+      }</For>;
+    }
 
     case "bold":
       return (
@@ -318,6 +327,7 @@ const Spoiler: Component<{ children: Node[] }> = (props) => {
 /* ── Public component ──────────────────────────────── */
 interface MessageRendererProps {
   text: string;
+  mentionLabel?: (user: string) => string;
   class?: string;
   style?: JSX.CSSProperties;
 }
@@ -327,7 +337,9 @@ const MessageRenderer: Component<MessageRendererProps> = (props) => {
 
   return (
     <div class={`md-message ${props.class ?? ""}`} style={props.style}>
-      <For each={nodes()}>{(n) => <RenderNode node={n} />}</For>
+      <MentionContext.Provider value={props.mentionLabel}>
+        <For each={nodes()}>{(n) => <RenderNode node={n} />}</For>
+      </MentionContext.Provider>
     </div>
   );
 };

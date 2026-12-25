@@ -926,6 +926,7 @@ enum SenderKeyDistributionModeV1 {
 struct ValidatedDeviceRosterV1 {
     version: u64,
     commitment: [u8; 32],
+    without_local_account: Option<[u8; 32]>,
     required_capabilities: u64,
     authorized_account_identities: HashSet<[u8; 32]>,
     targets: Vec<DeviceTargetV1>,
@@ -1274,6 +1275,7 @@ pub struct VeilClient {
     test_only_epoch_invalid_after_direct_outbox_enqueue: bool,
     /// Optional local-only full-text index. Index calls are best-effort and never fatal.
     indexer: Option<Arc<Indexer>>,
+    desktop_receipts: bool,
 }
 
 impl VeilClient {
@@ -1363,6 +1365,7 @@ impl VeilClient {
             #[cfg(any(test, feature = "test-utils"))]
             test_only_epoch_invalid_after_direct_outbox_enqueue: false,
             indexer: None,
+            desktop_receipts: false,
         }
     }
 
@@ -1417,6 +1420,7 @@ impl VeilClient {
             #[cfg(any(test, feature = "test-utils"))]
             test_only_epoch_invalid_after_direct_outbox_enqueue: false,
             indexer: None,
+            desktop_receipts: false,
         }
     }
 
@@ -1464,6 +1468,26 @@ impl VeilClient {
     /// Initialize the client with a mnemonic.
     /// Derives identity keys and opens the encrypted local database.
     pub fn init_with_mnemonic(&mut self, mnemonic: &str, db_path: &Path) -> Result<(), String> {
+        self.initialize_account(mnemonic, db_path, false)
+            .map(|_| ())
+    }
+
+    /// Open an optional independent read-only history connection using the
+    /// same derived key, without retaining or exporting the raw key.
+    pub fn init_with_mnemonic_and_history(
+        &mut self,
+        mnemonic: &str,
+        db_path: &Path,
+    ) -> Result<Option<VeilDb>, String> {
+        self.initialize_account(mnemonic, db_path, true)
+    }
+
+    fn initialize_account(
+        &mut self,
+        mnemonic: &str,
+        db_path: &Path,
+        open_history_reader: bool,
+    ) -> Result<Option<VeilDb>, String> {
         if !self.direct_live_storage_uncertain
             && (self.db.is_some()
                 || self.identity.is_some()
@@ -1482,7 +1506,7 @@ impl VeilClient {
             );
         }
         let previous_device_id = self.device_id;
-        let result = self.init_with_mnemonic_inner_v1(mnemonic, db_path);
+        let result = self.init_with_mnemonic_inner_v1(mnemonic, db_path, open_history_reader);
         if result.is_err() {
             // Initialization may fail after loading some SQLCipher-backed
             // secrets and runtime routes. Never expose that partial epoch, and
@@ -1499,7 +1523,8 @@ impl VeilClient {
         &mut self,
         mnemonic: &str,
         db_path: &Path,
-    ) -> Result<(), String> {
+        open_history_reader: bool,
+    ) -> Result<Option<VeilDb>, String> {
         let identity = IdentityKeyPair::from_mnemonic(mnemonic)?;
 
         let db_key = Zeroizing::new(kdf::derive_db_key(mnemonic)?);
@@ -1681,10 +1706,19 @@ impl VeilClient {
         self.direct_live_storage_uncertain = false;
         self.direct_live_stop = None;
         self.direct_ack_expiry_grace_remaining.clear();
-        Ok(())
+        let history = if open_history_reader {
+            VeilDb::open_read_only(db_path, &db_key).ok()
+        } else {
+            None
+        };
+        Ok(history)
     }
 
     /// Get a reference to the DB (if open).
+    pub fn enable_desktop_receipts(&mut self) {
+        self.desktop_receipts = true;
+    }
+
     pub fn db(&self) -> Option<&VeilDb> {
         self.db.as_ref()
     }
@@ -1983,6 +2017,7 @@ impl VeilClient {
         canonical.extend_from_slice(DEVICE_ROSTER_COMMITMENT_DOMAIN);
         canonical.extend_from_slice(conversation_uuid.as_bytes());
         canonical.extend_from_slice(&candidate.required_capabilities.to_be_bytes());
+        let count_offset = canonical.len();
         canonical.extend_from_slice(&(grouped.len() as u32).to_be_bytes());
 
         let mut targets = Vec::new();
@@ -2006,7 +2041,9 @@ impl VeilClient {
         }
         let local_user_id = *local_user_uuid.as_bytes();
 
+        let mut local_span = None;
         for (member_id, devices) in &mut grouped {
+            let start = canonical.len();
             canonical.extend_from_slice(member_id);
             devices.sort_by_key(|entry| entry.device_id);
             canonical.extend_from_slice(&(devices.len() as u32).to_be_bytes());
@@ -2129,6 +2166,9 @@ impl VeilClient {
             if eligible_count == 0 {
                 return Err("ready device roster member has no eligible active device".to_string());
             }
+            if *member_id == local_user_id {
+                local_span = Some(start..canonical.len());
+            }
         }
         if account_keys.len() != grouped.len() {
             return Err("ready device roster member has no device/account binding".to_string());
@@ -2139,12 +2179,24 @@ impl VeilClient {
         if !bool::from(computed.ct_eq(&candidate.roster_commitment)) {
             return Err("device roster commitment does not match canonical contents".to_string());
         }
+        // Only the exact same verified directory minus this entire account
+        // can explain a missed epoch. Never guess from gaps in version numbers.
+        let without_local_account = local_span.filter(|_| grouped.len() > 1).map(|span| {
+            Sha256::new()
+                .chain_update(&canonical[..count_offset])
+                .chain_update(((grouped.len() - 1) as u32).to_be_bytes())
+                .chain_update(&canonical[count_offset + 4..span.start])
+                .chain_update(&canonical[span.end..])
+                .finalize()
+                .into()
+        });
         targets.sort_by_key(|target| target.device_id);
         bindings.sort_by_key(|binding| binding.device_id);
         Ok(PreparedDeviceRosterV1 {
             validated: ValidatedDeviceRosterV1 {
                 version: candidate.roster_version,
                 commitment: candidate.roster_commitment,
+                without_local_account,
                 required_capabilities: candidate.required_capabilities,
                 authorized_account_identities: candidate
                     .devices
@@ -2367,6 +2419,85 @@ impl VeilClient {
         roster_version: u64,
         roster_commitment: [u8; 32],
     ) -> Result<PreparedMembershipEpochV1, String> {
+        self.prepare_membership_successor(
+            predecessor,
+            roster_version,
+            roster_commitment,
+            predecessor.successor_policy.clone(),
+        )
+    }
+
+    /// Compare the freshly authenticated directory with the installed keys.
+    pub fn require_current_circle_roster(
+        &self,
+        id: &str,
+        version: u64,
+        commitment: &[u8; 32],
+        epoch: u64,
+        hash: &[u8; 32],
+    ) -> Result<(), String> {
+        let installed = self.device_rosters.get(id).ok_or("Missing Circle roster")?;
+        if !installed.membership_activated
+            || installed.version != version
+            || &installed.commitment != commitment
+        {
+            return Err("Circle membership needs refresh".into());
+        }
+        self.require_live_membership_context_v1(id, installed, epoch, hash)
+    }
+
+    /// A handoff changes only the next signer. Never sign for a renderer-
+    /// supplied key or a chain other than the one installed in this session.
+    pub fn prepare_circle_handoff(
+        &self,
+        chat: &str,
+        predecessor: &MembershipEpochV1,
+        target: [u8; 16],
+    ) -> Result<PreparedMembershipEpochV1, String> {
+        self.require_direct_conversation_available_v1(chat)?;
+        let roster = self
+            .device_rosters
+            .get(chat)
+            .ok_or("Missing Circle roster")?;
+        if !roster.membership_activated
+            || predecessor.conversation_kind != 1
+            || uuid::Uuid::from_bytes(predecessor.conversation_id).to_string() != chat
+            || predecessor.successor_policy.signers.len() != 1
+            || predecessor.successor_policy.signers[0].account_id == target
+        {
+            return Err("Invalid ownership transfer".into());
+        }
+        self.require_live_membership_context_v1(
+            chat,
+            roster,
+            predecessor.epoch,
+            &predecessor.hash()?,
+        )?;
+        let signing = *roster
+            .account_signing_keys
+            .get(&target)
+            .ok_or("Recipient is not in this verified Circle")?;
+        self.prepare_membership_successor(
+            predecessor,
+            roster.version,
+            roster.commitment,
+            MembershipPolicyV1 {
+                threshold: 1,
+                signers: vec![MembershipPolicySignerV1 {
+                    account_id: target,
+                    account_signing_key: signing,
+                }],
+            },
+        )
+    }
+
+    fn prepare_membership_successor(
+        &self,
+        predecessor: &MembershipEpochV1,
+        roster_version: u64,
+        roster_commitment: [u8; 32],
+        successor_policy: MembershipPolicyV1,
+    ) -> Result<PreparedMembershipEpochV1, String> {
         let canonical_origin = self.authenticated_server_origin_v1()?;
         if predecessor.canonical_origin != canonical_origin
             || predecessor.successor_policy.threshold != 1
@@ -2408,7 +2539,7 @@ impl VeilClient {
             predecessor_hash: predecessor.hash()?,
             roster_version,
             roster_commitment,
-            successor_policy: predecessor.successor_policy.clone(),
+            successor_policy,
             crypto_profile: MEMBERSHIP_CRYPTO_PROFILE_SENDER_KEY_V6,
             crypto_era: MEMBERSHIP_CRYPTO_ERA_V1,
             mutation_nonce,
@@ -2542,6 +2673,16 @@ impl VeilClient {
             || pinned.roster_commitment != roster.commitment
         {
             return Err("persisted membership epoch head changed".to_string());
+        }
+        if let Some(excluded) = roster.without_local_account {
+            self.db
+                .as_ref()
+                .ok_or("SQLCipher database is unavailable")?
+                .remember_excluded_roster_v1(
+                    &candidate.conversation_id,
+                    &self.identity_key()?,
+                    &excluded,
+                )?;
         }
         let had_runtime_head = self
             .membership_epoch_heads
@@ -3923,6 +4064,14 @@ impl VeilClient {
         } else {
             Ok(())
         }
+    }
+
+    fn require_direct_send_allowed(&self, id: &str) -> Result<(), String> {
+        self.require_direct_conversation_available_v1(id)?;
+        if let Some(db) = self.db.as_ref() {
+            db.require_direct_outgoing_allowed(id)?;
+        }
+        Ok(())
     }
 
     fn require_direct_conversation_available_v1(
@@ -5451,10 +5600,11 @@ impl VeilClient {
                 self.pending_outgoing_messages.remove(&sequence);
                 if let Some(indexer) = self.indexer.as_ref() {
                     let _ = indexer.delete(&acknowledged.local_message_id);
-                    if let Some(pending) = pending
-                        .as_ref()
-                        .filter(|pending| !pending.plaintext.is_empty())
-                    {
+                    if let Some(pending) = pending.as_ref().filter(|pending| {
+                        !pending.plaintext.is_empty()
+                            && veil_store::db::messaging::parse_receipt(&pending.plaintext)
+                                .is_none()
+                    }) {
                         let _ = indexer.index_message(
                             server_message_id,
                             &pending.conversation_id,
@@ -5479,6 +5629,9 @@ impl VeilClient {
             )?;
         }
         self.pending_outgoing_messages.remove(&sequence);
+        if veil_store::db::circle::parse_reads(&pending.plaintext).is_some() {
+            return Ok(Some(pending.local_message_id.clone()));
+        }
         if let Some(indexer) = self.indexer.as_ref() {
             let _ = indexer.delete(&pending.local_message_id);
             let _ = indexer.index_message(
@@ -5853,7 +6006,7 @@ impl VeilClient {
         reply_to_id: Option<&str>,
         attachments: Vec<crate::attachments::OutgoingAttachmentV1>,
     ) -> Result<u64, DirectSendErrorV1> {
-        self.require_direct_conversation_available_v1(conversation_id)
+        self.require_direct_send_allowed(conversation_id)
             .map_err(DirectSendErrorV1::rejected)?;
         if plaintext.is_empty() && attachments.is_empty() {
             return Err(DirectSendErrorV1::rejected(
@@ -5943,7 +6096,7 @@ impl VeilClient {
                 }
             }
         }
-        if !plaintext.is_empty() {
+        if !plaintext.is_empty() && veil_store::db::circle::parse_reads(plaintext).is_none() {
             if let Some(indexer) = self.indexer.as_ref() {
                 if let Err(error) = indexer.index_message(
                     &local_message_id,
@@ -6128,7 +6281,7 @@ impl VeilClient {
                 "Direct outbox is full; reconnect and wait for pending sends",
             ));
         }
-        self.require_direct_conversation_available_v1(conversation_id)
+        self.require_direct_send_allowed(conversation_id)
             .map_err(DirectSendErrorV1::rejected)?;
         if !Self::is_canonical_live_uuid_v1(conversation_id) {
             return Err(DirectSendErrorV1::rejected(
@@ -6296,7 +6449,11 @@ impl VeilClient {
         // no failure may roll the ratchet or local row back.
         self.ratchet_sessions
             .insert(peer_identity_key, prepared.candidate);
-        if let Some(indexer) = self.indexer.as_ref() {
+        if let Some(indexer) = self
+            .indexer
+            .as_ref()
+            .filter(|_| veil_store::db::messaging::parse_receipt(plaintext).is_none())
+        {
             let _ = indexer.index_message(
                 &client_message_id,
                 conversation_id,
@@ -6460,6 +6617,16 @@ impl VeilClient {
                 .checked_add(1)
                 .ok_or_else(|| DirectSendErrorV1::storage("Direct replay counter overflow"))?;
             let _decoded = self.validate_pending_direct_outbox_payload_v1(&scope, &pending)?;
+            if self
+                .db
+                .as_ref()
+                .ok_or_else(|| DirectSendErrorV1::storage("missing storage"))?
+                .direct_blocked(&pending.conversation_id)
+                .map_err(DirectSendErrorV1::storage)?
+            {
+                report.next_queue_order = Some(pending.queue_order);
+                continue;
+            }
             if let Some(existing) = self
                 .pending_outgoing_messages
                 .values()
@@ -8056,6 +8223,64 @@ impl VeilClient {
             membership_epoch,
             &membership_epoch_hash,
         )
+    }
+
+    /// History only. A matching exclusion permits omitting an inaccessible
+    /// row, never installing a key, trusting a new author or reading text.
+    pub fn is_excluded_sender_key_history_v1(
+        &self,
+        conversation: &str,
+        sender: &[u8; 32],
+        ciphertext: &[u8],
+        context: &MessageSecurityContextV1,
+    ) -> Result<bool, String> {
+        let MessageSecurityContextV1::SenderKeyV6(context) = context else {
+            return Ok(false);
+        };
+        let roster = self
+            .device_rosters
+            .get(conversation)
+            .ok_or("missing roster")?;
+        if context.target_device_id != self.device_id
+            || context.membership_epoch == 0
+            || context.membership_epoch >= roster.membership_epoch
+            || context.roster_version >= roster.version
+            || context.roster_commitment == roster.commitment
+            || !roster.membership_activated
+        {
+            return Ok(false);
+        }
+        let Some(author) = roster.eligible_devices.get(&context.sender_device_id) else {
+            return Ok(false);
+        };
+        if &author.account_identity_key != sender
+            || author.binding_version != context.sender_binding_version
+            || !self
+                .db
+                .as_ref()
+                .ok_or("SQLCipher database is unavailable")?
+                .is_excluded_membership_epoch_v1(
+                    conversation,
+                    &self.identity_key()?,
+                    context.membership_epoch,
+                    &context.membership_epoch_hash,
+                    context.roster_version,
+                    &context.roster_commitment,
+                )?
+        {
+            return Ok(false);
+        }
+        let envelope = veil_crypto::sender_key::inspect_signed_sender_key_metadata(ciphertext)?;
+        if envelope.sender_identity_key != author.device_identity_key {
+            return Ok(false);
+        }
+        veil_crypto::sender_key::verify_signed_sender_key_envelope(
+            conversation,
+            &author.device_identity_key,
+            &author.device_signing_key,
+            ciphertext,
+        )?;
+        Ok(true)
     }
 
     pub fn inspect_sender_key_message_context_v1(
@@ -10426,11 +10651,84 @@ impl VeilClient {
                     .confirm_peer_session_possession(sender_identity_key)
                     .map_err(DirectHistoryMutationError::storage)?;
             }
-            client
+            let db = client
                 .db
                 .as_ref()
-                .ok_or_else(|| DirectHistoryMutationError::storage("database not initialized"))?
-                .insert_message(
+                .ok_or_else(|| DirectHistoryMutationError::storage("database not initialized"))?;
+            let direct = client.desktop_receipts && !sender_key_mode;
+            if direct
+                && db
+                    .direct_blocked(conversation_id)
+                    .map_err(DirectHistoryMutationError::storage)?
+            {
+                db.discard_blocked_direct(
+                    message_id,
+                    conversation_id,
+                    sender_identity_key,
+                    server_timestamp,
+                )
+                .map_err(DirectHistoryMutationError::storage)?;
+                if let Some(metadata) = remote_metadata {
+                    db.record_remote_message_state(
+                        message_id,
+                        conversation_id,
+                        sender_identity_key,
+                        metadata.revision_ms,
+                        RemoteMessageStateKind::Active,
+                    )
+                    .map_err(DirectHistoryMutationError::storage)?;
+                }
+                return Ok(ClassifiedReceiveResultV1::Duplicate);
+            }
+            if client.desktop_receipts
+                && sender_key_mode
+                && attachments.is_empty()
+                && reply_to_id.is_none()
+            {
+                if let Some(ids) = veil_store::db::circle::parse_reads(&plaintext) {
+                    if db
+                        .is_circle(conversation_id)
+                        .map_err(DirectHistoryMutationError::storage)?
+                    {
+                        db.record_circle_reads(
+                            message_id,
+                            conversation_id,
+                            sender_identity_key,
+                            server_timestamp,
+                            false,
+                            &ids,
+                        )
+                        .map_err(DirectHistoryMutationError::storage)?;
+                        if let Some(metadata) = remote_metadata {
+                            db.record_remote_message_state(
+                                message_id,
+                                conversation_id,
+                                sender_identity_key,
+                                metadata.revision_ms,
+                                RemoteMessageStateKind::Active,
+                            )
+                            .map_err(DirectHistoryMutationError::storage)?;
+                        }
+                        return Ok(ClassifiedReceiveResultV1::Stored { plaintext });
+                    }
+                }
+            }
+            let receipt = if direct && attachments.is_empty() && reply_to_id.is_none() {
+                veil_store::db::messaging::parse_receipt(&plaintext)
+            } else {
+                None
+            };
+            if let Some(frame) = receipt {
+                db.accept_direct_receipt(
+                    message_id,
+                    conversation_id,
+                    sender_identity_key,
+                    server_timestamp,
+                    frame,
+                )
+                .map_err(DirectHistoryMutationError::storage)?;
+            } else {
+                db.insert_message(
                     message_id,
                     conversation_id,
                     sender_identity_key,
@@ -10440,6 +10738,11 @@ impl VeilClient {
                     reply_to_id,
                 )
                 .map_err(DirectHistoryMutationError::storage)?;
+                if direct {
+                    db.queue_delivery(message_id)
+                        .map_err(DirectHistoryMutationError::storage)?;
+                }
+            }
             client
                 .db
                 .as_ref()
@@ -10487,6 +10790,20 @@ impl VeilClient {
         };
 
         if let ReceiveMessageResult::Stored { ref plaintext } = result {
+            if sender_key_mode
+                && self.desktop_receipts
+                && veil_store::db::circle::parse_reads(plaintext).is_some()
+            {
+                return Ok(result);
+            }
+            if self.desktop_receipts
+                && !sender_key_mode
+                && attachments.is_empty()
+                && reply_to_id.is_none()
+                && veil_store::db::messaging::parse_receipt(plaintext).is_some()
+            {
+                return Ok(result);
+            }
             if let Some(ref idx) = self.indexer {
                 let ts = server_timestamp.unwrap_or_else(|| {
                     SystemTime::now()
@@ -10539,6 +10856,16 @@ impl VeilClient {
                     .message_exists(message_id)
                     .map_err(DirectHistoryMutationError::storage)?
             {
+                if self.desktop_receipts
+                    && (db
+                        .direct_blocked(conversation_id)
+                        .map_err(DirectHistoryMutationError::storage)?
+                        || db
+                            .is_receipt(message_id)
+                            .map_err(DirectHistoryMutationError::storage)?)
+                {
+                    return Ok(());
+                }
                 if let Some(reactions) = metadata.reactions {
                     db.replace_message_reactions(message_id, reactions)
                         .map_err(DirectHistoryMutationError::storage)?;
@@ -10784,6 +11111,9 @@ impl VeilClient {
         );
         let mut plaintext = self.resolve_public_classified_mutation_v1(result)?;
         let plaintext = std::mem::take(&mut *plaintext);
+        if plaintext.is_empty() {
+            return Ok(plaintext);
+        }
         if let Some(indexer) = self.indexer.as_ref() {
             let _ = indexer.update_message_body(message_id, &plaintext);
         }
@@ -10879,6 +11209,27 @@ impl VeilClient {
                 .db
                 .as_ref()
                 .ok_or_else(|| DirectHistoryMutationError::storage("database not initialized"))?;
+            if client.desktop_receipts
+                && !sender_key_mode
+                && (db
+                    .direct_blocked(conversation_id)
+                    .map_err(DirectHistoryMutationError::storage)?
+                    || db
+                        .is_receipt(message_id)
+                        .map_err(DirectHistoryMutationError::storage)?)
+            {
+                if let Some(metadata) = remote_metadata {
+                    db.record_remote_message_state(
+                        message_id,
+                        conversation_id,
+                        sender_identity_key,
+                        metadata.revision_ms,
+                        RemoteMessageStateKind::Active,
+                    )
+                    .map_err(DirectHistoryMutationError::storage)?;
+                }
+                return Ok(Zeroizing::new(String::new()));
+            }
             db.update_incoming_message_text_scoped(
                 message_id,
                 conversation_id,
@@ -10955,7 +11306,7 @@ impl VeilClient {
         conversation_id: &str,
         new_text: &str,
     ) -> Result<u64, String> {
-        self.require_direct_conversation_available_v1(conversation_id)?;
+        self.require_direct_send_allowed(conversation_id)?;
         if self.channel_conversations.contains(conversation_id) {
             return Err(
                 "group/channel edits are disabled until an exact device edit protocol exists"
@@ -11047,7 +11398,7 @@ impl VeilClient {
         conversation_id: &str,
         started: bool,
     ) -> Result<(), String> {
-        self.require_direct_conversation_available_v1(conversation_id)?;
+        self.require_direct_send_allowed(conversation_id)?;
         let conn = self.connection.as_ref().ok_or("not connected")?;
         let identity_key = self
             .identity
@@ -11076,7 +11427,7 @@ impl VeilClient {
         emoji: &str,
         add: bool,
     ) -> Result<(), String> {
-        self.require_direct_conversation_available_v1(conversation_id)?;
+        self.require_direct_send_allowed(conversation_id)?;
         let user_id = self.authenticated_user_id()?.to_string();
         let conn = self.connection.as_ref().ok_or("not connected")?;
         let seq = conn.next_seq().await;

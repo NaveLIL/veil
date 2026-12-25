@@ -110,7 +110,9 @@ describe("server-settings Identity Island boundary", () => {
   it("bounds identity role presentation without truncating authorization state", () => {
     expect(source).toContain("boundedIdentityRoles(source)");
     expect(source).toContain("new Set(boundedIdentityRoles(m.roleIds))");
-    expect(source).toContain("<For each={assignableIdentityRoles()}>");
+    expect(source).toContain("identityPresentationRoles().filter((role) => !role.isDefault)");
+    expect(source).toContain("<For each={assignableIdentityRoles().filter(r => access().assign(m, r))}>");
+    expect(source).toContain("!access().assign(m, r)");
     expect(source).toContain("Manage remaining roles in the Roles tab.");
     expect(source).toContain("<For each={roles()}>");
   });

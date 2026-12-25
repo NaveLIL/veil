@@ -7,11 +7,12 @@
 //! and unsupported.
 
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(test)]
+use std::path::PathBuf;
 
 use bytes::Bytes;
 use futures_util::TryStreamExt;
-use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
@@ -149,6 +150,18 @@ pub trait TransferControl {
     }
 
     fn on_progress(&mut self, _progress: TransferProgress) {}
+
+    /// False while the caller is re-authenticating the same account.
+    fn is_ready(&self) -> bool {
+        true
+    }
+
+    fn on_retry(&mut self, _attempt: usize) {}
+
+    /// Last stoppable point before committing a local destination.
+    fn begin_commit(&mut self) -> bool {
+        !self.is_cancelled()
+    }
 }
 
 impl TransferControl for () {}
@@ -428,6 +441,25 @@ pub async fn prepare_streaming_upload_with_control<C: TransferControl + ?Sized>(
     ensure_not_cancelled(control)?;
     let file = File::open(source).await?;
     let plaintext_size = file.metadata().await?.len();
+    prepare_streaming_reader(key, BufReader::new(file), plaintext_size, control).await
+}
+
+/// Voice recordings and forwarded media never need plaintext staging files.
+pub async fn prepare_streaming_bytes<C: TransferControl + ?Sized>(
+    key: &[u8; 32],
+    source: &[u8],
+    control: &mut C,
+) -> Result<StreamingUploadPlan, StreamingError> {
+    prepare_streaming_reader(key, source, source.len() as u64, control).await
+}
+
+async fn prepare_streaming_reader<R: AsyncRead + Unpin, C: TransferControl + ?Sized>(
+    key: &[u8; 32],
+    reader: R,
+    plaintext_size: u64,
+    control: &mut C,
+) -> Result<StreamingUploadPlan, StreamingError> {
+    ensure_not_cancelled(control)?;
     let geometry = geometry_for_plaintext(plaintext_size)?;
     let nonce_prefix = random_nonce_prefix();
     let metadata = EncryptedFileMeta {
@@ -437,13 +469,8 @@ pub async fn prepare_streaming_upload_with_control<C: TransferControl + ?Sized>(
         plaintext_size,
         ciphertext_size: geometry.ciphertext_size,
     };
-    let source_chunk_sha256 = collect_source_digests(
-        BufReader::new(file),
-        &geometry,
-        TransferStage::Preparing,
-        control,
-    )
-    .await?;
+    let source_chunk_sha256 =
+        collect_source_digests(reader, &geometry, TransferStage::Preparing, control).await?;
     let key_binding = compute_key_binding(key, &metadata, &source_chunk_sha256);
     Ok(StreamingUploadPlan {
         metadata,
@@ -563,7 +590,91 @@ fn ensure_not_cancelled<C: TransferControl + ?Sized>(control: &C) -> Result<(), 
     }
 }
 
+// One budget per chunk, shared by a failed PATCH and its recovery HEADs.
+// Reset only when a whole chunk has been confirmed or authenticated.
+const RETRY_MS: &[u64] = &[500, 1000, 2000, 4000, 8000, 12000, 16000, 20000, 20000];
+const SESSION_WAIT: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+const CANCEL_CHECK: std::time::Duration = std::time::Duration::from_millis(250);
+
+#[derive(Default)]
+struct RetryBudget(usize);
+
+impl RetryBudget {
+    async fn wait<C: TransferControl + ?Sized>(
+        &mut self,
+        control: &mut C,
+        error: StreamingError,
+    ) -> Result<(), StreamingError> {
+        let Some(&delay) = RETRY_MS.get(self.0) else {
+            return Err(error);
+        };
+        self.0 += 1;
+        ensure_not_cancelled(control)?;
+        control.on_retry(self.0);
+        let deadline = tokio::time::Instant::now() + std::time::Duration::from_millis(delay);
+        while tokio::time::Instant::now() < deadline {
+            tokio::time::sleep_until(deadline.min(tokio::time::Instant::now() + CANCEL_CHECK))
+                .await;
+            ensure_not_cancelled(control)?;
+        }
+        Ok(())
+    }
+}
+
+/// Pause at a chunk boundary during a transport rebind. A lock, account
+/// switch or explicit cancellation takes precedence over waiting.
+pub async fn wait_for_transfer_ready<C: TransferControl + ?Sized>(
+    control: &mut C,
+) -> Result<(), StreamingError> {
+    ensure_not_cancelled(control)?;
+    if control.is_ready() {
+        return Ok(());
+    }
+    control.on_retry(0);
+    let deadline = tokio::time::Instant::now() + SESSION_WAIT;
+    while tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(CANCEL_CHECK).await;
+        ensure_not_cancelled(control)?;
+        if control.is_ready() {
+            return Ok(());
+        }
+    }
+    Err(io::Error::new(
+        io::ErrorKind::TimedOut,
+        "transfer session did not reconnect",
+    )
+    .into())
+}
+
 impl TusClient {
+    async fn confirmed_upload_offset<C: TransferControl + ?Sized>(
+        &self,
+        handle: &TusUploadHandle,
+        size: u64,
+        budget: &mut RetryBudget,
+        control: &mut C,
+    ) -> Result<u64, StreamingError> {
+        loop {
+            wait_for_transfer_ready(control).await?;
+            match self.upload_state(handle).await {
+                Ok(state) if state.length == size => return Ok(state.offset),
+                Ok(state) => {
+                    return Err(StreamingError::UnexpectedUploadLength {
+                        expected: size,
+                        actual: state.length,
+                    })
+                }
+                Err(error)
+                    if error.retryable()
+                        || matches!(error, TusClientError::Status(reqwest::StatusCode::LOCKED)) =>
+                {
+                    budget.wait(control, error.into()).await?
+                }
+                Err(error) => return Err(error.into()),
+            }
+        }
+    }
+
     /// Create a tus resource with the exact ciphertext length fixed by `plan`.
     pub async fn create_streaming_upload(
         &self,
@@ -590,16 +701,53 @@ impl TusClient {
         ensure_not_cancelled(control)?;
         let geometry = plan.validate(key)?;
         verify_source_against_plan(source, plan, &geometry, control).await?;
+        self.upload_checked_reader(
+            handle,
+            key,
+            plan,
+            BufReader::new(File::open(source).await?),
+            control,
+        )
+        .await
+    }
+
+    pub async fn upload_bytes_streaming<C: TransferControl + ?Sized>(
+        &self,
+        handle: &TusUploadHandle,
+        key: &[u8; 32],
+        plan: &StreamingUploadPlan,
+        bytes: &[u8],
+        control: &mut C,
+    ) -> Result<StreamingUploadResult, StreamingError> {
+        let geometry = plan.validate(key)?;
+        if bytes.len() as u64 != geometry.plaintext_size
+            || collect_source_digests(bytes, &geometry, TransferStage::Verifying, control).await?
+                != plan.source_chunk_sha256
+        {
+            return Err(StreamingError::SourceChanged { chunk_index: 0 });
+        }
+        self.upload_checked_reader(handle, key, plan, std::io::Cursor::new(bytes), control)
+            .await
+    }
+
+    async fn upload_checked_reader<
+        R: AsyncRead + tokio::io::AsyncSeek + Unpin,
+        C: TransferControl + ?Sized,
+    >(
+        &self,
+        handle: &TusUploadHandle,
+        key: &[u8; 32],
+        plan: &StreamingUploadPlan,
+        mut file: R,
+        control: &mut C,
+    ) -> Result<StreamingUploadResult, StreamingError> {
+        let geometry = plan.validate(key)?;
         ensure_not_cancelled(control)?;
 
-        let state = self.upload_state(handle).await?;
-        if state.length != geometry.ciphertext_size {
-            return Err(StreamingError::UnexpectedUploadLength {
-                expected: geometry.ciphertext_size,
-                actual: state.length,
-            });
-        }
-        let resumed_from = state.offset;
+        let mut budget = RetryBudget::default();
+        let resumed_from = self
+            .confirmed_upload_offset(handle, geometry.ciphertext_size, &mut budget, control)
+            .await?;
         let mut position = ciphertext_resume_position(&plan.metadata, resumed_from)?;
         control.on_progress(TransferProgress {
             stage: TransferStage::Uploading,
@@ -615,7 +763,6 @@ impl TusClient {
             });
         }
 
-        let mut file = BufReader::new(File::open(source).await?);
         let plaintext_offset = position
             .chunk_index
             .checked_mul(u64::try_from(CHUNK_PLAINTEXT_SIZE).expect("chunk size fits u64"))
@@ -658,14 +805,52 @@ impl TusClient {
                 .ok_or_else(|| {
                     StreamingError::InvalidMetadata("upload offset overflow".to_string())
                 })?;
-            let actual_offset = self.write_chunk(handle, confirmed_offset, payload).await?;
-            if actual_offset != expected_offset || actual_offset > geometry.ciphertext_size {
-                return Err(StreamingError::UnexpectedServerOffset {
-                    expected: expected_offset,
-                    actual: actual_offset,
-                });
+            let mut remaining = payload;
+            while confirmed_offset < expected_offset {
+                wait_for_transfer_ready(control).await?;
+                let next = match self
+                    .write_chunk(handle, confirmed_offset, remaining.clone())
+                    .await
+                {
+                    Ok(actual) if actual == expected_offset => actual,
+                    Ok(actual) => {
+                        return Err(StreamingError::UnexpectedServerOffset {
+                            expected: expected_offset,
+                            actual,
+                        })
+                    }
+                    Err(error)
+                        if error.retryable()
+                            || matches!(
+                                error,
+                                TusClientError::Status(
+                                    reqwest::StatusCode::CONFLICT | reqwest::StatusCode::LOCKED
+                                )
+                            ) =>
+                    {
+                        // The server may already have written any prefix, including
+                        // the whole chunk. Never replay a PATCH without a fresh HEAD.
+                        budget.wait(control, error.into()).await?;
+                        self.confirmed_upload_offset(
+                            handle,
+                            geometry.ciphertext_size,
+                            &mut budget,
+                            control,
+                        )
+                        .await?
+                    }
+                    Err(error) => return Err(error.into()),
+                };
+                if !(confirmed_offset..=expected_offset).contains(&next) {
+                    return Err(StreamingError::UnexpectedServerOffset {
+                        expected: expected_offset,
+                        actual: next,
+                    });
+                }
+                remaining = remaining.slice((next - confirmed_offset) as usize..);
+                confirmed_offset = next;
             }
-            confirmed_offset = actual_offset;
+            budget = RetryBudget::default();
             let plaintext_bytes = plaintext_offset_for_completed_chunk(&geometry, chunk_index)?;
             control.on_progress(TransferProgress {
                 stage: TransferStage::Uploading,
@@ -694,6 +879,80 @@ impl TusClient {
         })
     }
 
+    /// Retain only authenticated ciphertext between attempts. The caller owns
+    /// the private cache file and removes it after completion or cancellation.
+    pub async fn download_to_cache<C: TransferControl + ?Sized>(
+        &self,
+        file_id: &str,
+        key: &[u8; 32],
+        metadata: &EncryptedFileMeta,
+        cache: &Path,
+        control: &mut C,
+    ) -> Result<(), StreamingError> {
+        ensure_not_cancelled(control)?;
+        let geometry = validate_streaming_metadata(metadata)?;
+        let mut file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(cache)
+            .await?;
+        let mut cached = file.metadata().await?.len();
+        let mut remote = CiphertextSource::<tokio::io::Empty>::Remote {
+            client: self,
+            file_id,
+            reader: None,
+        };
+        let mut buffer = vec![0; FULL_CHUNK_CIPHERTEXT_SIZE];
+        let mut offset = 0;
+        for index in 0..geometry.chunk_count {
+            ensure_not_cancelled(control)?;
+            let size = geometry.chunk_ciphertext_size(index)?;
+            let chunk = &mut buffer[..size];
+            let end = offset + size as u64;
+            let last = index + 1 == geometry.chunk_count;
+            let verify = |bytes: &[u8]| {
+                open_chunk(key, &metadata.nonce_prefix, index, last, bytes).map(Zeroizing::new)
+            };
+            // A crash can leave a short or torn final write. Stop trusting
+            // the cache at the first such chunk, even if its length is right.
+            if end <= cached {
+                file.read_exact(chunk).await?;
+                if verify(chunk).is_err() {
+                    file.seek(SeekFrom::Start(offset)).await?;
+                    cached = offset;
+                }
+            }
+            if end > cached {
+                if cached >= offset {
+                    file.set_len(offset).await?;
+                }
+                remote
+                    .read_chunk(offset, geometry.ciphertext_size, chunk, control)
+                    .await?;
+                ensure_not_cancelled(control)?;
+                drop(verify(chunk)?);
+                if last {
+                    remote.check_eof().await?;
+                }
+                file.write_all(chunk).await?;
+                file.flush().await?;
+            }
+            offset = end;
+            control.on_progress(TransferProgress {
+                stage: TransferStage::Downloading,
+                plaintext_bytes: plaintext_offset_for_completed_chunk(&geometry, index)?,
+                ciphertext_bytes: offset,
+                total_plaintext_bytes: geometry.plaintext_size,
+                total_ciphertext_bytes: geometry.ciphertext_size,
+            });
+        }
+        file.set_len(offset).await?;
+        file.sync_all().await?;
+        Ok(())
+    }
+
     /// Download ciphertext as an HTTP byte stream and decrypt it directly into
     /// an atomic destination temp file. No complete ciphertext blob is built.
     pub async fn download_file_streaming<C: TransferControl + ?Sized>(
@@ -704,18 +963,12 @@ impl TusClient {
         destination: &Path,
         control: &mut C,
     ) -> Result<(), StreamingError> {
-        ensure_not_cancelled(control)?;
-        let geometry = validate_streaming_metadata(metadata)?;
-        let response = self.download_stream_response(file_id).await?;
-        if response
-            .content_length()
-            .is_some_and(|length| length != geometry.ciphertext_size)
-        {
-            return Err(StreamingError::CiphertextLength);
-        }
-        let stream = response.bytes_stream().map_err(io::Error::other);
-        let reader = StreamReader::new(stream);
-        decrypt_reader_to_file(key, metadata, reader, destination, control).await
+        let source = CiphertextSource::<tokio::io::Empty>::Remote {
+            client: self,
+            file_id,
+            reader: None,
+        };
+        decrypt_to_file(key, metadata, source, destination, control).await
     }
 }
 
@@ -746,7 +999,103 @@ pub async fn decrypt_file_streaming<C: TransferControl + ?Sized>(
 pub async fn decrypt_reader_to_file<R: AsyncRead + Unpin, C: TransferControl + ?Sized>(
     key: &[u8; 32],
     metadata: &EncryptedFileMeta,
-    mut ciphertext: R,
+    ciphertext: R,
+    destination: &Path,
+    control: &mut C,
+) -> Result<(), StreamingError> {
+    decrypt_to_file(
+        key,
+        metadata,
+        CiphertextSource::Local(ciphertext),
+        destination,
+        control,
+    )
+    .await
+}
+
+enum CiphertextSource<'a, R> {
+    Local(R),
+    Remote {
+        client: &'a TusClient,
+        file_id: &'a str,
+        reader: Option<Box<dyn AsyncRead + Unpin + Send>>,
+    },
+}
+
+impl<R: AsyncRead + Unpin> CiphertextSource<'_, R> {
+    async fn read_chunk<C: TransferControl + ?Sized>(
+        &mut self,
+        offset: u64,
+        total: u64,
+        buffer: &mut [u8],
+        control: &mut C,
+    ) -> Result<(), StreamingError> {
+        let (client, file_id, reader) = match self {
+            Self::Local(input) => return read_ciphertext_exact(input, buffer).await,
+            Self::Remote {
+                client,
+                file_id,
+                reader,
+            } => (client, file_id, reader),
+        };
+        let mut budget = RetryBudget::default();
+        loop {
+            wait_for_transfer_ready(control).await?;
+            if reader.is_none() {
+                let response = match client
+                    .download_stream_response(file_id, offset, total)
+                    .await
+                {
+                    Ok(response) => response,
+                    Err(error) if error.retryable() => {
+                        budget.wait(control, error.into()).await?;
+                        continue;
+                    }
+                    Err(error) => return Err(error.into()),
+                };
+                if response
+                    .content_length()
+                    .is_some_and(|len| len != total - offset)
+                {
+                    return Err(StreamingError::CiphertextLength);
+                }
+                let stream = response.bytes_stream().map_err(io::Error::other);
+                *reader = Some(Box::new(StreamReader::new(stream)));
+            }
+            let input = reader.as_mut().expect("opened HTTP response");
+            match read_ciphertext_exact(input, buffer).await {
+                Ok(()) => return Ok(()),
+                Err(error) => {
+                    // Drop any partial, unauthenticated chunk. The writer and
+                    // previously authenticated plaintext remain untouched.
+                    *reader = None;
+                    budget.wait(control, error).await?;
+                }
+            }
+        }
+    }
+
+    async fn check_eof(&mut self) -> Result<(), StreamingError> {
+        let mut extra = [0u8; 1];
+        let count = match self {
+            Self::Local(input) => input.read(&mut extra).await?,
+            Self::Remote {
+                reader: Some(input),
+                ..
+            } => input.read(&mut extra).await?,
+            Self::Remote { reader: None, .. } => return Err(StreamingError::CiphertextLength),
+        };
+        if count != 0 {
+            return Err(StreamingError::CiphertextLength);
+        }
+        Ok(())
+    }
+}
+
+async fn decrypt_to_file<R: AsyncRead + Unpin, C: TransferControl + ?Sized>(
+    key: &[u8; 32],
+    metadata: &EncryptedFileMeta,
+    mut ciphertext: CiphertextSource<'_, R>,
     destination: &Path,
     control: &mut C,
 ) -> Result<(), StreamingError> {
@@ -755,8 +1104,17 @@ pub async fn decrypt_reader_to_file<R: AsyncRead + Unpin, C: TransferControl + ?
     if tokio::fs::try_exists(destination).await? {
         return Err(StreamingError::DestinationExists);
     }
-    let (temporary_path, temporary_file) = create_temporary_destination(destination).await?;
-    let mut writer = BufWriter::new(temporary_file);
+    let parent = destination.parent().unwrap_or_else(|| Path::new("."));
+    let (temporary_file, temporary_path) = tempfile::Builder::new()
+        .prefix(".veil-decrypt-")
+        .suffix(".tmp")
+        .tempfile_in(parent)?
+        .into_parts();
+    let mut writer = BufWriter::new(File::from_std(temporary_file));
+    let stage = match &ciphertext {
+        CiphertextSource::Local(_) => TransferStage::Verifying,
+        CiphertextSource::Remote { .. } => TransferStage::Downloading,
+    };
 
     let operation: Result<(), StreamingError> = async {
         let mut ciphertext_buffer = vec![0u8; FULL_CHUNK_CIPHERTEXT_SIZE];
@@ -765,8 +1123,15 @@ pub async fn decrypt_reader_to_file<R: AsyncRead + Unpin, C: TransferControl + ?
         for chunk_index in 0..geometry.chunk_count {
             ensure_not_cancelled(control)?;
             let ciphertext_length = geometry.chunk_ciphertext_size(chunk_index)?;
-            read_ciphertext_exact(&mut ciphertext, &mut ciphertext_buffer[..ciphertext_length])
+            ciphertext
+                .read_chunk(
+                    ciphertext_bytes,
+                    geometry.ciphertext_size,
+                    &mut ciphertext_buffer[..ciphertext_length],
+                    control,
+                )
                 .await?;
+            ensure_not_cancelled(control)?;
             let is_final = chunk_index + 1 == geometry.chunk_count;
             let mut plaintext = Zeroizing::new(open_chunk(
                 key,
@@ -784,17 +1149,14 @@ pub async fn decrypt_reader_to_file<R: AsyncRead + Unpin, C: TransferControl + ?
                     StreamingError::InvalidMetadata("download progress overflow".to_string())
                 })?;
             control.on_progress(TransferProgress {
-                stage: TransferStage::Downloading,
+                stage,
                 plaintext_bytes,
                 ciphertext_bytes,
                 total_plaintext_bytes: geometry.plaintext_size,
                 total_ciphertext_bytes: geometry.ciphertext_size,
             });
         }
-        let mut extra = [0u8; 1];
-        if ciphertext.read(&mut extra).await? != 0 {
-            return Err(StreamingError::CiphertextLength);
-        }
+        ciphertext.check_eof().await?;
         if plaintext_bytes != geometry.plaintext_size
             || ciphertext_bytes != geometry.ciphertext_size
         {
@@ -802,23 +1164,27 @@ pub async fn decrypt_reader_to_file<R: AsyncRead + Unpin, C: TransferControl + ?
         }
         writer.flush().await?;
         writer.get_ref().sync_all().await?;
+        wait_for_transfer_ready(control).await?;
+        if !control.begin_commit() {
+            return Err(StreamingError::Cancelled);
+        }
         Ok(())
     }
     .await;
 
     drop(writer);
-    if let Err(error) = operation {
-        let _ = tokio::fs::remove_file(&temporary_path).await;
-        return Err(error);
-    }
-    if tokio::fs::try_exists(destination).await? {
-        let _ = tokio::fs::remove_file(&temporary_path).await;
-        return Err(StreamingError::DestinationExists);
-    }
-    if let Err(error) = tokio::fs::rename(&temporary_path, destination).await {
-        let _ = tokio::fs::remove_file(&temporary_path).await;
-        return Err(StreamingError::Io(error));
-    }
+    operation?;
+    // Check and publish in one filesystem operation, including when a file
+    // appeared at the chosen destination while the application was closed.
+    temporary_path
+        .persist_noclobber(destination)
+        .map_err(|err| {
+            if err.error.kind() == io::ErrorKind::AlreadyExists {
+                StreamingError::DestinationExists
+            } else {
+                StreamingError::Io(err.error)
+            }
+        })?;
     Ok(())
 }
 
@@ -833,33 +1199,6 @@ async fn read_ciphertext_exact<R: AsyncRead + Unpin>(
         }
         Err(error) => Err(StreamingError::Io(error)),
     }
-}
-
-async fn create_temporary_destination(
-    destination: &Path,
-) -> Result<(PathBuf, File), StreamingError> {
-    let parent = destination.parent().unwrap_or_else(|| Path::new("."));
-    let mut random = rand::rngs::OsRng;
-    for _ in 0..8 {
-        let suffix = random.next_u64();
-        let candidate = parent.join(format!(".veil-decrypt-{suffix:016x}.tmp"));
-        let mut options = OpenOptions::new();
-        options.write(true).create_new(true);
-        // Decrypted attachments are sensitive local data. On Unix, do not
-        // depend on the process umask to keep the temporary and final inode
-        // private; the rename preserves this mode.
-        #[cfg(unix)]
-        options.mode(0o600);
-        match options.open(&candidate).await {
-            Ok(file) => return Ok((candidate, file)),
-            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
-            Err(error) => return Err(StreamingError::Io(error)),
-        }
-    }
-    Err(StreamingError::Io(io::Error::new(
-        io::ErrorKind::AlreadyExists,
-        "could not allocate a unique temporary decrypt file",
-    )))
 }
 
 #[cfg(test)]
@@ -1217,6 +1556,364 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = listener.local_addr().unwrap();
         (listener, format!("http://{address}"))
+    }
+
+    const FILE_ID: &str = "0123456789abcdef0123456789abcdef";
+
+    #[tokio::test]
+    async fn cancellation_during_reconnect_removes_partial_output() {
+        struct CancelOnPause(bool);
+        impl TransferControl for CancelOnPause {
+            fn is_ready(&self) -> bool {
+                false
+            }
+            fn on_retry(&mut self, _: usize) {
+                self.0 = true;
+            }
+            fn is_cancelled(&self) -> bool {
+                self.0
+            }
+        }
+        let client = TusClient::new("http://127.0.0.1:1", "test-bearer").unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        let result = client
+            .download_file_streaming(
+                FILE_ID,
+                &key(),
+                &metadata_for(1),
+                &dir.path().join("received"),
+                &mut CancelOnPause(false),
+            )
+            .await;
+        assert!(matches!(result, Err(StreamingError::Cancelled)));
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    #[tokio::test]
+    async fn a_permanent_download_error_is_not_retried() {
+        let (listener, base_url) = listen_loopback().await;
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            read_http_request(&mut socket).await;
+            write_response(
+                &mut socket,
+                "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            )
+            .await;
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let client = TusClient::new(&base_url, "test-bearer").unwrap();
+        let result = tokio::time::timeout(
+            std::time::Duration::from_secs(5),
+            client.download_file_streaming(
+                FILE_ID,
+                &key(),
+                &metadata_for(1),
+                &dir.path().join("received"),
+                &mut (),
+            ),
+        )
+        .await
+        .unwrap();
+        server.await.unwrap();
+        assert!(matches!(
+            result,
+            Err(StreamingError::Tus(TusClientError::Status(
+                reqwest::StatusCode::FORBIDDEN
+            )))
+        ));
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+    }
+
+    async fn serve_offset(listener: &TcpListener, offset: u64, total: u64) {
+        let (mut socket, _) = listener.accept().await.unwrap();
+        let request = read_http_request(&mut socket).await;
+        assert!(request
+            .request_line
+            .starts_with(&format!("HEAD /v1/uploads/files/{FILE_ID} ")));
+        write_response(&mut socket, &format!(
+            "HTTP/1.1 200 OK\r\nUpload-Offset: {offset}\r\nUpload-Length: {total}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        )).await;
+    }
+
+    #[tokio::test]
+    async fn interrupted_patch_resumes_inside_tag_and_recovers_lost_final_ack() {
+        let data = b"keep the original encrypted bytes";
+        let (_dir, source) = write_source(data).await;
+        let plan = prepare_streaming_upload(&key(), &source).await.unwrap();
+        let sealed = seal_chunk(&key(), &plan.metadata.nonce_prefix, 0, true, data).unwrap();
+        let total = plan.metadata.ciphertext_size;
+        let (listener, base_url) = listen_loopback().await;
+        let server = tokio::spawn(async move {
+            for offset in [0, total - 7] {
+                serve_offset(&listener, offset, total).await;
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let request = read_http_request(&mut socket).await;
+                assert!(request
+                    .request_line
+                    .starts_with(&format!("PATCH /v1/uploads/files/{FILE_ID} ")));
+                assert_eq!(request.header("Upload-Offset").unwrap(), offset.to_string());
+                assert_eq!(request.body, sealed[offset as usize..]);
+                // Close before sending any response, even for the final PATCH.
+            }
+            serve_offset(&listener, total, total).await;
+        });
+        let client = TusClient::new(&base_url, "test-bearer").unwrap();
+        let handle = TusUploadHandle {
+            file_id: FILE_ID.to_string(),
+            absolute_url: format!("{base_url}/v1/uploads/files/{FILE_ID}"),
+        };
+        let result = tokio::time::timeout(
+            std::time::Duration::from_secs(10),
+            client.upload_file_streaming(&handle, &key(), &plan, &source, &mut ()),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        server.await.unwrap();
+        assert_eq!(result.final_offset, total);
+    }
+
+    #[tokio::test]
+    async fn recovery_rejects_offset_before_confirmed_bytes() {
+        let (_dir, source) = write_source(b"unchanged source").await;
+        let plan = prepare_streaming_upload(&key(), &source).await.unwrap();
+        let total = plan.metadata.ciphertext_size;
+        let (listener, base_url) = listen_loopback().await;
+        let server = tokio::spawn(async move {
+            serve_offset(&listener, 8, total).await;
+            let (mut socket, _) = listener.accept().await.unwrap();
+            read_http_request(&mut socket).await;
+            write_response(
+                &mut socket,
+                "HTTP/1.1 409 Conflict\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            )
+            .await;
+            serve_offset(&listener, 7, total).await;
+        });
+        let client = TusClient::new(&base_url, "test-bearer").unwrap();
+        let handle = TusUploadHandle {
+            file_id: FILE_ID.to_string(),
+            absolute_url: format!("{base_url}/v1/uploads/files/{FILE_ID}"),
+        };
+        let error = client
+            .upload_file_streaming(&handle, &key(), &plan, &source, &mut ())
+            .await
+            .unwrap_err();
+        server.await.unwrap();
+        assert!(matches!(
+            error,
+            StreamingError::UnexpectedServerOffset { actual: 7, .. }
+        ));
+    }
+
+    #[tokio::test]
+    async fn download_commit_cannot_replace_a_file_created_during_verification() {
+        struct CompetingWriter(PathBuf);
+        impl TransferControl for CompetingWriter {
+            fn begin_commit(&mut self) -> bool {
+                std::fs::write(&self.0, b"keep me").unwrap();
+                true
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("result.bin");
+        let meta = metadata_for(4);
+        let bytes = seal_chunk(&key(), &meta.nonce_prefix, 0, true, b"file").unwrap();
+        let result = decrypt_reader_to_file(
+            &key(),
+            &meta,
+            bytes.as_slice(),
+            &dest,
+            &mut CompetingWriter(dest.clone()),
+        )
+        .await;
+        assert!(matches!(result, Err(StreamingError::DestinationExists)));
+        assert_eq!(std::fs::read(&dest).unwrap(), b"keep me");
+        assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[tokio::test]
+    async fn persisted_download_resumes_only_authenticated_chunks_after_restart() {
+        struct StopAfterOne(bool);
+        impl TransferControl for StopAfterOne {
+            fn is_cancelled(&self) -> bool {
+                self.0
+            }
+            fn on_progress(&mut self, _: TransferProgress) {
+                self.0 = true;
+            }
+        }
+        let plain = vec![0x62; CHUNK_PLAINTEXT_SIZE + 19];
+        let metadata = metadata_for(plain.len() as u64);
+        let first = seal_chunk(
+            &key(),
+            &metadata.nonce_prefix,
+            0,
+            false,
+            &plain[..CHUNK_PLAINTEXT_SIZE],
+        )
+        .unwrap();
+        let tail = seal_chunk(
+            &key(),
+            &metadata.nonce_prefix,
+            1,
+            true,
+            &plain[CHUNK_PLAINTEXT_SIZE..],
+        )
+        .unwrap();
+        let total = metadata.ciphertext_size;
+        let dir = tempfile::tempdir().unwrap();
+        let cache = dir.path().join("encrypted.part");
+        let dest = dir.path().join("received");
+        let (listener, base_url) = listen_loopback().await;
+        let data = [first.clone(), tail.clone()].concat();
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.unwrap();
+            assert!(read_http_request(&mut socket)
+                .await
+                .header("Range")
+                .is_none());
+            socket
+                .write_all(
+                    format!(
+                        "HTTP/1.1 200 OK\r\nContent-Length: {total}\r\nConnection: close\r\n\r\n"
+                    )
+                    .as_bytes(),
+                )
+                .await
+                .unwrap();
+            socket.write_all(&data).await.unwrap();
+            for _ in 0..2 {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let start = FULL_CHUNK_CIPHERTEXT_SIZE;
+                let req = read_http_request(&mut socket).await;
+                assert_eq!(req.header("Range").unwrap(), format!("bytes={start}-"));
+                socket.write_all(format!("HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {start}-{}/{total}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", total - 1, data.len()-start).as_bytes()).await.unwrap();
+                socket.write_all(&data[start..]).await.unwrap();
+            }
+        });
+        let interrupted = TusClient::new(&base_url, "first")
+            .unwrap()
+            .download_to_cache(FILE_ID, &key(), &metadata, &cache, &mut StopAfterOne(false))
+            .await;
+        assert!(matches!(interrupted, Err(StreamingError::Cancelled)));
+        assert_eq!(tokio::fs::read(&cache).await.unwrap(), first);
+        assert!(!dest.exists());
+        for broken in [tail[..5].to_vec(), vec![0; tail.len()]] {
+            tokio::fs::write(&cache, [first.clone(), broken].concat())
+                .await
+                .unwrap();
+            TusClient::new(&base_url, "fresh")
+                .unwrap()
+                .download_to_cache(FILE_ID, &key(), &metadata, &cache, &mut ())
+                .await
+                .unwrap();
+        }
+        server.await.unwrap();
+        // A complete cache needs no network. The destination cannot be overwritten.
+        TusClient::new(&base_url, "fresh")
+            .unwrap()
+            .download_to_cache(FILE_ID, &key(), &metadata, &cache, &mut ())
+            .await
+            .unwrap();
+        decrypt_file_streaming(&key(), &metadata, &cache, &dest, &mut ())
+            .await
+            .unwrap();
+        assert_eq!(tokio::fs::read(&dest).await.unwrap(), plain);
+        assert!(matches!(
+            decrypt_file_streaming(&key(), &metadata, &cache, &dest, &mut ()).await,
+            Err(StreamingError::DestinationExists)
+        ));
+    }
+
+    #[tokio::test]
+    async fn interrupted_download_resumes_at_verified_chunk_and_rejects_bad_ranges() {
+        for valid in [true, false] {
+            let plain = vec![0x51; CHUNK_PLAINTEXT_SIZE + 31];
+            let metadata = metadata_for(plain.len() as u64);
+            let first = seal_chunk(
+                &key(),
+                &metadata.nonce_prefix,
+                0,
+                false,
+                &plain[..CHUNK_PLAINTEXT_SIZE],
+            )
+            .unwrap();
+            let tail = seal_chunk(
+                &key(),
+                &metadata.nonce_prefix,
+                1,
+                true,
+                &plain[CHUNK_PLAINTEXT_SIZE..],
+            )
+            .unwrap();
+            let total = metadata.ciphertext_size;
+            let (listener, base_url) = listen_loopback().await;
+            let server = tokio::spawn(async move {
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let request = read_http_request(&mut socket).await;
+                assert!(request.request_line.starts_with("GET /v1/uploads/blob/"));
+                assert!(request.header("Range").is_none());
+                socket.write_all(format!("HTTP/1.1 200 OK\r\nContent-Length: {total}\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
+                socket.write_all(&first).await.unwrap();
+                socket.write_all(&tail[..5]).await.unwrap();
+                socket.shutdown().await.unwrap();
+                let (mut socket, _) = listener.accept().await.unwrap();
+                let request = read_http_request(&mut socket).await;
+                assert_eq!(
+                    request.header("Range").unwrap(),
+                    format!("bytes={}-", first.len())
+                );
+                let start = if valid { first.len() } else { first.len() + 1 };
+                socket.write_all(format!("HTTP/1.1 206 Partial Content\r\nContent-Range: bytes {start}-{}/{total}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", total - 1, tail.len()).as_bytes()).await.unwrap();
+                socket.write_all(&tail).await.unwrap();
+            });
+            let dir = tempfile::tempdir().unwrap();
+            let dest = dir.path().join("received");
+            let client = TusClient::new(&base_url, "test-bearer").unwrap();
+            let mut control = RecordingControl::default();
+            let result = client
+                .download_file_streaming(FILE_ID, &key(), &metadata, &dest, &mut control)
+                .await;
+            server.await.unwrap();
+            if valid {
+                result.unwrap();
+                assert_eq!(control.progress.len(), 2);
+                assert_eq!(tokio::fs::read(dest).await.unwrap(), plain);
+            } else {
+                assert!(matches!(
+                    result,
+                    Err(StreamingError::Tus(TusClientError::BadHeader(
+                        "Content-Range",
+                        _
+                    )))
+                ));
+                assert_eq!(std::fs::read_dir(dir.path()).unwrap().count(), 0);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn memory_resume_refuses_replaced_or_truncated_content_before_network() {
+        let original = b"recorded clip";
+        let plan = prepare_streaming_bytes(&key(), original, &mut ())
+            .await
+            .unwrap();
+        let client = TusClient::new("http://127.0.0.1:9", "test-bearer").unwrap();
+        let handle = TusUploadHandle {
+            file_id: "0123456789abcdef0123456789abcdef".into(),
+            absolute_url: "http://127.0.0.1:9/v1/uploads/files/0123456789abcdef0123456789abcdef"
+                .into(),
+        };
+        for bytes in [b"modified clip".as_slice(), &original[..6]] {
+            assert!(matches!(
+                client
+                    .upload_bytes_streaming(&handle, &key(), &plan, bytes, &mut ())
+                    .await,
+                Err(StreamingError::SourceChanged { .. })
+            ));
+        }
     }
 
     #[tokio::test]

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  storedMessageTimestamp,
+  validatedDirectReceipt,
   validatedLiveMessage,
   validatedSearchCoverage,
   validatedSearchHits,
@@ -83,6 +85,23 @@ const searchHit = {
 };
 
 describe("identity IPC renderer boundary", () => {
+  it("allows only bounded unique peer receipt targets and known levels", () => {
+    const event = { conversationId: CONVERSATION_ID, ids: [MESSAGE_ID], delivery: "read" };
+    expect(validatedDirectReceipt(event).ids.has(MESSAGE_ID)).toBe(true);
+    for (const bad of [{ ids: [] }, { ids: [MESSAGE_ID, MESSAGE_ID] }, { ids: ["not-an-id"] },
+      { ids: Array.from({ length: 49 }, (_, n) => MESSAGE_ID.slice(0, -3) + String(n).padStart(3, "0")) },
+      { delivery: "sent" }, { conversationId: "foreign" }]) {
+      expect(() => validatedDirectReceipt({ ...event, ...bad })).toThrow();
+    }
+  });
+  it("reads local SQLite creation times as UTC until a server timestamp arrives", () => {
+    const pending = { createdAt: "2026-12-20 11:06:07", timestamp: 0 };
+    const utc = Date.UTC(2026, 11, 20, 11, 6, 7);
+    expect(storedMessageTimestamp(pending)).toBe(utc);
+    expect(storedMessageTimestamp({ ...pending, createdAt: "2026-12-20T16:06:07+05:00" })).toBe(utc);
+    expect(storedMessageTimestamp({ ...pending, timestamp: utc + 1000 })).toBe(utc + 1000);
+  });
+
   it("normalizes nullable stored fields without losing immutable author context", () => {
     const [message] = validatedStoredMessages([storedMessage], CONVERSATION_ID, ORIGIN);
     expect(message.senderName).toBeUndefined();
@@ -91,12 +110,23 @@ describe("identity IPC renderer boundary", () => {
     expect(message.senderAuthorContext).toBe("former_member_at_observation");
   });
 
+  it("accepts automatic replay only for an outgoing message in the native outbox", () => {
+    const [row] = validatedStoredMessages([{ ...storedMessage, isOwn:true, pending:true, queuedDirect:true }], CONVERSATION_ID, ORIGIN);
+    expect(row.queuedDirect).toBe(true);
+  });
+
   it("rejects cross-conversation rows, partial authors and contradictory delivery state", () => {
     for (const invalid of [
       { ...storedMessage, conversationId: PEER_ID },
       { ...storedMessage, senderSigningKey: null },
       { ...storedMessage, senderAuthorContext: "verified" },
       { ...storedMessage, pending: true },
+      { ...storedMessage, queuedDirect:true },
+      { ...storedMessage, isOwn:true, pending:false, queuedDirect:true },
+      { ...storedMessage, isOwn:true, pending:true, queuedDirect:"true" },
+      { ...storedMessage, delivery: "read" },
+      { ...storedMessage, isOwn: true, failed: true, delivery: "read" },
+      { ...storedMessage, isOwn: true, delivery: "unverified" },
       { ...storedMessage, senderProfileVersion: "01" },
       { ...storedMessage, senderKey: "00".repeat(32) },
     ]) {

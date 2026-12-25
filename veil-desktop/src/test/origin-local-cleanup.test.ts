@@ -28,13 +28,10 @@ describe("origin-local App cleanup", () => {
       "setDeferredSendDrafts({})",
       'setInputText("")',
       'setSearch("")',
-      'setNewGroupName("")',
       "setGroupMembers([])",
       "setReplyingTo(null)",
       "setEditingMessage(null)",
       'setEditText("")',
-      "setCreatingGroup(false)",
-      'setGroupCreateError("")',
       "setSendBusy(false)",
       "setDeletingIds(new Set<string>())",
       "closeRightIsland(true)",
@@ -42,7 +39,7 @@ describe("origin-local App cleanup", () => {
       "setShowNewGroup(false)",
       "setShowCreateServer(false)",
       "setShowSpaceCreateMenu(false)",
-      "setShowCreateChannel(false)",
+      "setCreateChannelRequest(null)",
       "setShowCreateInvite(false)",
       "toast.clear()",
     ]) {
@@ -69,13 +66,11 @@ describe("origin-local App cleanup", () => {
   });
 
   it("prevents old create completions from releasing or repopulating new-origin state", () => {
-    const groupFlow = section("const handleNewGroup = async () => {", "const restoreFailedDraft");
-    expect(groupFlow).toContain("const sessionEpoch = captureUiSessionEpoch()");
-    expect(groupFlow).toContain("if (!isUiSessionEpochCurrent(sessionEpoch)) return");
-    expect(groupFlow).toContain("openConversation(conversationId)");
-    expect(groupFlow).toContain(
-      "if (isUiSessionEpochCurrent(sessionEpoch)) setCreatingGroup(false)",
-    );
+    // All plaintext and pending state are now owned by this mounted dialog.
+    // See circle-tools.test.tsx for the delayed native completion test.
+    const groupFlow = section("<Show when={showNewGroup()}>", "</Show>");
+    expect(groupFlow).toContain("<CircleCreator");
+    expect(groupFlow).toContain("openConversation(id)");
   });
 
   it("releases retired same-origin binding operations without deleting drafts", () => {
@@ -85,7 +80,7 @@ describe("origin-local App cleanup", () => {
     );
     expect(bindingCleanup).toContain("activeSendToken = null");
     expect(bindingCleanup).toContain("setSendBusy(false)");
-    expect(bindingCleanup).toContain("setCreatingGroup(false)");
+    expect(bindingCleanup).toContain("setShowNewGroup(false)");
     expect(bindingCleanup).toContain("setDeletingIds(new Set<string>())");
     expect(bindingCleanup).toContain("closeRightIsland(true)");
     expect(bindingCleanup).not.toContain("setDeferredSendDrafts({})");
@@ -95,7 +90,7 @@ describe("origin-local App cleanup", () => {
   it("invalidates late Identity DM actions and binds creation to the displayed key", () => {
     const routeLifecycle = section(
       "const showRightIslandRoute =",
-      "const conv = () => appStore.activeConversation();",
+      "const cachedHistoryOrigin = () =>",
     );
     expect(routeLifecycle.match(/identityDmActionToken \+= 1/g)).toHaveLength(2);
     expect(routeLifecycle).toContain("const route = untrack(rightIslandRoute)");
@@ -104,7 +99,7 @@ describe("origin-local App cleanup", () => {
     expect(routeLifecycle).toContain("prefers-reduced-motion: reduce");
     const closeFlow = section(
       "const closeRightIsland =",
-      "const conv = () => appStore.activeConversation();",
+      "const cachedHistoryOrigin = () =>",
     );
     expect(closeFlow).toContain("activeAtClose.blur()");
     expect(closeFlow.indexOf("opener.focus({ preventScroll: true })"))

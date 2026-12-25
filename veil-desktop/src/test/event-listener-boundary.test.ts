@@ -191,6 +191,11 @@ describe("authenticated event listener boundary", () => {
       expectedBindingGeneration: "1",
     }));
     const confirmation = confirmDecision({ title: "Old binding", message: "Retire me" });
+    const outgoing = { conversationId, senderName:"You", senderKey:"11".repeat(32), text:"test", timestamp:42, isOwn:true, pending:true };
+    appStore.setMessages([
+      { ...outgoing, id:"durable", queuedDirect:true },
+      { ...outgoing, id:"transient" },
+    ]);
     vi.useFakeTimers();
     mocks.handlers.get("veil://disconnected")?.({
       event: "veil://disconnected",
@@ -205,6 +210,8 @@ describe("authenticated event listener boundary", () => {
     expect(appStore.connected()).toBe(false);
     expect(appStore.authenticatedServerScope()).toBeNull();
     expect(appStore.bindingTransitioning()).toBe(true);
+    expect(appStore.messages().find(m=>m.id==="durable")).toMatchObject({pending:true,queuedDirect:true});
+    expect(appStore.messages().find(m=>m.id==="transient")).toMatchObject({pending:false,deliveryUnknown:true});
     await expect(confirmation).resolves.toBe(false);
     resetDecisionDialogsForTests();
   });

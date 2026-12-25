@@ -125,8 +125,18 @@ impl ConversationSyncIsolation {
     }
 }
 
+mod attachment_queue;
+mod attachment_transfer;
+mod circle;
+mod desktop_messages;
+mod direct;
+mod media;
+use attachment_transfer::{AttachmentSession, AttachmentTransfer};
+
 struct AppState {
     client: Mutex<VeilClient>,
+    /// A read-only SQLCipher connection independent of the transport mutex.
+    cached_history: Mutex<Option<CachedHistoryReader>>,
     /// Serializes lock/unlock transitions with native event publication. This
     /// prevents a stale pending lock event from firing after a successful PIN
     /// unlock and orders live events before the lock that destroys their keys.
@@ -144,6 +154,11 @@ struct AppState {
     /// published the matching UI namespace and prekeys. Renderer-initiated
     /// live mutations are forbidden until this equals the transport binding.
     renderer_confirmed_rest_binding: Mutex<Option<RestBinding>>,
+    // Only for saving local drafts during a network outage. Never grants
+    // access to live actions or to another origin's history.
+    draft_binding: Mutex<Option<RestBinding>>,
+    attachment_session: Mutex<Option<Arc<AttachmentSession>>>,
+    active_transfers: attachment_queue::ActiveTransfers,
     rest_binding_generation: AtomicU64,
     /// Native security boundary. Sensitive commands also require an
     /// initialized client, but this flag prevents reopening the keychain/DB
@@ -208,6 +223,12 @@ struct AppState {
     search_publication: Mutex<Option<PublishedSearchBinding>>,
 }
 
+struct CachedHistoryReader {
+    db: veil_store::db::VeilDb,
+    identity_key: [u8; 32],
+    signing_key: [u8; 32],
+}
+
 struct PendingVeilLink {
     flow_id: [u8; 32],
     canonical_origin: String,
@@ -235,6 +256,9 @@ struct PendingAttachmentDrop {
 }
 
 struct MediaSession {
+    conversation_id: String,
+    message_id: String,
+    generation: u64,
     media_id: String,
     metadata: veil_uploads::EncryptedFileMeta,
     content_key: [u8; 32],
@@ -1245,6 +1269,11 @@ fn reset_sensitive_state_locked(state: &AppState) -> Result<(), String> {
     state.unlocked.store(false, Ordering::SeqCst);
     state.offline_sync_ready.store(false, Ordering::SeqCst);
     state.lock_event_pending.store(true, Ordering::Release);
+    *state
+        .cached_history
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    state.cached_history.clear_poison();
 
     // The search index contains decrypted message bodies, so destroy its old
     // state before touching any other (possibly poisoned) mutex. `clear`
@@ -1265,6 +1294,11 @@ fn reset_sensitive_state_locked(state: &AppState) -> Result<(), String> {
         *origin = None;
     }
     state.authenticated_rest_origin.clear_poison();
+    *state
+        .attachment_session
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    state.attachment_session.clear_poison();
     {
         let mut media_sessions = state
             .media_sessions
@@ -1281,6 +1315,11 @@ fn reset_sensitive_state_locked(state: &AppState) -> Result<(), String> {
         *renderer_binding = None;
     }
     state.renderer_confirmed_rest_binding.clear_poison();
+    *state
+        .draft_binding
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    state.draft_binding.clear_poison();
     {
         let mut unavailable = state
             .unavailable_conversations
@@ -1377,11 +1416,19 @@ fn account_database_path(state: &AppState, mnemonic: &str) -> Result<PathBuf, St
 fn initialize_client(state: &AppState, mnemonic: &str) -> Result<String, String> {
     let db_path = account_database_path(state, mnemonic)?;
     let mut fresh = VeilClient::new();
-    fresh.init_with_mnemonic(mnemonic, &db_path)?;
+    let history_db = fresh.init_with_mnemonic_and_history(mnemonic, &db_path)?;
+    fresh.enable_desktop_receipts();
     fresh.set_indexer(state.indexer.clone())?;
     let identity_key = fresh.identity_key()?;
+    let signing_key = fresh.signing_key()?;
+    let cached_history = history_db.map(|db| CachedHistoryReader {
+        db,
+        identity_key,
+        signing_key,
+    });
     let key = hex::encode(identity_key);
     *state.client.lock().map_err(|e| e.to_string())? = fresh;
+    *state.cached_history.lock().map_err(|e| e.to_string())? = cached_history;
     state
         .unavailable_conversations
         .lock()
@@ -2036,9 +2083,21 @@ fn get_conversations(state: State<'_, AppState>) -> Result<Vec<serde_json::Value
         .into_iter()
         .filter(|conversation| {
             conversation.server_origin.as_deref() == Some(canonical_server_origin.as_str())
+                && (!matches!(
+                    conversation.conv_type,
+                    veil_store::models::ConversationType::Group
+                ) || client
+                    .identity_key()
+                    .is_ok_and(|key| client.is_currently_authorized_sender(&conversation.id, &key)))
         })
         .map(|c| {
-            serde_json::json!({
+            let direct = if matches!(c.conv_type, veil_store::models::ConversationType::DM) {
+                Some(db.direct_preferences(&canonical_server_origin, &c.id)?)
+            } else {
+                None
+            };
+            Ok::<_, String>(serde_json::json!({
+                "direct": direct.map(direct::preferences_json),
                 "id": c.id,
                 "type": match c.conv_type {
                     veil_store::models::ConversationType::DM => "dm",
@@ -2051,9 +2110,9 @@ fn get_conversations(state: State<'_, AppState>) -> Result<Vec<serde_json::Value
                 "serverOrigin": c.server_origin,
                 "lastMessageAt": c.last_message_at,
                 "unreadCount": c.unread_count,
-            })
+            }))
         })
-        .collect();
+        .collect::<Result<Vec<_>, _>>()?;
     if authenticated_rest_binding(&state)? != binding {
         return Err("authenticated server origin changed while listing conversations".to_string());
     }
@@ -2061,9 +2120,84 @@ fn get_conversations(state: State<'_, AppState>) -> Result<Vec<serde_json::Value
     Ok(result)
 }
 
-/// Persist device-local read state for the exact published origin. The
-/// protobuf MessageRead shape has no implemented server/client contract yet;
-/// this command intentionally emits no cross-device receipt.
+/// Read only the active local account's encrypted cache. The origin supplied
+/// by the UI selects a namespace, while its persisted self binding authorizes
+/// the read. This path never publishes a live REST or WebSocket binding.
+fn read_cached_history<T>(
+    state: &AppState,
+    canonical_server_origin: &str,
+    read: impl FnOnce(&veil_store::db::VeilDb) -> Result<T, String>,
+) -> Result<Option<T>, String> {
+    let origin = parse_canonical_server_origin(canonical_server_origin)?;
+    let _transition = state.session_transition.lock().map_err(|e| e.to_string())?;
+    require_unlocked_locked(state)?;
+    let reader = state.cached_history.lock().map_err(|e| e.to_string())?;
+    let reader = reader.as_ref().ok_or("saved history is unavailable")?;
+    if !reader.db.has_authenticated_history_binding(
+        &origin,
+        &reader.identity_key,
+        &reader.signing_key,
+    )? {
+        return Ok(None);
+    }
+    read(&reader.db).map(Some)
+}
+
+#[tauri::command]
+fn list_cached_conversations(
+    state: State<'_, AppState>,
+    canonical_server_origin: String,
+) -> Result<Vec<serde_json::Value>, String> {
+    Ok(read_cached_history(&state, &canonical_server_origin, |db| {
+        Ok(db
+            .get_conversations()?
+            .into_iter()
+            .filter(|row| row.server_origin.as_deref() == Some(canonical_server_origin.as_str()))
+            .map(|row| {
+                serde_json::json!({
+                    "id": row.id,
+                    "name": row.name,
+                    "peerKey": row.peer_identity_key.map(hex::encode),
+                    "peerUserId": row.peer_user_id,
+                    "type": match row.conv_type {
+                        veil_store::models::ConversationType::DM => "dm",
+                        veil_store::models::ConversationType::Group => "group",
+                        veil_store::models::ConversationType::Channel => "channel",
+                    },
+                })
+            })
+            .collect())
+    })?
+    .unwrap_or_default())
+}
+
+#[tauri::command]
+fn get_cached_messages(
+    state: State<'_, AppState>,
+    canonical_server_origin: String,
+    conversation_id: String,
+    before_message_id: Option<String>,
+) -> Result<Vec<serde_json::Value>, String> {
+    decode_canonical_uuid("cached conversation id", &conversation_id)?;
+    if let Some(cursor) = &before_message_id {
+        decode_canonical_uuid("cached history cursor", cursor)?;
+    }
+    read_cached_history(&state, &canonical_server_origin, |db| {
+        db.get_cached_messages(
+            &canonical_server_origin,
+            &conversation_id,
+            200,
+            before_message_id.as_deref(),
+        )?
+        .into_iter()
+        .map(|message| renderer_message_json(message, &canonical_server_origin))
+        .collect()
+    })?
+    .ok_or_else(|| "this Node has no authenticated local history binding".to_string())
+}
+
+/// Device-local unread badges are independent of the confirmed, visible
+/// message ids used for encrypted Direct read receipts.
 #[tauri::command]
 fn mark_conversation_read(
     state: State<'_, AppState>,
@@ -2163,6 +2297,12 @@ fn renderer_message_json(
         "senderAuthorContext": message.author_context.map(MessageAuthorContext::wire_label),
         "text": message.plaintext,
         "isOwn": message.is_outgoing,
+        "delivery": match (message.is_outgoing,message.status) {
+            (true,veil_store::models::MessageStatus::Sent)=>Some("sent"),
+            (true,veil_store::models::MessageStatus::Delivered)=>Some("delivered"),
+            (true,veil_store::models::MessageStatus::Read)=>Some("read"),
+            _=>None,
+        },
         "pending": message.is_outgoing && message.status == veil_store::models::MessageStatus::Sending,
         "failed": message.is_outgoing && message.status == veil_store::models::MessageStatus::Failed,
         "deliveryUnknown": message.is_outgoing && message.status == veil_store::models::MessageStatus::Unknown,
@@ -2178,6 +2318,7 @@ fn get_messages(
     state: State<'_, AppState>,
     conversation_id: String,
     limit: Option<u32>,
+    before_message_id: Option<String>,
 ) -> Result<Vec<serde_json::Value>, String> {
     require_unlocked(&state)?;
     let binding = authenticated_rest_binding(&state)?;
@@ -2185,10 +2326,30 @@ fn get_messages(
     let client = state.client.lock().map_err(|e| e.to_string())?;
     require_authenticated_conversation_origin(&state, &client, &conversation_id)?;
     let db = client.db().ok_or("database not initialized")?;
-    let msgs = db.get_messages(&conversation_id, limit.unwrap_or(200))?;
+    let limit = limit.unwrap_or(200).clamp(1, 200);
+    let msgs = match before_message_id {
+        Some(cursor) => {
+            decode_canonical_uuid("history cursor", &cursor)?;
+            db.messages_before(&conversation_id, limit, &cursor)?
+        }
+        None => db.get_messages(&conversation_id, limit)?,
+    };
     let result = msgs
         .into_iter()
-        .map(|message| renderer_message_json(message, &canonical_server_origin))
+        .map(|message| {
+            let queued = message.is_outgoing
+                && matches!(message.status, veil_store::models::MessageStatus::Sending)
+                && db.direct_retry_pending(
+                    &canonical_server_origin,
+                    &conversation_id,
+                    &message.id,
+                )?;
+            let mut row = renderer_message_json(message, &canonical_server_origin)?;
+            if queued {
+                row["queuedDirect"] = serde_json::json!(true);
+            }
+            Ok::<_, String>(row)
+        })
         .collect::<Result<Vec<_>, _>>()?;
     require_authenticated_conversation_origin(&state, &client, &conversation_id)?;
     drop(client);
@@ -5244,6 +5405,38 @@ fn local_conversation_is_missing(
         .any(|conversation| conversation.id == conversation_id))
 }
 
+fn lock_current_live_session<'a>(
+    state: &'a AppState,
+    binding: &RestBinding,
+) -> Result<std::sync::MutexGuard<'a, ()>, String> {
+    let guard = state.session_transition.lock().map_err(|e| e.to_string())?;
+    require_unlocked_locked(state)?;
+    require_confirmed_live_action_binding_current(state, binding)?;
+    Ok(guard)
+}
+
+/// Signed REST checks lock/expiry themselves. Release the poller's session
+/// guard before network I/O, then resume only in the same confirmed session.
+/// A stale failure must not quarantine a replacement account's conversation.
+fn refresh_live_conversation<'a>(
+    state: &'a AppState,
+    guard: std::sync::MutexGuard<'a, ()>,
+    event_app: &AuthenticatedEventAppHandle,
+    conversation_id: &str,
+) -> Option<std::sync::MutexGuard<'a, ()>> {
+    drop(guard);
+    let _connect = state.connect_transition.lock().ok()?;
+    let binding = &event_app.binding;
+    require_confirmed_live_action_binding_current(state, binding).ok()?;
+    let result = hydrate_exact_live_conversation(state, binding, event_app, conversation_id);
+    let resumed = lock_current_live_session(state, binding).ok()?;
+    if let Err(error) = result {
+        report_live_conversation_hydration_failure(state, event_app, conversation_id, &error);
+        return None;
+    }
+    Some(resumed)
+}
+
 /// Resolve one presentation-free live hint through the exact signed REST
 /// directory. This is intentionally not a mini trust path: it reuses the same
 /// account pins, origin binding, ACL-filtered member directory and device
@@ -5261,7 +5454,7 @@ fn hydrate_exact_live_conversation(
         let client = state.client.lock().map_err(|error| error.to_string())?;
         client.authenticated_user_id()?
     };
-    let value = state.runtime.block_on(rest_send_json_for_binding(
+    let response = state.runtime.block_on(rest_send_json_with_expected_binding(
         state,
         reqwest::Method::GET,
         rest_api_url(
@@ -5270,14 +5463,45 @@ fn hydrate_exact_live_conversation(
         )?,
         &authenticated_user_id,
         None,
-        binding,
-    ))?;
+        Some(binding),
+    ));
+    let value = match response {
+        Ok(v) => v,
+        Err(RestSendFailure::Http(status, detail)) if matches!(status.as_u16(), 403 | 404) => {
+            let _session = lock_current_live_session(state, binding)?;
+            let mut client = state.client.lock().map_err(|e| e.to_string())?;
+            if require_authenticated_conversation_origin(state, &client, conversation_id).is_err()
+                || !client
+                    .db()
+                    .ok_or("database unavailable")?
+                    .is_circle(conversation_id)?
+            {
+                return Err(detail);
+            }
+            client.invalidate_device_roster_v1(conversation_id);
+            client.clear_authorized_conversation_senders(conversation_id);
+            quarantine_conversation_state(
+                state,
+                conversation_id,
+                "circle_access_revoked",
+                "Circle membership unavailable",
+            )?;
+            drop(client);
+            event_app.emit(
+                "veil://circle-removed",
+                serde_json::json!({"conversationId":conversation_id}),
+            )?;
+            return Ok(());
+        }
+        Err(error) => return Err(error.detail()),
+    };
     let conversation: SyncConversation = serde_json::from_value(value)
         .map_err(|error| format!("invalid exact conversation discovery response: {error}"))?;
     if conversation.id != conversation_id {
         return Err("exact conversation discovery changed its conversation id".to_string());
     }
 
+    let session = lock_current_live_session(state, binding)?;
     let (directory, sender_key_refresh) = pin_and_persist_sync_conversation(
         state,
         &authenticated_user_id,
@@ -5314,8 +5538,34 @@ fn hydrate_exact_live_conversation(
             "serverOrigin": projection.server_origin,
         }),
     )?;
+    drop(session);
 
     if sender_key_refresh.is_some() {
+        // A live discovery hint can precede the owner's epoch POST. On the
+        // incoming event worker only, allow that transaction to finish before
+        // admitting the first SKDM. Never sleep holding a client/session lock.
+        if conversation.conv_type == 1 {
+            for delay in [140, 360, 720] {
+                let parsed = fetch_authenticated_device_directory(
+                    state,
+                    &canonical_server_origin,
+                    &authenticated_user_id,
+                    conversation_id,
+                    Some(binding),
+                )?;
+                let owner = decode_canonical_uuid("Circle account", &authenticated_user_id)?;
+                if !parsed.device_set_ready
+                    || (parsed.membership_activated && parsed.membership_ready)
+                    || parsed
+                        .membership_bootstrap_owner
+                        .is_none_or(|s| s.account_id == owner)
+                {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(delay));
+                require_confirmed_live_action_binding_current(state, binding)?;
+            }
+        }
         match fetch_and_install_authenticated_device_directory(
             state,
             &binding.origin.canonical_server_origin(),
@@ -5324,6 +5574,26 @@ fn hydrate_exact_live_conversation(
             &directory,
             Some(binding),
         )? {
+            DeviceDirectoryInstallOutcome::Ready(_) if conversation.conv_type == 1 => {
+                let _session = lock_current_live_session(state, binding)?;
+                // Re-admission needs the exact signed directory, device bindings
+                // and epoch chain. Never clear unrelated crypto failures.
+                let mut blocked = state
+                    .unavailable_conversations
+                    .lock()
+                    .map_err(|e| e.to_string())?;
+                if blocked
+                    .get(conversation_id)
+                    .is_some_and(|d| d.code == "circle_access_revoked")
+                {
+                    blocked.remove(conversation_id);
+                }
+                drop(blocked);
+                event_app.emit(
+                    "veil://circle-ready",
+                    serde_json::json!({"conversationId":conversation_id}),
+                )?;
+            }
             DeviceDirectoryInstallOutcome::Ready(_) => {}
             DeviceDirectoryInstallOutcome::NotReady(reason) => {
                 return Err(format!(
@@ -5389,19 +5659,14 @@ fn sync_conversation_messages(
         event_app,
     } = scope;
     let mut cursor: Option<String> = None;
+    let mut visited = std::collections::HashSet::new();
     for _ in 0..OFFLINE_SYNC_MAX_PAGES {
         let url = offline_sync_url(
             server_http_url,
             &["v1", "messages", conversation_id],
             cursor.as_deref(),
         )?;
-        let value = state.runtime.block_on(rest_send_json(
-            state,
-            reqwest::Method::GET,
-            url,
-            authenticated_user_id,
-            None,
-        ))?;
+        let value = desktop_messages::sync_page(state, authenticated_user_id, url)?;
         let page: SyncMessagePage = serde_json::from_value(value)
             .map_err(|e| format!("invalid message sync response: {e}"))?;
         if page.count != page.messages.len() {
@@ -5685,6 +5950,17 @@ fn sync_conversation_messages(
                                     .as_ref()
                                     .ok_or("Sender-Key message context conversion failed")?,
                             )?;
+                            if matches!(&validation, veil_client::api::SenderKeyMessageContextInspectionV1::MissingExactRoute { .. })
+                                && !client.db().ok_or("database not initialized")?.message_exists(&message.id)?
+                                && client.is_excluded_sender_key_history_v1(conversation_id,
+                                    &response_identity,ciphertext,message_security_context.as_ref()
+                                        .ok_or("Sender-Key context missing")?)? {
+                                client.reconcile_remote_message_metadata(&message.id,conversation_id,
+                                    &response_identity,&metadata,
+                                    veil_store::models::RemoteMessageStateKind::Unavailable)?;
+                                stats.unavailable_history+=1;
+                                continue;
+                            }
                             if reconcile_sender_key_history_inspection(
                                 &mut client,
                                 &validation,
@@ -5924,7 +6200,12 @@ fn sync_conversation_messages(
         // Advance only after every non-duplicate record in the page was
         // authenticated, decrypted and durably persisted.
         match page.next_cursor {
-            Some(next) => cursor = Some(next),
+            Some(next) => {
+                if !visited.insert(next.clone()) {
+                    return Err("history cursor cycle".into());
+                }
+                cursor = Some(next);
+            }
             None => return Ok(()),
         }
     }
@@ -5944,19 +6225,14 @@ fn sync_offline_state(
     let mut stats = OfflineSyncStats::default();
     let mut cursor: Option<String> = None;
     let mut seen_conversations = std::collections::HashSet::new();
+    let mut directory_cursors = std::collections::HashSet::new();
     let mut directories = Vec::new();
     let mut isolation = ConversationSyncIsolation::default();
     let mut finished = false;
 
     for _ in 0..OFFLINE_SYNC_MAX_PAGES {
         let url = offline_sync_url(server_http_url, &["v1", "conversations"], cursor.as_deref())?;
-        let value = state.runtime.block_on(rest_send_json(
-            state,
-            reqwest::Method::GET,
-            url,
-            authenticated_user_id,
-            None,
-        ))?;
+        let value = desktop_messages::sync_page(state, authenticated_user_id, url)?;
         let page: SyncConversationPage = serde_json::from_value(value)
             .map_err(|e| format!("invalid conversation sync response: {e}"))?;
         if page.count != page.conversations.len() {
@@ -6039,7 +6315,12 @@ fn sync_offline_state(
         }
 
         match page.next_cursor {
-            Some(next) => cursor = Some(next),
+            Some(next) => {
+                if !directory_cursors.insert(next.clone()) {
+                    return Err("conversation cursor cycle".into());
+                }
+                cursor = Some(next);
+            }
             None => {
                 finished = true;
                 break;
@@ -6104,6 +6385,11 @@ fn sync_offline_state(
             },
         ) {
             require_session_still_unlocked(state)?;
+            if error == desktop_messages::SYNC_UNAVAILABLE {
+                // No authenticated row failed. Let normal reconnect replay
+                // already committed pages instead of quarantining this chat.
+                return Err(error);
+            }
             // Rows accepted earlier are independently authenticated and each
             // plaintext/ratchet mutation committed transactionally. There is no
             // remote message-cursor ACK: reconnect replays the page and those
@@ -6158,6 +6444,8 @@ fn confirm_authenticated_session_scope(
     let _session_transition = state.session_transition.lock().map_err(|e| e.to_string())?;
     validate_authenticated_session_scope(&state, &user_id, &canonical_server_origin, generation)?;
     let binding = authenticated_rest_binding(&state)?;
+    AttachmentSession::confirm(&state, &binding.origin, user_id)?;
+    *state.draft_binding.lock().map_err(|e| e.to_string())? = Some(binding.clone());
     *state
         .renderer_confirmed_rest_binding
         .lock()
@@ -6166,37 +6454,48 @@ fn confirm_authenticated_session_scope(
 }
 
 #[tauri::command]
-fn connect_to_server(
-    state: State<'_, AppState>,
+async fn connect_to_server(
     app: AppHandle,
     server_url: String,
     server_http_url: String,
 ) -> Result<AuthenticatedSessionScope, String> {
-    require_unlocked(&state)?;
+    let session_epoch = app
+        .state::<AppState>()
+        .session_epoch
+        .load(Ordering::Acquire);
+    tauri::async_runtime::spawn_blocking(move || {
+        connect_to_server_blocking(
+            app.state(),
+            app.clone(),
+            server_url,
+            server_http_url,
+            session_epoch,
+        )
+    })
+    .await
+    .map_err(|error| format!("connection task failed: {error}"))?
+}
+
+fn connect_to_server_blocking(
+    state: State<'_, AppState>,
+    app: AppHandle,
+    server_url: String,
+    server_http_url: String,
+    session_epoch: u64,
+) -> Result<AuthenticatedSessionScope, String> {
+    let require_same_session = || {
+        require_session_still_unlocked(&state)?;
+        if state.session_epoch.load(Ordering::Acquire) != session_epoch {
+            return Err("application session changed during connection".to_string());
+        }
+        Ok(())
+    };
     validate_server_endpoint_pair(&server_url, &server_http_url)?;
     let requested_rest_url =
         reqwest::Url::parse(&server_http_url).map_err(|e| format!("invalid REST URL: {e}"))?;
     let requested_rest_origin = rest_origin(&requested_rest_url)?;
     let canonical_server_origin = requested_rest_origin.canonical_server_origin();
-    let mut node_access_attempt = {
-        let mut pending = state
-            .pending_node_access_pass
-            .lock()
-            .map_err(|error| error.to_string())?;
-        node_access_attempt_for_origin(&mut pending, &canonical_server_origin, Instant::now())
-    };
-    {
-        let mut pending = state.pending_veil_link.lock().map_err(|e| e.to_string())?;
-        if pending
-            .as_ref()
-            .map(|link| link.canonical_origin != canonical_server_origin)
-            .unwrap_or(false)
-        {
-            *pending = None;
-        }
-    }
     let _connect_transition = state.connect_transition.lock().map_err(|e| e.to_string())?;
-    require_unlocked(&state)?;
     let previous_generation = state
         .rest_binding_generation
         .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
@@ -6212,9 +6511,29 @@ fn connect_to_server(
     // Linearize the new binding against the live poller. An old event either
     // completes under the same session mutex or observes readiness=false; it
     // can never be processed inside the new generation window.
-    {
+    let node_access_attempt = {
         let _session_transition = state.session_transition.lock().map_err(|e| e.to_string())?;
-        require_session_still_unlocked(&state)?;
+        require_unlocked_locked(&state)?;
+        require_same_session()?;
+        AttachmentSession::select_origin(&state, &requested_rest_binding.origin)?;
+        {
+            let mut drafts = state.draft_binding.lock().map_err(|e| e.to_string())?;
+            if drafts
+                .as_ref()
+                .is_some_and(|b| b.origin != requested_rest_binding.origin)
+            {
+                *drafts = None;
+            }
+        }
+        {
+            let mut pending = state.pending_veil_link.lock().map_err(|e| e.to_string())?;
+            if pending
+                .as_ref()
+                .is_some_and(|link| link.canonical_origin != canonical_server_origin)
+            {
+                *pending = None;
+            }
+        }
         state.offline_sync_ready.store(false, Ordering::SeqCst);
         *state
             .renderer_confirmed_rest_binding
@@ -6232,8 +6551,14 @@ fn connect_to_server(
         // The index stores plaintext in process memory and has no origin
         // field. Erase it before authenticating another binding.
         clear_published_search_snapshot_locked(&state)?;
-    }
+        let mut pending = state
+            .pending_node_access_pass
+            .lock()
+            .map_err(|e| e.to_string())?;
+        node_access_attempt_for_origin(&mut pending, &canonical_server_origin, Instant::now())
+    };
     let mut client = state.client.lock().map_err(|e| e.to_string())?;
+    require_same_session()?;
     client.clear_known_user_identities();
     client.clear_server_scoped_conversation_routing();
     client.clear_all_authorized_conversation_senders();
@@ -6246,13 +6571,6 @@ fn connect_to_server(
                 .map(|attempt| attempt.token.as_slice()),
         ),
     )?;
-    if let Some(attempt) = node_access_attempt.take() {
-        let mut pending = state
-            .pending_node_access_pass
-            .lock()
-            .map_err(|error| error.to_string())?;
-        clear_node_access_pass_after_success(&mut pending, attempt.flow_id);
-    }
     decode_canonical_uuid("authenticated user id", &result)?;
     let local_identity_key = client.identity_key()?;
     let local_signing_key = client.signing_key()?;
@@ -6265,6 +6583,14 @@ fn connect_to_server(
     {
         let _session_transition = state.session_transition.lock().map_err(|e| e.to_string())?;
         require_unlocked_locked(&state)?;
+        require_same_session()?;
+        if let Some(attempt) = node_access_attempt {
+            let mut pending = state
+                .pending_node_access_pass
+                .lock()
+                .map_err(|e| e.to_string())?;
+            clear_node_access_pass_after_success(&mut pending, attempt.flow_id);
+        }
         let client = state.client.lock().map_err(|e| e.to_string())?;
         let current_user_id = client.authenticated_user_id()?;
         let current_identity_key = client.identity_key()?;
@@ -6339,9 +6665,7 @@ fn connect_to_server(
         // land after require_unlocked but before this store and resurrect a
         // stale connection as ready while the native session is locked.
         let _session_transition = state.session_transition.lock().map_err(|e| e.to_string())?;
-        if !state.unlocked.load(Ordering::Acquire) {
-            return Err("application locked while completing offline sync".to_string());
-        }
+        require_same_session()?;
         let binding_matches = state
             .authenticated_rest_origin
             .lock()
@@ -6391,12 +6715,13 @@ fn connect_to_server(
             let mut direct_replay_binding = None;
             let mut direct_replay_cursor = None;
             let mut next_direct_replay = Instant::now();
+            let mut next_receipts = Instant::now();
             loop {
                 std::thread::sleep(std::time::Duration::from_millis(50));
                 if !state_inner.offline_sync_ready.load(Ordering::Acquire) {
                     continue;
                 }
-                let _session_transition = match state_inner.session_transition.lock() {
+                let session_transition = match state_inner.session_transition.lock() {
                     Ok(guard) => guard,
                     Err(_) => break,
                 };
@@ -6409,6 +6734,13 @@ fn connect_to_server(
                     Ok(binding) => binding,
                     Err(_) => continue,
                 };
+                // Discovery needs the confirmed binding for signed REST. Keep
+                // events queued while the renderer is still publishing prekeys.
+                if require_confirmed_live_action_binding_current(&state_inner, &event_binding)
+                    .is_err()
+                {
+                    continue;
+                }
                 let app_handle =
                     AuthenticatedEventAppHandle::new(raw_app_handle.clone(), event_binding.clone());
                 let mut client = match state_inner.client.lock() {
@@ -6440,6 +6772,11 @@ fn connect_to_server(
                             report.next_queue_order
                         };
                         next_direct_replay = Instant::now() + Duration::from_millis(250);
+                    }
+                    if client.is_connected() && Instant::now() >= next_receipts {
+                        desktop_messages::flush_receipts(&state_inner, &mut client, &event_binding)
+                            .await?;
+                        next_receipts = Instant::now() + Duration::from_millis(500);
                     }
                     client.poll_event_with_direct_ack_deadline_v1().await
                 }) {
@@ -6523,15 +6860,27 @@ fn connect_to_server(
                             attachments,
                             security_context,
                         } => {
-                            match local_conversation_is_missing(&client, &conversation_id) {
-                                Ok(true) => {
-                                    drop(client);
-                                    if let Err(error) = hydrate_exact_live_conversation(
-                                        &state_inner,
-                                        &event_binding,
-                                        &app_handle,
-                                        &conversation_id,
-                                    ) {
+                            let _session =
+                                match local_conversation_is_missing(&client, &conversation_id) {
+                                    Ok(true) => {
+                                        drop(client);
+                                        let Some(resumed) = refresh_live_conversation(
+                                            &state_inner,
+                                            session_transition,
+                                            &app_handle,
+                                            &conversation_id,
+                                        ) else {
+                                            continue;
+                                        };
+                                        client = match state_inner.client.lock() {
+                                            Ok(client) => client,
+                                            Err(_) => break,
+                                        };
+                                        resumed
+                                    }
+                                    Ok(false) => session_transition,
+                                    Err(error) => {
+                                        drop(client);
                                         report_live_conversation_hydration_failure(
                                             &state_inner,
                                             &app_handle,
@@ -6540,23 +6889,7 @@ fn connect_to_server(
                                         );
                                         continue;
                                     }
-                                    client = match state_inner.client.lock() {
-                                        Ok(client) => client,
-                                        Err(_) => break,
-                                    };
-                                }
-                                Ok(false) => {}
-                                Err(error) => {
-                                    drop(client);
-                                    report_live_conversation_hydration_failure(
-                                        &state_inner,
-                                        &app_handle,
-                                        &conversation_id,
-                                        &error,
-                                    );
-                                    continue;
-                                }
-                            }
+                                };
                             if !live_conversation_origin_is_current(
                                 &state_inner,
                                 &app_handle,
@@ -6806,6 +7139,36 @@ fn connect_to_server(
                                     continue;
                                 }
                             };
+                            if sender_key_mode
+                                && client
+                                    .db()
+                                    .is_some_and(|db| db.is_receipt(&message_id).unwrap_or(true))
+                            {
+                                drop(client);
+                                let _ = app_handle.emit(
+                                    "veil://circle-reads",
+                                    serde_json::json!({"conversationId":conversation_id}),
+                                );
+                                continue;
+                            }
+                            if let Some(frame) = veil_store::db::messaging::parse_receipt(&text)
+                                .filter(|_| {
+                                    !sender_key_mode
+                                        && attachments.is_empty()
+                                        && reply_to_id.is_none()
+                                })
+                            {
+                                drop(client);
+                                let _ = app_handle.emit(
+                                    "veil://direct-receipt",
+                                    serde_json::json!({
+                                        "conversationId": conversation_id,
+                                        "ids": frame.targets(),
+                                        "delivery": if frame.is_read() { "read" } else { "delivered" }
+                                    }),
+                                );
+                                continue;
+                            }
                             let conversation_context = client.db().and_then(|db| {
                                 db.get_conversations().ok().and_then(|conversations| {
                                     conversations
@@ -6841,6 +7204,37 @@ fn connect_to_server(
                                     })
                                 })
                                 .collect::<Vec<_>>();
+                            let circle = conversation_type == Some("group");
+                            let room = conversation_type == Some("channel") || circle;
+                            let alert = if room {
+                                client.db().and_then(|db| {
+                                    let user = client.authenticated_user_id().ok()?;
+                                    if user == author_snapshot.locator.user_id {
+                                        return None;
+                                    }
+                                    db.room_alert(
+                                        &event_binding.origin.canonical_server_origin(),
+                                        &conversation_id,
+                                        &user,
+                                        &text,
+                                        reply_to_id.as_deref(),
+                                    )
+                                    .ok()
+                                    .flatten()
+                                })
+                            } else if conversation_type == Some("dm") {
+                                client.db().and_then(|db| {
+                                    db.direct_alert(
+                                        &event_binding.origin.canonical_server_origin(),
+                                        &conversation_id,
+                                        reply_to_id.as_deref(),
+                                    )
+                                    .ok()
+                                    .flatten()
+                                })
+                            } else {
+                                Some("message")
+                            };
                             drop(client); // Release lock before emitting
 
                             let _ = app_handle.emit(
@@ -6866,14 +7260,29 @@ fn connect_to_server(
                                 }),
                             );
 
-                            // Desktop notification
-                            let _ = app_handle
-                                .raw_app()
-                                .notification()
-                                .builder()
-                                .title("Veil")
-                                .body("New encrypted message")
-                                .show();
+                            if let Some(kind) = alert {
+                                if room || conversation_type == Some("dm") {
+                                    let _=app_handle.emit(if circle {"veil://circle-alert"}else if room {"veil://room-alert"}else{"veil://direct-alert"},serde_json::json!({
+                                        "conversationId":conversation_id, "messageId":message_id, "kind":kind
+                                    }));
+                                }
+                                // No author, Room, reply, or text on the lock screen.
+                                #[cfg(not(test))]
+                                if (!room && conversation_type != Some("dm"))
+                                    || !app_handle
+                                        .raw_app()
+                                        .get_webview_window("main")
+                                        .is_some_and(|w| w.is_focused().unwrap_or(false))
+                                {
+                                    let _ = app_handle
+                                        .raw_app()
+                                        .notification()
+                                        .builder()
+                                        .title("Veil")
+                                        .body("New encrypted message")
+                                        .show();
+                                }
+                            }
                         }
                         ConnectionEvent::MessageAcked {
                             message_id,
@@ -6883,6 +7292,12 @@ fn connect_to_server(
                             mutation,
                             ..
                         } => {
+                            if client
+                                .db()
+                                .is_some_and(|db| db.is_receipt(&message_id).unwrap_or(false))
+                            {
+                                continue;
+                            }
                             drop(client);
                             let _ = app_handle.emit(
                                 "veil://message-ack",
@@ -7190,6 +7605,9 @@ fn connect_to_server(
                                 }
                             };
 
+                            if new_text.is_empty() {
+                                continue;
+                            }
                             drop(client);
 
                             let _ = app_handle.emit(
@@ -7404,6 +7822,20 @@ fn connect_to_server(
                             identity_key,
                             started,
                         } => {
+                            if !client.db().is_some_and(|db| {
+                                matches!(db.direct_blocked(&conversation_id), Ok(false))
+                            }) {
+                                continue;
+                            }
+                            // Direct can deliver typing before the first message
+                            // discovers the conversation. An ephemeral hint must
+                            // neither create a directory row nor quarantine it.
+                            if matches!(
+                                local_conversation_is_missing(&client, &conversation_id),
+                                Ok(true)
+                            ) {
+                                continue;
+                            }
                             if !live_conversation_origin_is_current(
                                 &state_inner,
                                 &app_handle,
@@ -7438,6 +7870,11 @@ fn connect_to_server(
                             username,
                             add,
                         } => {
+                            if !client.db().is_some_and(|db| {
+                                matches!(db.direct_blocked(&conversation_id), Ok(false))
+                            }) {
+                                continue;
+                            }
                             if !live_conversation_origin_is_current(
                                 &state_inner,
                                 &app_handle,
@@ -7451,6 +7888,18 @@ fn connect_to_server(
                                 &state_inner,
                                 &conversation_id,
                             ) {
+                                drop(client);
+                                continue;
+                            }
+                            // Bind any reaction (including a shared pin) to the
+                            // persisted Room before changing its local state.
+                            if require_persisted_message_conversation(
+                                &client,
+                                &message_id,
+                                &conversation_id,
+                            )
+                            .is_err()
+                            {
                                 drop(client);
                                 continue;
                             }
@@ -7588,19 +8037,12 @@ fn connect_to_server(
                         }
                         ConnectionEvent::ConversationAvailable { conversation_id } => {
                             drop(client);
-                            if let Err(error) = hydrate_exact_live_conversation(
+                            drop(refresh_live_conversation(
                                 &state_inner,
-                                &event_binding,
+                                session_transition,
                                 &app_handle,
                                 &conversation_id,
-                            ) {
-                                report_live_conversation_hydration_failure(
-                                    &state_inner,
-                                    &app_handle,
-                                    &conversation_id,
-                                    &error,
-                                );
-                            }
+                            ));
                         }
                         ConnectionEvent::ServerEvent {
                             event_type,
@@ -7760,15 +8202,27 @@ fn connect_to_server(
                             route,
                         } => {
                             let conversation_id = route.conversation_id.clone();
-                            match local_conversation_is_missing(&client, &conversation_id) {
-                                Ok(true) => {
-                                    drop(client);
-                                    if let Err(error) = hydrate_exact_live_conversation(
-                                        &state_inner,
-                                        &event_binding,
-                                        &app_handle,
-                                        &conversation_id,
-                                    ) {
+                            let _session =
+                                match local_conversation_is_missing(&client, &conversation_id) {
+                                    Ok(true) => {
+                                        drop(client);
+                                        let Some(resumed) = refresh_live_conversation(
+                                            &state_inner,
+                                            session_transition,
+                                            &app_handle,
+                                            &conversation_id,
+                                        ) else {
+                                            continue;
+                                        };
+                                        client = match state_inner.client.lock() {
+                                            Ok(client) => client,
+                                            Err(_) => break,
+                                        };
+                                        resumed
+                                    }
+                                    Ok(false) => session_transition,
+                                    Err(error) => {
+                                        drop(client);
                                         report_live_conversation_hydration_failure(
                                             &state_inner,
                                             &app_handle,
@@ -7777,23 +8231,7 @@ fn connect_to_server(
                                         );
                                         continue;
                                     }
-                                    client = match state_inner.client.lock() {
-                                        Ok(client) => client,
-                                        Err(_) => break,
-                                    };
-                                }
-                                Ok(false) => {}
-                                Err(error) => {
-                                    drop(client);
-                                    report_live_conversation_hydration_failure(
-                                        &state_inner,
-                                        &app_handle,
-                                        &conversation_id,
-                                        &error,
-                                    );
-                                    continue;
-                                }
-                            }
+                                };
                             if !live_conversation_origin_is_current(
                                 &state_inner,
                                 &app_handle,
@@ -7897,7 +8335,6 @@ enum MessageSendAcceptance {
     },
 }
 
-#[tauri::command]
 fn send_message(
     state: State<'_, AppState>,
     conversation_id: String,
@@ -7906,6 +8343,12 @@ fn send_message(
     expected_server_origin: String,
     expected_binding_generation: String,
 ) -> Result<MessageSendAcceptance, String> {
+    if text.starts_with(veil_store::db::circle::READ_PREFIX) {
+        return Err("Reserved Circle control frame".into());
+    }
+    if text.starts_with(veil_store::db::messaging::RECEIPT_PREFIX) {
+        return Err("reserved Direct control frame".into());
+    }
     let live_action_binding = capture_confirmed_live_action_binding(&state)?;
     validate_expected_live_action_binding(
         &live_action_binding,
@@ -7913,6 +8356,7 @@ fn send_message(
         &expected_binding_generation,
     )?;
     require_conversation_crypto_available(&state, &conversation_id)?;
+    circle::check_send(&state, &live_action_binding, &conversation_id)?;
     let mut client = state.client.lock().map_err(|e| e.to_string())?;
     require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
     require_authenticated_conversation_origin(&state, &client, &conversation_id)?;
@@ -7949,6 +8393,53 @@ struct UploadTokenResponse {
     token: String,
     expires_at: String,
     base_path: String,
+}
+
+async fn attachment_token(
+    state: &AppState,
+    user_id: &str,
+    binding: &RestBinding,
+) -> Result<UploadTokenResponse, String> {
+    // The signed endpoint requires a JSON representation. An empty object
+    // requests the default TTL and signs the exact bytes sent on the wire.
+    let origin = binding.origin.canonical_server_origin();
+    // Issuing another short-lived token is safe. Do not retry creation of the
+    // tus resource or publication of a message after an ambiguous response.
+    let url = rest_api_url(&origin, &["v1", "uploads", "token"])?;
+    let mut retries = [500, 1500].into_iter();
+    let value = loop {
+        // Each attempt signs a fresh request and checks the exact binding.
+        match rest_send_json_with_expected_binding(
+            state,
+            reqwest::Method::POST,
+            url.clone(),
+            user_id,
+            Some(serde_json::json!({})),
+            Some(binding),
+        )
+        .await
+        {
+            Ok(value) => break value,
+            Err(RestSendFailure::Transport(error))
+                if error.is_connect() || error.is_timeout() || error.is_request() =>
+            {
+                let Some(delay) = retries.next() else {
+                    return Err(RestSendFailure::Transport(error).detail());
+                };
+                tokio::time::sleep(Duration::from_millis(delay)).await;
+            }
+            Err(error) => return Err(error.detail()),
+        }
+    };
+    let token: UploadTokenResponse = serde_json::from_value(value)
+        .map_err(|error| format!("invalid attachment token response: {error}"))?;
+    if token.token.is_empty()
+        || token.base_path != "/v1/uploads/files/"
+        || chrono::DateTime::parse_from_rfc3339(&token.expires_at).is_err()
+    {
+        return Err("attachment token response violates the protocol".to_string());
+    }
+    Ok(token)
 }
 
 #[derive(serde::Deserialize)]
@@ -8037,26 +8528,6 @@ fn prepare_local_attachment(path: PathBuf) -> Result<PreparedLocalAttachment, St
     })
 }
 
-async fn prepare_local_attachments(
-    paths: Vec<PathBuf>,
-) -> Result<Vec<PreparedLocalAttachment>, String> {
-    if paths.is_empty() || paths.len() > veil_client::attachments::MAX_ATTACHMENTS_PER_MESSAGE {
-        return Err(format!(
-            "select between 1 and {} attachments",
-            veil_client::attachments::MAX_ATTACHMENTS_PER_MESSAGE
-        ));
-    }
-    let mut prepared = Vec::with_capacity(paths.len());
-    for path in paths {
-        prepared.push(
-            tauri::async_runtime::spawn_blocking(move || prepare_local_attachment(path))
-                .await
-                .map_err(|error| format!("prepare attachment task failed: {error}"))??,
-        );
-    }
-    Ok(prepared)
-}
-
 /// Run a blocking native operation away from Tauri's async executor.
 ///
 /// `AppState::runtime` deliberately owns the client transport runtime. Calling
@@ -8084,9 +8555,8 @@ async fn send_attachment_message(
     reply_to_id: Option<String>,
     drop_capability: Option<String>,
     expected_binding: ExpectedLiveActionBindingRequest,
+    progress: attachment_transfer::ProgressChannel,
 ) -> Result<Option<u64>, String> {
-    use rand::RngCore;
-
     let live_action_binding = capture_confirmed_live_action_binding(&state)?;
     validate_expected_live_action_binding(
         &live_action_binding,
@@ -8098,6 +8568,10 @@ async fn send_attachment_message(
         let client = state.client.lock().map_err(|error| error.to_string())?;
         require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
         require_authenticated_conversation_origin(&state, &client, &conversation_id)?;
+        client
+            .db()
+            .ok_or("database not initialized")?
+            .require_direct_outgoing_allowed(&conversation_id)?;
         if let Some(reply_to_id) = reply_to_id.as_deref() {
             require_persisted_message_conversation(&client, reply_to_id, &conversation_id)?;
         }
@@ -8119,91 +8593,30 @@ async fn send_attachment_message(
             .collect()
     };
     require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-    let prepared = prepare_local_attachments(paths).await?;
-    require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-
-    let server_http_url = live_action_binding.origin.canonical_server_origin();
-    let authenticated_user_id = {
-        let client = state.client.lock().map_err(|error| error.to_string())?;
-        client.authenticated_user_id()?.to_string()
-    };
-    let token_value = rest_send_json_for_binding(
+    let job = attachment_queue::Job::upload(
         &state,
-        reqwest::Method::POST,
-        rest_api_url(&server_http_url, &["v1", "uploads", "token"])?,
-        &authenticated_user_id,
-        None,
         &live_action_binding,
+        conversation_id,
+        text,
+        reply_to_id,
+        paths,
+    )?;
+    Ok(
+        attachment_queue::enqueue(&app, &state, live_action_binding, job, progress)
+            .await?
+            .and_then(|done| done.sequence),
     )
-    .await?;
-    let token: UploadTokenResponse = serde_json::from_value(token_value)
-        .map_err(|error| format!("invalid upload token response: {error}"))?;
-    if token.token.is_empty()
-        || token.base_path != "/v1/uploads/files/"
-        || chrono::DateTime::parse_from_rfc3339(&token.expires_at).is_err()
-    {
-        return Err("upload token response violates the protocol".to_string());
-    }
-    let tus = veil_uploads::TusClient::new(&server_http_url, token.token)
-        .map_err(|error| format!("initialize encrypted uploader: {error}"))?;
-    let mut outgoing = Vec::with_capacity(prepared.len());
-    for local in &prepared {
-        require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-        let mut content_key = Zeroizing::new([0u8; 32]);
-        rand::rngs::OsRng.fill_bytes(content_key.as_mut());
-        let plan = veil_uploads::prepare_streaming_upload(&content_key, &local.source_path)
-            .await
-            .map_err(|error| format!("prepare encrypted upload: {error}"))?;
-        let handle = tus
-            .create_streaming_upload(&content_key, &plan, &veil_uploads::TusUploadInit::default())
-            .await
-            .map_err(|error| format!("create encrypted upload: {error}"))?;
-        tus.upload_file_streaming(&handle, &content_key, &plan, &local.source_path, &mut ())
-            .await
-            .map_err(|error| format!("stream encrypted upload: {error}"))?;
-        require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-        outgoing.push(veil_client::attachments::OutgoingAttachmentV1 {
-            media_id: handle.file_id,
-            file_name: local.file_name.clone(),
-            detected_mime: local.detected_mime.clone(),
-            format_version: plan.metadata.format_version,
-            nonce_prefix: plan.metadata.nonce_prefix,
-            chunk_count: plan.metadata.chunk_count,
-            plaintext_size: plan.metadata.plaintext_size,
-            ciphertext_size: plan.metadata.ciphertext_size,
-            content_key: *content_key,
-        });
-    }
-
-    let app_handle = app.clone();
-    let sequence = run_blocking_native_task("finalize encrypted attachment message", move || {
-        let state = app_handle.state::<AppState>();
-        let mut client = state.client.lock().map_err(|error| error.to_string())?;
-        require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-        require_authenticated_conversation_origin(&state, &client, &conversation_id)?;
-        // Live quarantine writers take this same client mutex before publishing
-        // their diagnostic. Rechecking here linearizes the completed upload
-        // with that fail-closed transition without holding the diagnostic lock
-        // across transport I/O.
-        require_conversation_crypto_available(&state, &conversation_id)?;
-        state.runtime.block_on(client.send_message_with_attachments(
-            &conversation_id,
-            &text,
-            reply_to_id.as_deref(),
-            outgoing,
-        ))
-    })
-    .await?;
-    Ok(Some(sequence))
 }
 
 #[tauri::command]
 async fn save_message_attachment(
+    app: AppHandle,
     state: State<'_, AppState>,
     message_id: String,
     ordinal: u8,
     expected_server_origin: String,
     expected_binding_generation: String,
+    progress: attachment_transfer::ProgressChannel,
 ) -> Result<Option<String>, String> {
     let live_action_binding = capture_confirmed_live_action_binding(&state)?;
     validate_expected_live_action_binding(
@@ -8211,21 +8624,10 @@ async fn save_message_attachment(
         &expected_server_origin,
         &expected_binding_generation,
     )?;
-    let (attachment, authenticated_user_id) = {
+    let attachment = {
         let client = state.client.lock().map_err(|error| error.to_string())?;
         require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-        let db = client.db().ok_or("database not initialized")?;
-        let conversation_id = db
-            .get_message_binding(&message_id)?
-            .map(|binding| binding.0)
-            .ok_or("attachment message is absent from encrypted local storage")?;
-        require_authenticated_conversation_origin(&state, &client, &conversation_id)?;
-        let attachment = db
-            .get_message_attachments(&message_id)?
-            .into_iter()
-            .find(|attachment| attachment.ordinal == ordinal)
-            .ok_or("attachment is absent from encrypted local storage")?;
-        (attachment, client.authenticated_user_id()?.to_string())
+        attachment_queue::attachment(&state, &client, &message_id, ordinal)?
     };
     let Some(destination) = rfd::AsyncFileDialog::new()
         .set_title("Save decrypted attachment")
@@ -8240,48 +8642,18 @@ async fn save_message_attachment(
         return Err("choose a new destination; secure save never overwrites a file".to_string());
     }
     require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-    let server_http_url = live_action_binding.origin.canonical_server_origin();
-    let token_value = rest_send_json_for_binding(
-        &state,
-        reqwest::Method::POST,
-        rest_api_url(&server_http_url, &["v1", "uploads", "token"])?,
-        &authenticated_user_id,
-        None,
-        &live_action_binding,
-    )
-    .await?;
-    let token: UploadTokenResponse = serde_json::from_value(token_value)
-        .map_err(|error| format!("invalid download token response: {error}"))?;
-    if token.token.is_empty()
-        || token.base_path != "/v1/uploads/files/"
-        || chrono::DateTime::parse_from_rfc3339(&token.expires_at).is_err()
-    {
-        return Err("download token response violates the protocol".to_string());
-    }
-    let tus = veil_uploads::TusClient::new(&server_http_url, token.token)
-        .map_err(|error| format!("initialize encrypted download: {error}"))?;
-    let metadata = veil_uploads::EncryptedFileMeta {
-        format_version: attachment.format_version,
-        nonce_prefix: attachment.nonce_prefix,
-        chunk_count: attachment.chunk_count,
-        plaintext_size: attachment.plaintext_size,
-        ciphertext_size: attachment.ciphertext_size,
+    let job = attachment_queue::Job::Download {
+        message_id,
+        ordinal,
+        destination,
+        media_id: attachment.media_id.clone(),
+        file_name: attachment.file_name.clone(),
     };
-    tus.download_file_streaming(
-        &attachment.media_id,
-        &attachment.content_key,
-        &metadata,
-        &destination,
-        &mut (),
+    Ok(
+        attachment_queue::enqueue(&app, &state, live_action_binding, job, progress)
+            .await?
+            .and_then(|done| done.mime),
     )
-    .await
-    .map_err(|error| format!("download and authenticate attachment: {error}"))?;
-    require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
-    let actual_mime = infer::get_from_path(&destination)
-        .map_err(|error| format!("inspect decrypted attachment type: {error}"))?
-        .map_or("application/octet-stream", |kind| kind.mime_type())
-        .to_string();
-    Ok(Some(actual_mime))
 }
 
 async fn fetch_authenticated_ciphertext_range(
@@ -8356,7 +8728,7 @@ async fn create_attachment_media_source(
         &expected_server_origin,
         &expected_binding_generation,
     )?;
-    let (attachment, authenticated_user_id) = {
+    let (attachment, authenticated_user_id, chat) = {
         let client = state.client.lock().map_err(|error| error.to_string())?;
         require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
         let db = client.db().ok_or("database not initialized")?;
@@ -8364,32 +8736,20 @@ async fn create_attachment_media_source(
             .get_message_binding(&message_id)?
             .map(|binding| binding.0)
             .ok_or("media message is absent from encrypted local storage")?;
-        require_authenticated_conversation_origin(&state, &client, &conversation_id)?;
+        media::visible(&state, &client, &conversation_id, &message_id)?;
         let attachment = db
             .get_message_attachments(&message_id)?
             .into_iter()
             .find(|attachment| attachment.ordinal == ordinal)
             .ok_or("media attachment is absent from encrypted local storage")?;
-        (attachment, client.authenticated_user_id()?.to_string())
+        (
+            attachment,
+            client.authenticated_user_id()?.to_string(),
+            conversation_id,
+        )
     };
     let server_origin = live_action_binding.origin.canonical_server_origin();
-    let token_value = rest_send_json_for_binding(
-        &state,
-        reqwest::Method::POST,
-        rest_api_url(&server_origin, &["v1", "uploads", "token"])?,
-        &authenticated_user_id,
-        None,
-        &live_action_binding,
-    )
-    .await?;
-    let token: UploadTokenResponse = serde_json::from_value(token_value)
-        .map_err(|error| format!("invalid media token response: {error}"))?;
-    if token.token.is_empty()
-        || token.base_path != "/v1/uploads/files/"
-        || chrono::DateTime::parse_from_rfc3339(&token.expires_at).is_err()
-    {
-        return Err("media token response violates the protocol".to_string());
-    }
+    let token = attachment_token(&state, &authenticated_user_id, &live_action_binding).await?;
     let metadata = veil_uploads::EncryptedFileMeta {
         format_version: attachment.format_version,
         nonce_prefix: attachment.nonce_prefix,
@@ -8425,7 +8785,23 @@ async fn create_attachment_media_source(
     let actual_mime = infer::get(&plaintext)
         .map(|kind| kind.mime_type().to_string())
         .ok_or("decrypted attachment has no recognized media signature")?;
-    if !actual_mime.starts_with("video/") && !actual_mime.starts_with("audio/") {
+    if !matches!(
+        actual_mime.as_str(),
+        "video/mp4"
+            | "video/webm"
+            | "video/quicktime"
+            | "video/x-matroska"
+            | "audio/mp4"
+            | "audio/x-m4a"
+            | "audio/mpeg"
+            | "audio/wav"
+            | "audio/x-wav"
+            | "audio/ogg"
+            | "audio/flac"
+            | "audio/x-flac"
+            | "audio/webm"
+            | "audio/aac"
+    ) {
         return Err("decrypted attachment is not supported audio or video".to_string());
     }
     require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
@@ -8439,9 +8815,15 @@ async fn create_attachment_media_source(
         .lock()
         .map_err(|error| error.to_string())?;
     sessions.retain(|_, session| session.expires_at > Instant::now());
+    if sessions.len() >= 6 {
+        return Err("Close an existing media preview".into());
+    }
     sessions.insert(
         capability.clone(),
         MediaSession {
+            conversation_id: chat,
+            message_id,
+            generation: live_action_binding.generation,
             media_id: attachment.media_id.clone(),
             metadata,
             content_key: attachment.content_key,
@@ -8452,7 +8834,13 @@ async fn create_attachment_media_source(
             expires_at: Instant::now() + MEDIA_SESSION_TTL,
         },
     );
-    Ok(format!("veilfile://localhost/{capability}"))
+    // WebView2 routes Tauri custom protocols through a virtual HTTP host.
+    // Keep the capability inside the app's registered veilfile handler.
+    #[cfg(windows)]
+    let media_origin = "http://veilfile.localhost";
+    #[cfg(not(windows))]
+    let media_origin = "veilfile://localhost";
+    Ok(format!("{media_origin}/{capability}"))
 }
 
 fn media_session_snapshot(
@@ -8468,6 +8856,7 @@ fn media_session_snapshot(
         return Err("media capability is unavailable".to_string());
     }
     let current_epoch = state.session_epoch.load(Ordering::Acquire);
+    let binding = capture_confirmed_live_action_binding(state)?;
     let mut sessions = state
         .media_sessions
         .lock()
@@ -8478,13 +8867,14 @@ fn media_session_snapshot(
     let session = sessions
         .get(capability)
         .ok_or("media capability is unavailable")?;
-    let current_origin = authenticated_rest_binding(state)?
-        .origin
-        .canonical_server_origin();
-    if current_origin != session.server_origin {
+    if binding.origin.canonical_server_origin() != session.server_origin
+        || binding.generation != session.generation
+    {
         return Err("media capability origin is no longer active".to_string());
     }
-    Ok(MediaSessionSnapshot {
+    let chat = session.conversation_id.clone();
+    let id = session.message_id.clone();
+    let snapshot = MediaSessionSnapshot {
         media_id: session.media_id.clone(),
         metadata: session.metadata.clone(),
         content_key: session.content_key,
@@ -8492,7 +8882,12 @@ fn media_session_snapshot(
         server_origin: session.server_origin.clone(),
         bearer: Zeroizing::new(session.bearer.to_string()),
         native_session_epoch: session.native_session_epoch,
-    })
+    };
+    drop(sessions);
+    let client = state.client.lock().map_err(|e| e.to_string())?;
+    require_confirmed_live_action_binding_current(state, &binding)?;
+    media::visible(state, &client, &chat, &id)?;
+    Ok(snapshot)
 }
 
 fn parse_media_plaintext_range(value: Option<&str>, total: u64) -> Result<(u64, u64), String> {
@@ -9026,22 +9421,29 @@ fn preserve_created_group_outcome(
 
 /// Create a new group on the server. Returns the conversation_id once the
 /// canonical POST succeeded; subsequent crypto setup failures are quarantined.
-#[tauri::command]
 fn create_group(
     state: State<'_, AppState>,
     app: AppHandle,
     server_http_url: String,
     user_id: String,
     name: String,
-    member_user_id: String,
-    member_identity_key: String,
+    members: Vec<circle::Peer>,
+    expected_binding: ExpectedLiveActionBindingRequest,
 ) -> Result<String, String> {
     require_live_transport_ready(&state)?;
     let _connect_transition = state.connect_transition.lock().map_err(|e| e.to_string())?;
     require_live_transport_ready(&state)?;
     let live_action_binding = capture_confirmed_live_action_binding(&state)?;
     let event_app = AuthenticatedEventAppHandle::for_current(&app)?;
-    validate_directory_text("group name", &name, 256, false)?;
+    validate_expected_live_action_binding(
+        &live_action_binding,
+        &expected_binding.expected_server_origin,
+        &expected_binding.expected_binding_generation,
+    )?;
+    validate_directory_text("group name", &name, 100, false)?;
+    if name.trim() != name || name.is_empty() {
+        return Err("Invalid Circle name".into());
+    }
     let authenticated_user_id = {
         let client = state.client.lock().map_err(|error| error.to_string())?;
         require_confirmed_live_action_binding_current(&state, &live_action_binding)?;
@@ -9050,24 +9452,21 @@ fn create_group(
     if user_id != authenticated_user_id {
         return Err("group creator does not match the authenticated session".to_string());
     }
-    decode_canonical_uuid("initial Circle member user_id", &member_user_id)?;
-    if member_user_id == authenticated_user_id {
-        return Err("a Circle requires at least one other account".to_string());
+    let initial = members;
+    let selected = circle::validate_initial_members(&authenticated_user_id, &initial)?;
+    {
+        let client = state.client.lock().map_err(|e| e.to_string())?;
+        for peer in &initial {
+            client.ensure_user_identity_binding_compatible(&peer.user_id, peer.key()?)?;
+        }
     }
-    let member_key =
-        decode_lower_hex_fixed::<32>("initial Circle member identity_key", &member_identity_key)?;
-    let resp = state.runtime.block_on(rest_send_json(
+    let resp = state.runtime.block_on(rest_send_json_for_binding(
         &state,
         reqwest::Method::POST,
         rest_api_url(&server_http_url, &["v1", "groups"])?,
         &authenticated_user_id,
-        Some(serde_json::json!({
-            "name": name,
-            "members": [{
-                "user_id": member_user_id,
-                "identity_key": hex::encode(member_key),
-            }],
-        })),
+        Some(serde_json::json!({"name":name,"members":selected})),
+        &live_action_binding,
     ))?;
 
     let conv_id = resp["conversation_id"]
@@ -9075,9 +9474,7 @@ fn create_group(
         .ok_or("no conversation_id")?
         .to_string();
     decode_canonical_uuid("created group conversation_id", &conv_id)?;
-    let canonical_server_origin = authenticated_rest_binding(&state)?
-        .origin
-        .canonical_server_origin();
+    let canonical_server_origin = live_action_binding.origin.canonical_server_origin();
     let created_at = identity_observed_at();
 
     let crypto_setup = (|| -> Result<(), String> {
@@ -9100,9 +9497,6 @@ fn create_group(
             client.mark_channel_conversation(&conv_id);
         }
 
-        // A newly-created group is unusable until the signed exact-device roster
-        // is pinned and its device-owned Sender-Key generation has reached every
-        // other eligible device (including our own other installations).
         let members = fetch_authorized_conversation_directory(
             &state,
             &server_http_url,
@@ -9111,6 +9505,9 @@ fn create_group(
             Some(&live_action_binding),
             Some(&event_app),
         )?;
+        if members.len() != initial.len() + 1 || !initial.iter().all(|p| p.matches(&members)) {
+            return Err("Created Circle roster differs from the selected accounts".into());
+        }
         let account_directory = pinned_account_directory_from_json(&members)?;
         if let DeviceDirectoryInstallOutcome::NotReady(reason) =
             fetch_and_install_authenticated_device_directory(
@@ -9618,7 +10015,6 @@ fn fetch_and_install_authenticated_device_directory_inner(
     Ok(DeviceDirectoryInstallOutcome::Ready(evidence))
 }
 
-#[tauri::command]
 fn get_group_members(
     state: State<'_, AppState>,
     app: AppHandle,
@@ -9786,16 +10182,13 @@ fn rest_request_target(url: &reqwest::Url) -> String {
 
 async fn read_bounded_response(
     mut response: reqwest::Response,
-) -> Result<(reqwest::StatusCode, Vec<u8>), String> {
+) -> Result<(reqwest::StatusCode, Vec<u8>), RestSendFailure> {
     let status = response.status();
     if response
         .content_length()
         .is_some_and(|length| length > MAX_REST_RESPONSE_BYTES as u64)
     {
-        return Err(format!(
-            "HTTP response exceeds {} bytes",
-            MAX_REST_RESPONSE_BYTES
-        ));
+        return Err(format!("HTTP response exceeds {} bytes", MAX_REST_RESPONSE_BYTES).into());
     }
     let mut body = Vec::with_capacity(
         response
@@ -9806,17 +10199,14 @@ async fn read_bounded_response(
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|e| format!("read response body: {e}"))?
+        .map_err(RestSendFailure::InterruptedBody)?
     {
         let new_len = body
             .len()
             .checked_add(chunk.len())
             .ok_or_else(|| "HTTP response length overflow".to_string())?;
         if new_len > MAX_REST_RESPONSE_BYTES {
-            return Err(format!(
-                "HTTP response exceeds {} bytes",
-                MAX_REST_RESPONSE_BYTES
-            ));
+            return Err(format!("HTTP response exceeds {} bytes", MAX_REST_RESPONSE_BYTES).into());
         }
         body.extend_from_slice(&chunk);
     }
@@ -9936,7 +10326,9 @@ async fn rest_send_json(
     user_id: &str,
     body: Option<serde_json::Value>,
 ) -> Result<serde_json::Value, String> {
-    rest_send_json_with_expected_binding(state, method, url, user_id, body, None).await
+    rest_send_json_with_expected_binding(state, method, url, user_id, body, None)
+        .await
+        .map_err(RestSendFailure::detail)
 }
 
 async fn rest_send_json_for_binding(
@@ -9949,6 +10341,30 @@ async fn rest_send_json_for_binding(
 ) -> Result<serde_json::Value, String> {
     rest_send_json_with_expected_binding(state, method, url, user_id, body, Some(expected_binding))
         .await
+        .map_err(RestSendFailure::detail)
+}
+
+enum RestSendFailure {
+    Transport(reqwest::Error),
+    InterruptedBody(reqwest::Error),
+    Http(reqwest::StatusCode, String),
+    Other(String),
+}
+
+impl From<String> for RestSendFailure {
+    fn from(detail: String) -> Self {
+        Self::Other(detail)
+    }
+}
+
+impl RestSendFailure {
+    fn detail(self) -> String {
+        match self {
+            Self::Transport(error) => format!("http request failed: {error}"),
+            Self::InterruptedBody(error) => format!("read response body: {error}"),
+            Self::Http(_, detail) | Self::Other(detail) => detail,
+        }
+    }
 }
 
 async fn rest_send_json_with_expected_binding(
@@ -9958,7 +10374,7 @@ async fn rest_send_json_with_expected_binding(
     user_id: &str,
     body: Option<serde_json::Value>,
     expected_binding: Option<&RestBinding>,
-) -> Result<serde_json::Value, String> {
+) -> Result<serde_json::Value, RestSendFailure> {
     require_unlocked(state)?;
     let parsed_url = reqwest::Url::parse(&url).map_err(|e| format!("invalid REST URL: {e}"))?;
     let rest_binding = require_authenticated_rest_origin(state, &parsed_url)?;
@@ -9973,7 +10389,11 @@ async fn rest_send_json_with_expected_binding(
         client.authenticated_user_id()?.to_string()
     };
     if user_id != authenticated_user_id {
-        return Err("REST user id does not match the authenticated WebSocket session".into());
+        return Err(
+            "REST user id does not match the authenticated WebSocket session"
+                .to_string()
+                .into(),
+        );
     }
 
     // Compute the exact wire body up-front so authentication covers it.
@@ -9997,7 +10417,9 @@ async fn rest_send_json_with_expected_binding(
             .map_err(|e| format!("cannot authenticate REST v2 request: {e}"))?
     };
     if auth_headers.user_id() != authenticated_user_id {
-        return Err("REST v2 signer changed the authenticated account".into());
+        return Err("REST v2 signer changed the authenticated account"
+            .to_string()
+            .into());
     }
 
     // 4. Build & send request via shared HTTP client (connection pooling).
@@ -10014,10 +10436,7 @@ async fn rest_send_json_with_expected_binding(
             .header("Content-Type", "application/json")
             .body(body_bytes);
     }
-    let resp = req
-        .send()
-        .await
-        .map_err(|e| format!("http request failed: {e}"))?;
+    let resp = req.send().await.map_err(RestSendFailure::Transport)?;
     // Bound chunked and Content-Length responses alike before parsing JSON.
     let (status, body_bytes) = read_bounded_response(resp).await?;
     // The request was in flight without the client lock, so an explicit lock
@@ -10042,7 +10461,7 @@ async fn rest_send_json_with_expected_binding(
         };
         require_session_still_unlocked(state)?;
         require_same_rest_binding(state, &parsed_url, &rest_binding)?;
-        return Err(rest_err(&json, &fallback));
+        return Err(RestSendFailure::Http(status, rest_err(&json, &fallback)));
     }
     require_session_still_unlocked(state)?;
     require_same_rest_binding(state, &parsed_url, &rest_binding)?;
@@ -11788,6 +12207,33 @@ struct CreateVeilLinkOptions {
     expires_in_secs: i64,
 }
 
+// TLS can terminate before the gateway. A returned URL or a proxy Host
+// header is never authority for the destination of a capability.
+fn bind_created_veil_link(
+    mut value: serde_json::Value,
+    origin: &str,
+    server_id: &str,
+    max_uses: i32,
+) -> Result<serde_json::Value, String> {
+    if value["version"] != 1
+        || value["type"] != "space"
+        || value["space_id"] != server_id
+        || value["max_uses"] != max_uses
+    {
+        return Err("Veil Link does not match the requested Space or limits".into());
+    }
+    let selector = value["public_selector"]
+        .as_str()
+        .ok_or("missing Veil Link selector")?;
+    let secret = value["secret"].as_str().ok_or("missing Veil Link secret")?;
+    validate_veil_link_token(selector)?;
+    validate_veil_link_token(secret)?;
+    let url = rest_api_url(origin, &["join", "v1", selector])?;
+    value["share_url"] = format!("{url}#s={secret}").into();
+    value.as_object_mut().unwrap().remove("secret");
+    Ok(value)
+}
+
 #[tauri::command]
 fn create_invite(
     state: State<'_, AppState>,
@@ -11808,7 +12254,7 @@ fn create_invite(
         &["v1", "servers", &server_id, "veil-links"],
     )?;
     validate_live_action_rest_origin(&binding, &request_url)?;
-    state.runtime.block_on(rest_send_json_for_binding(
+    let created = state.runtime.block_on(rest_send_json_for_binding(
         &state,
         reqwest::Method::POST,
         request_url,
@@ -11818,7 +12264,14 @@ fn create_invite(
             "expires_in_secs": options.expires_in_secs,
         })),
         &binding,
-    ))
+    ))?;
+    require_confirmed_live_action_binding_current(&state, &binding)?;
+    bind_created_veil_link(
+        created,
+        &binding.origin.canonical_server_origin(),
+        &server_id,
+        options.max_uses,
+    )
 }
 
 #[tauri::command]
@@ -12247,7 +12700,6 @@ fn distribute_pinned_sender_key(
     Ok(sent)
 }
 
-#[tauri::command]
 fn distribute_sender_key(
     state: State<'_, AppState>,
     app: AppHandle,
@@ -13272,11 +13724,15 @@ pub fn run() {
 
             app.manage(AppState {
                 client: Mutex::new(VeilClient::new()),
+                cached_history: Mutex::new(None),
                 session_transition: Mutex::new(()),
                 session_epoch: AtomicU64::new(0),
                 connect_transition: Mutex::new(()),
                 authenticated_rest_origin: Mutex::new(None),
                 renderer_confirmed_rest_binding: Mutex::new(None),
+                draft_binding: Mutex::new(None),
+                attachment_session: Mutex::new(None),
+                active_transfers: Default::default(),
                 rest_binding_generation: AtomicU64::new(0),
                 unlocked: AtomicBool::new(!pin_configured),
                 pin_configured: AtomicBool::new(pin_configured),
@@ -13455,15 +13911,34 @@ pub fn run() {
             init_from_seed,
             take_messaging_state_reset_notice,
             get_conversations,
+            list_cached_conversations,
+            get_cached_messages,
             mark_conversation_read,
+            desktop_messages::load_composer_draft,
+            direct::set_direct_preference,
+            direct::direct_marks,
+            direct::save_direct_message,
+            direct::direct_library,
+            direct::direct_thumbnail,
+            direct::preview_image,
+            media::close_media_source,
+            media::send_voice_message,
+            media::forward_message,
+            desktop_messages::room_activity,
+            desktop_messages::set_room_alert_mode,
+            desktop_messages::save_composer_draft,
+            desktop_messages::mark_visible_messages_read,
             get_conversation_crypto_diagnostics,
             get_messages,
             upload_prekeys,
             connect_to_server,
             confirm_authenticated_session_scope,
-            send_message,
+            circle::ipc::send_message,
             send_attachment_message,
             save_message_attachment,
+            attachment_queue::list_attachment_transfers,
+            attachment_queue::control_attachment_transfer,
+            attachment_queue::resume_attachment_transfer,
             create_attachment_media_source,
             list_push_subscriptions,
             delete_push_subscription,
@@ -13488,8 +13963,12 @@ pub fn run() {
             appearance::choose_appearance_wallpaper,
             appearance::load_appearance_wallpaper,
             appearance::remove_appearance_wallpaper,
-            create_group,
-            get_group_members,
+            circle::ipc::create_group,
+            circle::ipc::circle_profile,
+            circle::ipc::circle_change,
+            circle::ipc::circle_readers,
+            circle::ipc::circle_visible,
+            circle::ipc::get_group_members,
             send_friend_request,
             respond_friend_request,
             remove_friend,
@@ -13542,11 +14021,14 @@ pub fn run() {
             mark_channel_conversation,
             hydrate_channel_sender_keys,
             sender_key_distribution_status,
-            distribute_sender_key,
+            circle::ipc::distribute_sender_key,
         ])
         .run(tauri::generate_context!())
         .expect("error while running veil");
 }
+
+#[cfg(all(test, windows))]
+mod live_direct;
 
 #[cfg(test)]
 mod e2ee_rest_tests {
@@ -14539,54 +15021,162 @@ mod e2ee_rest_tests {
         );
     }
 
-    #[test]
-    fn real_lock_reset_scrubs_account_state_and_node_access_pass() {
-        let indexer = std::sync::Arc::new(veil_search::Indexer::in_memory().unwrap());
-        indexer
-            .index_message("old", "conversation", "sender", "old plaintext", 1)
-            .unwrap();
-        let state = std::sync::Arc::new(AppState {
+    pub(super) fn test_app_state(db_dir: std::path::PathBuf, pin_configured: bool) -> AppState {
+        AppState {
             client: std::sync::Mutex::new(veil_client::api::VeilClient::new()),
+            cached_history: std::sync::Mutex::new(None),
             session_transition: std::sync::Mutex::new(()),
             session_epoch: std::sync::atomic::AtomicU64::new(1),
             connect_transition: std::sync::Mutex::new(()),
             authenticated_rest_origin: std::sync::Mutex::new(None),
             renderer_confirmed_rest_binding: std::sync::Mutex::new(None),
+            draft_binding: std::sync::Mutex::new(None),
+            attachment_session: std::sync::Mutex::new(None),
+            active_transfers: Default::default(),
             rest_binding_generation: std::sync::atomic::AtomicU64::new(0),
-            unlocked: std::sync::atomic::AtomicBool::new(true),
-            pin_configured: std::sync::atomic::AtomicBool::new(true),
+            unlocked: std::sync::atomic::AtomicBool::new(!pin_configured),
+            pin_configured: std::sync::atomic::AtomicBool::new(pin_configured),
             event_poller_started: std::sync::atomic::AtomicBool::new(false),
-            offline_sync_ready: std::sync::atomic::AtomicBool::new(true),
+            offline_sync_ready: std::sync::atomic::AtomicBool::new(false),
             unavailable_conversations: std::sync::Mutex::new(std::collections::HashMap::new()),
             lock_event_pending: std::sync::atomic::AtomicBool::new(false),
             pin_throttle: std::sync::Mutex::new(super::PinThrottle::default()),
-            pending_veil_link: std::sync::Mutex::new(Some(super::PendingVeilLink {
-                flow_id: [0x21; 32],
-                canonical_origin: "https://access.example:443".to_string(),
-                selector: "selector".to_string(),
-                secret: zeroize::Zeroizing::new("secret".to_string()),
-                expires_at: std::time::Instant::now() + std::time::Duration::from_secs(60),
-            })),
-            pending_node_access_pass: std::sync::Mutex::new(Some(super::PendingNodeAccessPass {
-                flow_id: [0x22; 32],
-                canonical_origin: "https://access.example:443".to_string(),
-                token: zeroize::Zeroizing::new(vec![0x23; 32]),
-                expires_at: std::time::Instant::now() + std::time::Duration::from_secs(10 * 60),
-            })),
+            pending_veil_link: std::sync::Mutex::new(None),
+            pending_node_access_pass: std::sync::Mutex::new(None),
             pending_attachment_drop: std::sync::Mutex::new(None),
             media_sessions: std::sync::Mutex::new(std::collections::HashMap::new()),
             runtime: tokio::runtime::Runtime::new().unwrap(),
             auto_lock_seconds: std::sync::atomic::AtomicU64::new(DEFAULT_AUTO_LOCK_SECONDS),
             last_activity: std::sync::Mutex::new(std::time::Instant::now()),
-            db_dir: std::path::PathBuf::from("."),
+            db_dir,
             http: reqwest::Client::builder()
                 .redirect(reqwest::redirect::Policy::none())
                 .build()
                 .unwrap(),
-            indexer: std::sync::Arc::clone(&indexer),
+            indexer: std::sync::Arc::new(veil_search::Indexer::in_memory().unwrap()),
             search_rebuild_generation: std::sync::atomic::AtomicU64::new(0),
             search_publication: std::sync::Mutex::new(None),
+        }
+    }
+
+    #[test]
+    fn cached_history_reopens_after_restart_with_or_without_pin() {
+        const ORIGIN: &str = "https://saved.example:443";
+        const ACCOUNT_ID: &str = "550e8400-e29b-41d4-a716-446655440000";
+        const CHAT_ID: &str = "550e8400-e29b-41d4-a716-446655440010";
+        const MESSAGE_ID: &str = "550e8400-e29b-41d4-a716-446655440011";
+        let directory = tempfile::tempdir().unwrap();
+        let mnemonic = zeroize::Zeroizing::new(super::generate_mnemonic());
+        {
+            let original = test_app_state(directory.path().to_path_buf(), false);
+            super::initialize_client(&original, &mnemonic).unwrap();
+            let client = original.client.lock().unwrap();
+            let identity = client.identity_key().unwrap();
+            let db = client.db().unwrap();
+            db.bind_authenticated_self(
+                ORIGIN,
+                ACCOUNT_ID,
+                &identity,
+                &client.signing_key().unwrap(),
+            )
+            .unwrap();
+            db.upsert_directory_conversation(
+                CHAT_ID,
+                1,
+                ORIGIN,
+                Some("Saved chat"),
+                None,
+                None,
+                None,
+                "2026-11-21T00:00:00Z",
+            )
+            .unwrap();
+            db.insert_message(
+                MESSAGE_ID,
+                CHAT_ID,
+                &identity,
+                "Saved before shutdown",
+                true,
+                Some(1000),
+                None,
+            )
+            .unwrap();
+        }
+
+        for has_pin in [false, true] {
+            let restarted = test_app_state(directory.path().to_path_buf(), has_pin);
+            if has_pin {
+                assert_eq!(
+                    super::read_cached_history(&restarted, ORIGIN, |_| Ok(())).unwrap_err(),
+                    "application is locked",
+                );
+                let salt = [0x32; 32];
+                let hash =
+                    hex::encode(veil_crypto::kdf::derive_key_from_pin("123456", &salt).unwrap());
+                assert!(!super::verify_pin_material("654321", &hash, &hex::encode(salt)).unwrap());
+                assert!(super::verify_pin_material("123456", &hash, &hex::encode(salt)).unwrap());
+            }
+            super::initialize_client(&restarted, &mnemonic).unwrap();
+            super::publish_unlocked_session(
+                &restarted.lock_event_pending,
+                &restarted.unlocked,
+                &restarted.session_epoch,
+            );
+            let messages = std::thread::scope(|scope| {
+                let transport = restarted.client.lock().unwrap();
+                let (send, receive) = std::sync::mpsc::channel();
+                let app = &restarted;
+                scope.spawn(move || {
+                    let result = super::read_cached_history(app, ORIGIN, |db| {
+                        db.get_cached_messages(ORIGIN, CHAT_ID, 200, None)
+                    });
+                    let _ = send.send(result);
+                });
+                let result = receive.recv_timeout(std::time::Duration::from_secs(5));
+                drop(transport);
+                result.unwrap().unwrap().unwrap()
+            });
+            assert_eq!(messages[0].plaintext, "Saved before shutdown");
+            assert!(super::read_cached_history(
+                &restarted,
+                "https://other.example:443",
+                |_| Ok(())
+            )
+            .unwrap()
+            .is_none());
+            assert!(super::capture_confirmed_live_action_binding(&restarted).is_err());
+            let _transition = restarted.session_transition.lock().unwrap();
+            reset_sensitive_state_locked(&restarted).unwrap();
+            assert!(restarted.cached_history.lock().unwrap().is_none());
+        }
+    }
+
+    #[test]
+    fn real_lock_reset_scrubs_account_state_and_node_access_pass() {
+        let state = std::sync::Arc::new(test_app_state(std::path::PathBuf::from("."), true));
+        state
+            .unlocked
+            .store(true, std::sync::atomic::Ordering::Release);
+        state
+            .offline_sync_ready
+            .store(true, std::sync::atomic::Ordering::Release);
+        *state.pending_veil_link.lock().unwrap() = Some(super::PendingVeilLink {
+            flow_id: [0x21; 32],
+            canonical_origin: "https://access.example:443".to_string(),
+            selector: "selector".to_string(),
+            secret: zeroize::Zeroizing::new("secret".to_string()),
+            expires_at: std::time::Instant::now() + std::time::Duration::from_secs(60),
         });
+        *state.pending_node_access_pass.lock().unwrap() = Some(super::PendingNodeAccessPass {
+            flow_id: [0x22; 32],
+            canonical_origin: "https://access.example:443".to_string(),
+            token: zeroize::Zeroizing::new(vec![0x23; 32]),
+            expires_at: std::time::Instant::now() + std::time::Duration::from_secs(10 * 60),
+        });
+        let indexer = std::sync::Arc::clone(&state.indexer);
+        indexer
+            .index_message("old", "conversation", "sender", "old plaintext", 1)
+            .unwrap();
         let client_held = std::sync::Arc::new(std::sync::Barrier::new(2));
         let allow_raced_mutation = std::sync::Arc::new(std::sync::Barrier::new(2));
 
@@ -14623,6 +15213,12 @@ mod e2ee_rest_tests {
         reset.join().unwrap().unwrap();
 
         assert!(!state.unlocked.load(std::sync::atomic::Ordering::Acquire));
+        assert_eq!(
+            super::read_cached_history(&state, "https://access.example:443", |_| panic!(
+                "locked cache read"
+            )),
+            Err::<Option<()>, _>("application is locked".to_string()),
+        );
         assert!(state.pending_veil_link.lock().unwrap().is_none());
         assert!(state.pending_node_access_pass.lock().unwrap().is_none());
         assert!(indexer.search("old", None, 10).unwrap().is_empty());
@@ -15031,6 +15627,79 @@ mod e2ee_rest_tests {
         );
         assert_eq!(payload["serverBindingGeneration"], u64::MAX.to_string());
         assert!(authenticated_event_payload(&binding, "veil://message", "not-an-object").is_err());
+    }
+
+    #[test]
+    fn attachment_transfer_only_resumes_in_the_same_confirmed_unlocked_account() {
+        use super::{AttachmentSession, AttachmentTransfer};
+        use std::sync::atomic::Ordering;
+        use veil_uploads::TransferControl;
+
+        let dir = tempfile::tempdir().unwrap();
+        let state = test_app_state(dir.path().to_owned(), false);
+        let current = authenticated_test_binding("chat.example.test", 7);
+        let next = authenticated_test_binding("chat.example.test", 8);
+        let other = authenticated_test_binding("other.example.test", 9);
+        let start = |binding: &RestBinding| {
+            AttachmentTransfer::start(
+                &state,
+                binding,
+                "account-a",
+                tauri::ipc::Channel::new(|_| Ok(())),
+            )
+        };
+        state.offline_sync_ready.store(true, Ordering::Release);
+        *state.authenticated_rest_origin.lock().unwrap() = Some(current.clone());
+        *state.renderer_confirmed_rest_binding.lock().unwrap() = Some(current.clone());
+        AttachmentSession::confirm(&state, &current.origin, "account-a".into()).unwrap();
+        let transfer = start(&current).unwrap();
+        assert!(transfer.is_ready());
+        *state.authenticated_rest_origin.lock().unwrap() = Some(next.clone());
+        assert!(!transfer.is_ready());
+        assert!(!transfer.is_cancelled());
+        AttachmentSession::confirm(&state, &next.origin, "account-a".into()).unwrap();
+        *state.renderer_confirmed_rest_binding.lock().unwrap() = Some(next.clone());
+        assert!(transfer.is_ready());
+        assert!(start(&current).is_err());
+        AttachmentSession::select_origin(&state, &other.origin).unwrap();
+        AttachmentSession::confirm(&state, &next.origin, "account-a".into()).unwrap();
+        assert!(transfer.is_cancelled());
+        let transfer = start(&next).unwrap();
+        AttachmentSession::confirm(&state, &next.origin, "account-b".into()).unwrap();
+        assert!(transfer.is_cancelled());
+        assert!(start(&next).is_err());
+        AttachmentSession::confirm(&state, &next.origin, "account-a".into()).unwrap();
+        let transfer = start(&next).unwrap();
+        state.unlocked.store(false, Ordering::Release);
+        assert!(transfer.is_cancelled());
+        state.session_epoch.fetch_add(1, Ordering::SeqCst);
+        state.unlocked.store(true, Ordering::Release);
+        assert!(transfer.is_cancelled());
+    }
+
+    #[test]
+    fn pending_live_directory_response_cannot_resume_after_reconnect_or_lock() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = test_app_state(dir.path().to_owned(), false);
+        let current = authenticated_test_binding("chat.example.test", 7);
+        let replacement = authenticated_test_binding("chat.example.test", 8);
+        state
+            .offline_sync_ready
+            .store(true, std::sync::atomic::Ordering::Release);
+        *state.authenticated_rest_origin.lock().unwrap() = Some(current.clone());
+        assert!(super::lock_current_live_session(&state, &current).is_err());
+        *state.renderer_confirmed_rest_binding.lock().unwrap() = Some(current.clone());
+        {
+            let _guard = super::lock_current_live_session(&state, &current).unwrap();
+            assert!(state.session_transition.try_lock().is_err());
+        }
+        *state.authenticated_rest_origin.lock().unwrap() = Some(replacement.clone());
+        *state.renderer_confirmed_rest_binding.lock().unwrap() = Some(replacement.clone());
+        assert!(super::lock_current_live_session(&state, &current).is_err());
+        state
+            .unlocked
+            .store(false, std::sync::atomic::Ordering::Release);
+        assert!(super::lock_current_live_session(&state, &replacement).is_err());
     }
 
     #[test]
@@ -15949,6 +16618,30 @@ mod e2ee_rest_tests {
         );
         assert!(require_matching_identity_fingerprint(&expected, &"41".repeat(31)).is_err());
         assert!(require_matching_identity_fingerprint(&expected, &"AA".repeat(32)).is_err());
+    }
+
+    #[test]
+    fn generated_space_link_uses_confirmed_tls_origin_and_exact_limits() {
+        let selector = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode([0x31; 32]);
+        let secret = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode([0x52; 32]);
+        let origin = "https://chat.example:443";
+        let reply = serde_json::json!({
+            "share_url": "http://proxy.internal/unused",
+            "public_selector": selector, "secret": secret, "type":"space", "version":1,
+            "space_id":"lab","max_uses":1
+        });
+        assert!(super::bind_created_veil_link(reply.clone(), origin, "other", 1).is_err());
+        assert!(super::bind_created_veil_link(reply.clone(), origin, "lab", 5).is_err());
+        let bound = super::bind_created_veil_link(reply, origin, "lab", 1).unwrap();
+        assert!(bound.get("secret").is_none());
+        let parsed = parse_pending_veil_link(
+            bound["share_url"].as_str().unwrap(),
+            std::time::Instant::now(),
+        )
+        .unwrap();
+        assert_eq!(parsed.canonical_origin, origin);
+        assert_eq!(parsed.selector, selector);
+        assert_eq!(parsed.secret.as_str(), secret);
     }
 
     #[test]

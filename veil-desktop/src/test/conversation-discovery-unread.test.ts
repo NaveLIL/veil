@@ -51,6 +51,45 @@ afterEach(() => {
 });
 
 describe("live Circle discovery and local unread state", () => {
+  it("restores unread Room counts without creating a Circle, rejects replay and separates local reads", async () => {
+    vi.resetModules();
+    const { appStore } = await import("@/stores/app");
+    await appStore.setupEventListeners();
+    await appStore.connectToServer();
+    const native = mocks.invoke.getMockImplementation()!;
+    mocks.invoke.mockImplementation(async (command, args) => {
+      if (command === "get_conversations") return [
+        {id:CIRCLE_ID, type:"channel", name:"Team", serverOrigin:ORIGIN, unreadCount:2},
+        {id:OTHER_ID, type:"channel", name:"Help", serverOrigin:ORIGIN, unreadCount:4},
+      ];
+      if (command === "list_servers") return [{id:"space", owner_id:USER_ID, name:"QA"}];
+      if (command === "list_server_members") return [];
+      if (command === "list_channels") return [{id:"team",server_id:"space",conversation_id:CIRCLE_ID,name:"team",channel_type:0}];
+      return native(command,args);
+    });
+    await appStore.loadConversations();
+    await appStore.loadServers();
+    expect(appStore.channelsByServer().space[0].conversationId).toBe(CIRCLE_ID);
+    expect(appStore.activeChannelId()).toBeNull();
+    expect(appStore.conversations()).toHaveLength(0);
+    expect(appStore.roomUnread()[CIRCLE_ID]).toBe(2);
+    const row = {id:"message",conversationId:CIRCLE_ID,senderKey:"11".repeat(32),
+      text:"hi",senderName:"Member",isOwn:false,timestamp:1};
+    appStore.addMessage(row,true);
+    appStore.addMessage(row,true);
+    appStore.addMessage({...row,isOwn:true,id:"mine"},true);
+    expect(appStore.roomUnread()[CIRCLE_ID]).toBe(3);
+    const alert = {conversationId:CIRCLE_ID,messageId:row.id,kind:"mention",serverScopeOrigin:ORIGIN,serverBindingGeneration:"1"};
+    mocks.handlers.get("veil://room-alert")?.({payload:{...alert,serverBindingGeneration:"0"}});
+    expect(appStore.roomAttention()[CIRCLE_ID]).toBeFalsy();
+    mocks.handlers.get("veil://room-alert")?.({payload:alert});
+    expect(appStore.roomAttention()[CIRCLE_ID]).toBe(true);
+    await appStore.markConversationRead(CIRCLE_ID);
+    expect(appStore.roomAttention()[CIRCLE_ID]).toBe(false);
+    expect(appStore.roomUnread()[CIRCLE_ID]).toBe(0);
+    expect(appStore.roomUnread()[OTHER_ID]).toBe(4);
+  });
+
   it("materializes an authenticated invited Circle without reconnecting", async () => {
     vi.resetModules();
     const { appStore } = await import("@/stores/app");

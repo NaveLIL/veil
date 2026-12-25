@@ -22,12 +22,23 @@ export interface StoredMessageDto {
   text: string;
   isOwn: boolean;
   pending: boolean;
+  queuedDirect?: boolean;
   failed: boolean;
   deliveryUnknown: boolean;
+  delivery?: "sent" | "delivered" | "read";
   timestamp: number;
   createdAt: string;
   replyToId?: string;
   attachments: MessageAttachmentDto[];
+}
+
+export function storedMessageTimestamp(message: Pick<StoredMessageDto, "timestamp" | "createdAt">): number {
+  if (message.timestamp) return message.timestamp;
+  // SQLite datetime('now') returns UTC without a suffix for unacknowledged rows.
+  const created = message.createdAt;
+  return Date.parse(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(created)
+    ? created.replace(" ", "T") + "Z"
+    : created);
 }
 
 export interface MessageAttachmentDto {
@@ -291,13 +302,17 @@ function storedMessage(
   const pending = candidate.pending;
   const failed = candidate.failed;
   const deliveryUnknown = candidate.deliveryUnknown;
+  const delivery = candidate.delivery ?? undefined;
   if (
     typeof candidate.isOwn !== "boolean"
     || typeof pending !== "boolean"
+    || (candidate.queuedDirect !== undefined && (candidate.queuedDirect !== true || !pending || !candidate.isOwn))
     || typeof failed !== "boolean"
     || typeof deliveryUnknown !== "boolean"
     || Number(pending) + Number(failed) + Number(deliveryUnknown) > 1
     || (!candidate.isOwn && (pending || failed || deliveryUnknown))
+    || (delivery !== undefined && (!candidate.isOwn || pending || failed || deliveryUnknown
+      || (delivery !== "sent" && delivery !== "delivered" && delivery !== "read")))
   ) {
     throw new Error("stored message has an invalid delivery state");
   }
@@ -316,13 +331,26 @@ function storedMessage(
     text: boundedText(candidate.text, "stored message text", MAX_MESSAGE_TEXT_UNITS),
     isOwn: candidate.isOwn,
     pending,
+    ...(candidate.queuedDirect === true ? { queuedDirect:true } : {}),
     failed,
     deliveryUnknown,
+    delivery,
     timestamp: safeTimestamp(candidate.timestamp, "stored message timestamp"),
     createdAt: boundedString(candidate.createdAt, "stored message creation time", MAX_DATE_UNITS),
     replyToId: optionalId(candidate.replyToId, "stored message reply id"),
     attachments: attachmentList(candidate.attachments, "stored message"),
   };
+}
+
+export function validatedDirectReceipt(value: unknown) {
+  const event = record(value, "Direct receipt");
+  const conversationId = exactUserId(event.conversationId, "Direct receipt conversation");
+  const { delivery, ids } = event;
+  if ((delivery !== "delivered" && delivery !== "read")
+    || !Array.isArray(ids) || !ids.length || ids.length > 48 || new Set(ids).size !== ids.length) {
+    throw new Error("invalid Direct receipt");
+  }
+  return { conversationId, delivery, ids: new Set(ids.map(id => exactUserId(id, "Direct receipt target"))) } as const;
 }
 
 export function validatedStoredMessages(

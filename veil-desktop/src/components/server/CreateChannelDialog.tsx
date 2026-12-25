@@ -1,17 +1,18 @@
-import { Component, createEffect, createSignal, Show, For } from "solid-js";
+import { type Component, createSignal, createUniqueId, For, onCleanup, Show } from "solid-js";
 import { Hash, Folder, ArrowRight, Loader2 } from "lucide-solid";
-import { appStore, captureUiSessionEpoch, isUiSessionEpochCurrent } from "@/stores/app";
+import { appStore, type Channel, captureUiSessionEpoch, isUiSessionEpochCurrent } from "@/stores/app";
 import { IslandDialog, dlgStyles as ds } from "@/components/ui/IslandDialog";
 
 interface Props {
-  open: boolean;
   serverId: string;
+  category?: { id: string; name: string };
   onClose: () => void;
+  onRoomCreated: (room: Channel) => void;
 }
 
 type ChannelType = 0 | 2;
 
-const TYPES: Array<{ value: ChannelType; label: string; icon: any; description: string }> = [
+const TYPES: Array<{ value: ChannelType; label: string; icon: typeof Hash; description: string }> = [
   { value: 0, label: "Text Room", icon: Hash, description: "A separate encrypted Sender Keys security domain" },
   { value: 2, label: "Category", icon: Folder, description: "Organize Rooms without creating another conversation" },
 ];
@@ -27,38 +28,34 @@ export const CreateChannelDialog: Component<Props> = (props) => {
   const [type, setType] = createSignal<ChannelType>(0);
   const [loading, setLoading] = createSignal(false);
   const [error, setError] = createSignal("");
-
-  const reset = () => { setName(""); setType(0); setError(""); };
-  const close = () => { if (loading()) return; reset(); props.onClose(); };
+  const nameId = createUniqueId();
+  const title = () => type() === 2 ? "Create Category" : "Create Room";
   const finalName = () => normalizeName(name(), type());
+  let closed = false;
 
-  createEffect(() => {
-    if (!props.open) {
-      reset();
-      setLoading(false);
-    }
-  });
+  onCleanup(() => { closed = true; });
 
-  const handleCreate = async () => {
+  const handleCreate = async (event: SubmitEvent) => {
+    event.preventDefault();
     const n = finalName();
-    if (!n) return;
+    if (!n || loading()) return;
     const sessionEpoch = captureUiSessionEpoch();
+    const isCurrent = () => !closed && isUiSessionEpochCurrent(sessionEpoch);
     setLoading(true); setError("");
     try {
-      const ch = await appStore.createChannel(props.serverId, n, type());
-      if (!isUiSessionEpochCurrent(sessionEpoch)) return;
-      if (ch && ch.channelType === 0) appStore.selectChannel(ch.id);
-      reset();
+      const ch = await appStore.createChannel(props.serverId, n, type(), props.category?.id);
+      if (!isCurrent()) return;
+      if (!ch) {
+        setError("Your session is unavailable. Reconnect and try again.");
+        return;
+      }
+      if (ch.channelType === 0) props.onRoomCreated(ch);
       props.onClose();
     } catch (e) {
-      if (isUiSessionEpochCurrent(sessionEpoch)) setError(String(e));
+      if (isCurrent()) setError(String(e));
     } finally {
-      if (isUiSessionEpochCurrent(sessionEpoch)) setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
-  };
-
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Enter" && finalName() && !loading()) { e.preventDefault(); handleCreate(); }
   };
 
   const typeBtn = (active: boolean) => ({
@@ -77,33 +74,41 @@ export const CreateChannelDialog: Component<Props> = (props) => {
 
   return (
     <IslandDialog
-      open={props.open}
-      onClose={close}
-      title="Create Room"
-      icon={<Hash size={15} />}
+      open
+      onClose={props.onClose}
+      title={title()}
+      icon={type() === 2 ? <Folder size={15} /> : <Hash size={15} />}
       accent="var(--veil-success)"
       closeDisabled={loading()}
     >
-      <div style={ds.fieldGroup}>
-        <div>
-          <label style={ds.label}>Room type</label>
-          <div style={{ display: "flex", "flex-direction": "column", gap: "6px" }}>
-            <For each={TYPES}>
-              {(t) => (
-                <button style={typeBtn(type() === t.value)} onClick={() => setType(t.value)}>
-                  <t.icon size={15} style={{ "flex-shrink": "0" }} />
-                  <div style={{ flex: "1", "min-width": "0" }}>
-                    <div style={{ "font-size": "13px", "font-weight": "500", color: type() === t.value ? "var(--veil-accent)" : "var(--veil-text)" }}>{t.label}</div>
-                    <div style={{ "font-size": "11px", color: "var(--veil-text-muted)", "margin-top": "1px" }}>{t.description}</div>
-                  </div>
-                </button>
-              )}
-            </For>
+      <form style={ds.fieldGroup} onSubmit={handleCreate}>
+        <Show when={props.category} fallback={
+          <div>
+            <div style={ds.label}>Room type</div>
+            <div role="group" aria-label="Room type" style={{ display: "flex", "flex-direction": "column", gap: "6px" }}>
+              <For each={TYPES}>
+                {(t) => (
+                  <button type="button" aria-pressed={type() === t.value} disabled={loading()} style={typeBtn(type() === t.value)} onClick={() => { setType(t.value); setError(""); }}>
+                    <t.icon size={15} style={{ "flex-shrink": "0" }} aria-hidden="true" />
+                    <div style={{ flex: "1", "min-width": "0" }}>
+                      <div style={{ "font-size": "13px", "font-weight": "500", color: type() === t.value ? "var(--veil-accent)" : "var(--veil-text)" }}>{t.label}</div>
+                      <div style={{ "font-size": "11px", color: "var(--veil-text-muted)", "margin-top": "1px" }}>{t.description}</div>
+                    </div>
+                  </button>
+                )}
+              </For>
+            </div>
           </div>
-        </div>
+        }>
+          {(category) => (
+            <div style={{ color: "var(--veil-text-muted)", "font-size": "12px", "overflow-wrap": "anywhere" }}>
+              Category <bdi>{category().name}</bdi>
+            </div>
+          )}
+        </Show>
 
         <div>
-          <label style={ds.label}>Room name</label>
+          <label for={nameId} style={ds.label}>{type() === 0 ? "Room name" : "Category name"}</label>
           <div style={{ position: "relative" }}>
             <Show when={type() === 0}>
               <span style={{
@@ -113,11 +118,12 @@ export const CreateChannelDialog: Component<Props> = (props) => {
               }}>#</span>
             </Show>
             <input
+              id={nameId}
               style={{ ...ds.input(!!error()), "padding-left": type() === 0 ? "24px" : "12px" }}
               placeholder={type() === 0 ? "new-room" : "CATEGORY NAME"}
               value={name()}
               onInput={(e) => { setName(e.currentTarget.value); setError(""); }}
-              onKeyDown={onKey}
+              disabled={loading()}
               maxLength={80}
               autofocus
             />
@@ -125,19 +131,19 @@ export const CreateChannelDialog: Component<Props> = (props) => {
         </div>
 
         <Show when={error()}>
-          <div style={ds.errorBox}>{error()}</div>
+          <div role="alert" style={ds.errorBox}>{error()}</div>
         </Show>
 
         <button
+          type="submit"
           style={ds.primaryBtn(!!finalName() && !loading(), "var(--veil-success)")}
-          onClick={handleCreate}
           disabled={loading() || !finalName()}
         >
-          <Show when={loading()} fallback={<>Create Room <ArrowRight size={14} /></>}>
+          <Show when={loading()} fallback={<>{title()} <ArrowRight size={14} /></>}>
             <Loader2 size={14} class="animate-spin" /> Creating…
           </Show>
         </button>
-      </div>
+      </form>
     </IslandDialog>
   );
 };

@@ -9,6 +9,10 @@ use std::collections::HashSet;
 use std::path::Path;
 use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
+pub mod circle;
+pub mod direct;
+pub mod messaging;
+
 /// X3DH private prekey material. Rows live only inside SQLCipher; consumed
 /// one-time secrets are nulled atomically when the initial ratchet is stored.
 #[derive(Clone, Zeroize, ZeroizeOnDrop)]
@@ -2774,6 +2778,76 @@ fn upsert_incoming_sender_key_generation(
     Ok(())
 }
 
+/// Access is always scoped to one account. Listing a queue doesn't read any
+/// file keys or digests into memory. Updates never recreate a removed job.
+pub struct AttachmentQueue<'a> {
+    conn: &'a Connection,
+    origin: &'a str,
+    user_id: &'a str,
+}
+
+impl AttachmentQueue<'_> {
+    pub fn list(&self) -> Result<Vec<(String, Vec<u8>)>, String> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, summary FROM attachment_queue_v1 WHERE origin=?1 AND user_id=?2 ORDER BY rowid"
+        ).map_err(|e| e.to_string())?;
+        let rows = stmt
+            .query_map([self.origin, self.user_id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map_err(|e| e.to_string())?;
+        rows.collect::<Result<_, _>>().map_err(|e| e.to_string())
+    }
+
+    pub fn summary(&self, id: &str) -> Result<Vec<u8>, String> {
+        self.conn
+            .query_row(
+                "SELECT summary FROM attachment_queue_v1 WHERE origin=?1 AND user_id=?2 AND id=?3",
+                [self.origin, self.user_id, id],
+                |r| r.get(0),
+            )
+            .map_err(|_| "attachment transfer unavailable".into())
+    }
+
+    pub fn load(&self, id: &str) -> Result<(Vec<u8>, Zeroizing<Vec<u8>>), String> {
+        self.conn.query_row(
+            "SELECT summary,payload FROM attachment_queue_v1 WHERE origin=?1 AND user_id=?2 AND id=?3",
+            [self.origin, self.user_id, id],
+            |r| Ok((r.get(0)?, Zeroizing::new(r.get(1)?)))
+        ).map_err(|_| "attachment transfer unavailable".into())
+    }
+
+    pub fn insert(&self, id: &str, summary: &[u8], payload: &[u8]) -> Result<(), String> {
+        self.conn.execute(
+            "INSERT INTO attachment_queue_v1(origin,user_id,id,summary,payload) VALUES (?1,?2,?3,?4,?5)",
+            rusqlite::params![self.origin, self.user_id, id, summary, payload]
+        ).map(|_| ()).map_err(|e| e.to_string())
+    }
+
+    pub fn update(&self, id: &str, summary: &[u8], payload: Option<&[u8]>) -> Result<(), String> {
+        let changed = self
+            .conn
+            .execute(
+                "UPDATE attachment_queue_v1 SET summary=?4,payload=COALESCE(?5,payload)
+             WHERE origin=?1 AND user_id=?2 AND id=?3",
+                rusqlite::params![self.origin, self.user_id, id, summary, payload],
+            )
+            .map_err(|e| e.to_string())?;
+        if changed != 1 {
+            return Err("attachment transfer unavailable".into());
+        }
+        Ok(())
+    }
+
+    pub fn remove(&self, id: &str) -> Result<(), String> {
+        self.conn
+            .execute(
+                "DELETE FROM attachment_queue_v1 WHERE origin=?1 AND user_id=?2 AND id=?3",
+                [self.origin, self.user_id, id],
+            )
+            .map(|_| ())
+            .map_err(|e| e.to_string())
+    }
+}
+
 impl VeilDb {
     /// Open (or create) an encrypted database at the given path.
     /// The `key` is a 32-byte encryption key derived from user identity.
@@ -2794,21 +2868,7 @@ impl VeilDb {
 
     fn open_inner(path: &Path, key: &[u8; 32]) -> Result<Self, String> {
         let conn = Connection::open(path).map_err(|e| format!("open db: {e}"))?;
-
-        // Set SQLCipher encryption key
-        let mut hex_key = hex::encode(key);
-        let key_pragma = Zeroizing::new(format!("PRAGMA key = \"x'{}'\";\n", hex_key));
-        let res = conn.execute_batch(&key_pragma);
-        hex_key.zeroize();
-        res.map_err(|e| format!("set key: {e}"))?;
-
-        // SQLCipher hardening
-        conn.execute_batch(
-            "PRAGMA cipher_page_size = 4096;
-             PRAGMA kdf_iter = 256000;
-             PRAGMA cipher_memory_security = ON;",
-        )
-        .map_err(|e| format!("cipher pragmas: {e}"))?;
+        Self::configure_cipher(&conn, key)?;
 
         // Ratchet and Sender-Key state is committed before its ciphertext is
         // released to the transport. WAL + FULL is therefore a protocol
@@ -2824,6 +2884,31 @@ impl VeilDb {
         let db = Self { conn };
         db.run_migrations()?;
         Ok(db)
+    }
+
+    /// Open the existing account database after the writer has migrated it.
+    pub fn open_read_only(path: &Path, key: &[u8; 32]) -> Result<Self, String> {
+        let conn = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .map_err(|e| format!("open history database: {e}"))?;
+        Self::configure_cipher(&conn, key)?;
+        Ok(Self { conn })
+    }
+
+    fn configure_cipher(conn: &Connection, key: &[u8; 32]) -> Result<(), String> {
+        // Set SQLCipher encryption key
+        let mut hex_key = hex::encode(key);
+        let key_pragma = Zeroizing::new(format!("PRAGMA key = \"x'{}'\";\n", hex_key));
+        let res = conn.execute_batch(&key_pragma);
+        hex_key.zeroize();
+        res.map_err(|e| format!("set key: {e}"))?;
+
+        // SQLCipher hardening
+        conn.execute_batch(
+            "PRAGMA cipher_page_size = 4096;
+             PRAGMA kdf_iter = 256000;
+             PRAGMA cipher_memory_security = ON;",
+        )
+        .map_err(|e| format!("cipher pragmas: {e}"))
     }
 
     /// Open an in-memory database (for testing).
@@ -2884,6 +2969,78 @@ impl VeilDb {
 
             CREATE INDEX IF NOT EXISTS idx_messages_conv
                 ON messages(conversation_id, server_timestamp);
+
+            CREATE TABLE IF NOT EXISTS direct_preferences_v1 (
+                origin TEXT NOT NULL,
+                peer_id TEXT NOT NULL,
+                peer_key BLOB NOT NULL CHECK(length(peer_key)=32),
+                pinned INTEGER NOT NULL DEFAULT 0 CHECK(pinned IN (0,1)),
+                blocked INTEGER NOT NULL DEFAULT 0 CHECK(blocked IN (0,1)),
+                mode TEXT NOT NULL DEFAULT 'all' CHECK(mode IN ('all','replies','muted')),
+                PRIMARY KEY(origin,peer_id,peer_key)
+            );
+            CREATE TABLE IF NOT EXISTS direct_saved_v1 (
+                conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+                message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE ON UPDATE CASCADE
+            );
+            CREATE TRIGGER IF NOT EXISTS reset_saved_direct_v1
+              AFTER UPDATE OF server_origin,conv_type,peer_identity_key,peer_user_id ON conversations
+              WHEN OLD.server_origin IS NOT NEW.server_origin OR OLD.conv_type IS NOT NEW.conv_type
+                OR OLD.peer_identity_key IS NOT NEW.peer_identity_key OR OLD.peer_user_id IS NOT NEW.peer_user_id
+              BEGIN
+                DELETE FROM direct_saved_v1 WHERE conversation_id=OLD.id;
+              END;
+            CREATE TABLE IF NOT EXISTS circle_reads_v1 (
+                message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                reader BLOB NOT NULL CHECK(length(reader)=32),
+                marker TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                PRIMARY KEY(message_id,reader)
+            );
+            CREATE INDEX IF NOT EXISTS idx_circle_markers ON circle_reads_v1(marker);
+            CREATE TABLE IF NOT EXISTS room_alerts_v1 (
+                origin TEXT NOT NULL,
+                conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+                mode TEXT NOT NULL CHECK (mode IN ('all','mentions','muted')),
+                PRIMARY KEY(origin, conversation_id)
+            );
+            CREATE TRIGGER IF NOT EXISTS reset_room_alerts_v1
+              AFTER UPDATE OF server_origin,conv_type ON conversations
+              WHEN OLD.server_origin IS NOT NEW.server_origin OR OLD.conv_type IS NOT NEW.conv_type
+              BEGIN
+                DELETE FROM room_alerts_v1 WHERE conversation_id=OLD.id;
+              END;
+            CREATE TABLE IF NOT EXISTS composer_drafts_v1 (
+                origin TEXT NOT NULL,
+                conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+                body TEXT NOT NULL,
+                reply_id TEXT REFERENCES messages(id) ON UPDATE CASCADE ON DELETE SET NULL,
+                PRIMARY KEY(origin, conversation_id)
+            );
+            CREATE TABLE IF NOT EXISTS direct_receipt_queue_v1 (
+                message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE ON UPDATE CASCADE,
+                requested INTEGER NOT NULL CHECK(requested IN (2,3)),
+                queued INTEGER NOT NULL DEFAULT 0 CHECK(queued IN (0,2,3))
+            );
+            CREATE INDEX IF NOT EXISTS idx_receipts_waiting_v1
+              ON direct_receipt_queue_v1(requested) WHERE requested > queued;
+            CREATE TABLE IF NOT EXISTS direct_early_receipts_v1 (
+                conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+                message_id TEXT NOT NULL,
+                sender_key BLOB NOT NULL,
+                level INTEGER NOT NULL CHECK(level IN (2,3)),
+                PRIMARY KEY(conversation_id,message_id)
+            );
+
+            -- The renderer never sees payloads (paths, keys and source plans).
+            CREATE TABLE IF NOT EXISTS attachment_queue_v1 (
+                id TEXT PRIMARY KEY NOT NULL CHECK(length(id) = 32),
+                origin TEXT NOT NULL,
+                user_id TEXT NOT NULL,
+                summary BLOB NOT NULL,
+                payload BLOB NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_attachment_queue_scope
+                ON attachment_queue_v1(origin, user_id);
 
             -- Attachment secrets and private metadata live only in SQLCipher.
             -- The authoritative message UUID may replace a local optimistic
@@ -3291,6 +3448,14 @@ impl VeilDb {
                 )
             );
 
+            CREATE TABLE IF NOT EXISTS excluded_membership_epochs_v1 (
+                conversation_id TEXT NOT NULL,
+                epoch_hash BLOB NOT NULL CHECK(length(epoch_hash)=32),
+                local_account BLOB NOT NULL CHECK(length(local_account)=32),
+                PRIMARY KEY(conversation_id,epoch_hash,local_account),
+                FOREIGN KEY(conversation_id,epoch_hash)
+                    REFERENCES conversation_membership_epoch_history_v1(conversation_id,epoch_hash)
+            );
             CREATE TABLE IF NOT EXISTS conversation_membership_epoch_heads_v1 (
                 conversation_id TEXT PRIMARY KEY,
                 epoch BLOB NOT NULL CHECK(length(epoch) = 8),
@@ -3638,6 +3803,17 @@ impl VeilDb {
         self.ensure_ratchet_sessions_without_rowid_schema()?;
         validate_direct_session_binding_schema_v2(&self.conn)?;
         self.ensure_conversation_identity_schema()?;
+        self.conn.execute_batch(
+            "CREATE TRIGGER IF NOT EXISTS retire_reassigned_chat_drafts_v1
+             AFTER UPDATE OF server_origin,peer_identity_key,peer_user_id,conv_type ON conversations
+             WHEN OLD.server_origin IS NOT NEW.server_origin OR OLD.peer_identity_key IS NOT NEW.peer_identity_key
+               OR OLD.peer_user_id IS NOT NEW.peer_user_id OR OLD.conv_type IS NOT NEW.conv_type
+             BEGIN
+               DELETE FROM composer_drafts_v1 WHERE conversation_id=OLD.id;
+               DELETE FROM direct_early_receipts_v1 WHERE conversation_id=OLD.id;
+               DELETE FROM direct_receipt_queue_v1 WHERE message_id IN (SELECT id FROM messages WHERE conversation_id=OLD.id);
+             END;"
+        ).map_err(|e| format!("bind local messaging state to the original recipient: {e}"))?;
         self.ensure_conversation_read_state_schema()?;
         self.ensure_network_profile_avatar_schema()?;
         self.ensure_message_author_context_schema()?;
@@ -3741,6 +3917,13 @@ impl VeilDb {
                  DELETE FROM message_author_snapshots_v1;
                  DELETE FROM message_attachments_v1;
                  DELETE FROM remote_message_state;
+                 DELETE FROM composer_drafts_v1;
+                 DELETE FROM circle_reads_v1;
+                 DELETE FROM direct_saved_v1;
+                 DELETE FROM direct_preferences_v1;
+                 DELETE FROM room_alerts_v1;
+                 DELETE FROM direct_receipt_queue_v1;
+                 DELETE FROM direct_early_receipts_v1;
                  DELETE FROM messages;
                  DELETE FROM direct_message_outbox_v1;
                  DELETE FROM pending_messages;
@@ -5599,6 +5782,24 @@ impl VeilDb {
             .map_err(|error| format!("commit authenticated self binding: {error}"))
     }
 
+    /// Authorize a local history read without restoring any transport authority.
+    pub fn has_authenticated_history_binding(
+        &self,
+        canonical_server_origin: &str,
+        identity_key: &[u8; 32],
+        signing_key: &[u8; 32],
+    ) -> Result<bool, String> {
+        validate_canonical_server_origin(canonical_server_origin)?;
+        let Some(binding) = validated_self_binding_for_origin(&self.conn, canonical_server_origin)?
+        else {
+            return Ok(false);
+        };
+        if binding.identity_key != *identity_key || binding.signing_key != *signing_key {
+            return Err("stored history belongs to a different account binding".to_string());
+        }
+        Ok(true)
+    }
+
     /// Atomically pin an authenticated mobile account and select its exact
     /// canonical origin for credential-free process-death reconnect.
     pub fn bind_authenticated_self_and_select_mobile_reconnect_target_v1(
@@ -6960,7 +7161,7 @@ impl VeilDb {
                 "SELECT m.id
                  FROM messages AS m
                  JOIN conversations AS c ON c.id = m.conversation_id
-                 WHERE m.conversation_id = ?1 AND c.server_origin = ?2
+                 WHERE m.conversation_id = ?1 AND c.server_origin = ?2 AND m.msg_type <> 6
                  ORDER BY COALESCE(
                    m.server_timestamp,
                    CAST(strftime('%s', m.created_at) AS INTEGER) * 1000
@@ -7053,6 +7254,18 @@ impl VeilDb {
         Ok(())
     }
 
+    pub fn attachment_queue<'a>(
+        &'a self,
+        origin: &'a str,
+        user_id: &'a str,
+    ) -> AttachmentQueue<'a> {
+        AttachmentQueue {
+            conn: &self.conn,
+            origin,
+            user_id,
+        }
+    }
+
     pub fn get_message_attachments(
         &self,
         message_id: &str,
@@ -7137,6 +7350,12 @@ impl VeilDb {
             .conn
             .unchecked_transaction()
             .map_err(|error| format!("begin attachment message transaction: {error}"))?;
+        if attachments.is_empty() && reply_to_id.is_none() {
+            if let Some(ids) = circle::parse_reads(plaintext) {
+                self.record_circle_reads(id, conversation_id, sender_key, None, true, &ids)?;
+                return tx.commit().map_err(|e| e.to_string());
+            }
+        }
         tx.execute(
             "INSERT INTO messages
                (id, conversation_id, sender_key, plaintext, is_outgoing, status, reply_to_id, msg_type)
@@ -7605,11 +7824,28 @@ impl VeilDb {
             .ok()
             .filter(|value| *value > 0)
             .ok_or("Direct outbox queue order is invalid")?;
-        tx.execute(
-            "UPDATE conversations SET last_message_at = datetime('now') WHERE id = ?1",
-            rusqlite::params![&input.conversation_id],
-        )
-        .map_err(|error| format!("update Direct outbox conversation timestamp: {error}"))?;
+        if let Some(frame) = messaging::parse_receipt(&input.plaintext) {
+            messaging::commit_receipt(&tx, input, frame)?;
+        } else {
+            // A crash between durable acceptance and the renderer's reply
+            // must not offer the just-queued text for a second send.
+            tx.execute(
+                "DELETE FROM composer_drafts_v1 WHERE origin=?1 AND conversation_id=?2
+                 AND trim(body, char(9,10,13,32))=?3 AND reply_id IS ?4",
+                rusqlite::params![
+                    &input.scope.canonical_server_origin,
+                    &input.conversation_id,
+                    &input.plaintext,
+                    &input.reply_to_id
+                ],
+            )
+            .map_err(|error| format!("retire committed Direct draft: {error}"))?;
+            tx.execute(
+                "UPDATE conversations SET last_message_at = datetime('now') WHERE id = ?1",
+                rusqlite::params![&input.conversation_id],
+            )
+            .map_err(|error| format!("update Direct outbox conversation timestamp: {error}"))?;
+        }
         tx.commit()
             .map_err(|error| format!("commit Direct message outbox transaction: {error}"))?;
 
@@ -8056,6 +8292,7 @@ impl VeilDb {
                 ],
             )
             .map_err(|error| format!("acknowledge Direct outbox message: {error}"))?;
+        messaging::apply_early_receipt(&tx, server_message_id)?;
         if changed != 1 {
             return Err("Direct ACK pending message changed during reconciliation".to_string());
         }
@@ -8319,6 +8556,7 @@ impl VeilDb {
                 rusqlite::params![server_message_id, server_timestamp_ms, local_message_id],
             )
             .map_err(|e| format!("acknowledge outgoing message: {e}"))?;
+        messaging::apply_early_receipt(&tx, server_message_id)?;
         if changed != 1 {
             return Err("pending outgoing message not found".to_string());
         }
@@ -8690,6 +8928,48 @@ impl VeilDb {
         conversation_id: &str,
         limit: u32,
     ) -> Result<Vec<crate::models::Message>, String> {
+        self.read_message_page(conversation_id, limit, None, false)
+    }
+
+    pub fn messages_before(
+        &self,
+        conversation_id: &str,
+        limit: u32,
+        before: &str,
+    ) -> Result<Vec<crate::models::Message>, String> {
+        self.read_message_page(conversation_id, limit, Some(before), false)
+    }
+
+    pub fn get_cached_messages(
+        &self,
+        canonical_server_origin: &str,
+        conversation_id: &str,
+        limit: u32,
+        before_message_id: Option<&str>,
+    ) -> Result<Vec<crate::models::Message>, String> {
+        validate_canonical_server_origin(canonical_server_origin)?;
+        let matches_origin: bool = self
+            .conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM conversations WHERE id = ?1 AND server_origin = ?2)",
+                rusqlite::params![conversation_id, canonical_server_origin],
+                |row| row.get(0),
+            )
+            .map_err(|e| format!("resolve cached history namespace: {e}"))?;
+        if !matches_origin {
+            return Err("conversation is outside the cached history namespace".to_string());
+        }
+        // Timed messages require their own expiry lifecycle in the reader.
+        self.read_message_page(conversation_id, limit, before_message_id, true)
+    }
+
+    fn read_message_page(
+        &self,
+        conversation_id: &str,
+        limit: u32,
+        before_message_id: Option<&str>,
+        permanent_only: bool,
+    ) -> Result<Vec<crate::models::Message>, String> {
         let mut stmt = self
             .conn
             .prepare(
@@ -8710,7 +8990,14 @@ impl VeilDb {
                           ) AS effective_timestamp,
                           rowid AS local_order
                    FROM messages
-                   WHERE conversation_id = ?1
+                   WHERE conversation_id = ?1 AND msg_type <> 6
+                     AND (NOT ?4 OR expires_at IS NULL)
+                     AND (?3 IS NULL OR (
+                       COALESCE(server_timestamp, CAST(strftime('%s', created_at) AS INTEGER) * 1000), rowid
+                     ) < (
+                       SELECT COALESCE(cursor.server_timestamp, CAST(strftime('%s', cursor.created_at) AS INTEGER) * 1000), cursor.rowid
+                       FROM messages AS cursor WHERE cursor.id = ?3 AND cursor.conversation_id = ?1
+                     ))
                    ORDER BY effective_timestamp DESC, local_order DESC
                    LIMIT ?2
                  ) AS m
@@ -8720,35 +9007,38 @@ impl VeilDb {
             .map_err(|e| format!("prepare: {e}"))?;
 
         let rows = stmt
-            .query_map(rusqlite::params![conversation_id, limit], |row| {
-                Ok((
-                    Message {
-                        id: row.get(0)?,
-                        conversation_id: row.get(1)?,
-                        sender_key: row.get(2)?,
-                        plaintext: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
-                        msg_type: row.get(4)?,
-                        reply_to_id: row.get(5)?,
-                        is_outgoing: row.get::<_, u8>(6)? != 0,
-                        status: match row.get::<_, u8>(7)? {
-                            1 => crate::models::MessageStatus::Sent,
-                            2 => crate::models::MessageStatus::Delivered,
-                            3 => crate::models::MessageStatus::Read,
-                            4 => crate::models::MessageStatus::Failed,
-                            5 => crate::models::MessageStatus::Unknown,
-                            _ => crate::models::MessageStatus::Sending,
+            .query_map(
+                rusqlite::params![conversation_id, limit, before_message_id, permanent_only],
+                |row| {
+                    Ok((
+                        Message {
+                            id: row.get(0)?,
+                            conversation_id: row.get(1)?,
+                            sender_key: row.get(2)?,
+                            plaintext: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
+                            msg_type: row.get(4)?,
+                            reply_to_id: row.get(5)?,
+                            is_outgoing: row.get::<_, u8>(6)? != 0,
+                            status: match row.get::<_, u8>(7)? {
+                                1 => crate::models::MessageStatus::Sent,
+                                2 => crate::models::MessageStatus::Delivered,
+                                3 => crate::models::MessageStatus::Read,
+                                4 => crate::models::MessageStatus::Failed,
+                                5 => crate::models::MessageStatus::Unknown,
+                                _ => crate::models::MessageStatus::Sending,
+                            },
+                            expires_at: row.get(8)?,
+                            server_timestamp: row.get(9)?,
+                            created_at: row.get(10)?,
+                            author: None,
+                            author_context: None,
+                            attachments: Vec::new(),
                         },
-                        expires_at: row.get(8)?,
-                        server_timestamp: row.get(9)?,
-                        created_at: row.get(10)?,
-                        author: None,
-                        author_context: None,
-                        attachments: Vec::new(),
-                    },
-                    raw_account_snapshot_from_row(row, 13)?,
-                    row.get::<_, Option<u8>>(23)?,
-                ))
-            })
+                        raw_account_snapshot_from_row(row, 13)?,
+                        row.get::<_, Option<u8>>(23)?,
+                    ))
+                },
+            )
             .map_err(|e| format!("query: {e}"))?;
 
         let mut messages = Vec::new();
@@ -8801,6 +9091,7 @@ impl VeilDb {
                    FROM messages AS m
                    INNER JOIN conversations AS c ON c.id = m.conversation_id
                    WHERE c.server_origin = ?1
+                     AND m.msg_type <> 6
                      AND m.plaintext <> ''
                  )
                  SELECT id, conversation_id, sender_key, plaintext,
@@ -8868,7 +9159,7 @@ impl VeilDb {
                  JOIN conversations AS c ON c.id = m.conversation_id
                  LEFT JOIN message_author_snapshots_v1 AS a ON a.message_id = m.id
                  WHERE m.id = ?1 AND m.conversation_id = ?2
-                   AND c.server_origin = ?3",
+                   AND c.server_origin = ?3 AND m.msg_type <> 6",
                 rusqlite::params![message_id, conversation_id, canonical_server_origin],
                 |row| {
                     Ok((
@@ -8981,7 +9272,7 @@ impl VeilDb {
                           ) AS message_rank,
                           COUNT(*) OVER () AS total_count
                    FROM messages AS m
-                   WHERE m.conversation_id = ?1
+                   WHERE m.conversation_id = ?1 AND m.msg_type <> 6
                  ),
                  target AS (
                    SELECT message_rank, total_count
@@ -9991,6 +10282,54 @@ impl VeilDb {
             })
         })
         .transpose()
+    }
+
+    /// Record an exclusion only against an existing verified epoch pin.
+    /// This is evidence of unavailability, never permission to decrypt.
+    pub fn remember_excluded_roster_v1(
+        &self,
+        conversation: &str,
+        local_account: &[u8; 32],
+        excluded_commitment: &[u8; 32],
+    ) -> Result<(), String> {
+        self.conn
+            .execute(
+                "INSERT OR IGNORE INTO excluded_membership_epochs_v1
+            (conversation_id,epoch_hash,local_account)
+            SELECT conversation_id,epoch_hash,?2 FROM conversation_membership_epoch_history_v1
+            WHERE conversation_id=?1 AND roster_commitment=?3",
+                rusqlite::params![conversation, local_account, excluded_commitment],
+            )
+            .map_err(|e| format!("store verified roster exclusion: {e}"))?;
+        Ok(())
+    }
+
+    pub fn is_excluded_membership_epoch_v1(
+        &self,
+        conversation: &str,
+        local_account: &[u8; 32],
+        epoch: u64,
+        epoch_hash: &[u8; 32],
+        roster_version: u64,
+        commitment: &[u8; 32],
+    ) -> Result<bool, String> {
+        self.conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM conversation_membership_epoch_history_v1 e
+            JOIN excluded_membership_epochs_v1 x USING(conversation_id,epoch_hash)
+            WHERE e.conversation_id=?1 AND x.local_account=?2 AND e.epoch=?3
+            AND e.epoch_hash=?4 AND e.roster_version=?5 AND e.roster_commitment=?6)",
+                rusqlite::params![
+                    conversation,
+                    local_account,
+                    epoch.to_be_bytes(),
+                    epoch_hash,
+                    roster_version.to_be_bytes(),
+                    commitment
+                ],
+                |row| row.get(0),
+            )
+            .map_err(|e| format!("read verified roster exclusion: {e}"))
     }
 
     pub fn membership_epoch_matches_pin_v1(
@@ -12864,6 +13203,90 @@ mod tests {
             .to_bytes()
     }
 
+    #[test]
+    fn cached_history_requires_the_saved_account_and_exact_conversation_origin() {
+        let path =
+            std::env::temp_dir().join(format!("veil-cached-history-{}.db", uuid::Uuid::new_v4()));
+        let database_key = [0x40; 32];
+        let identity_key = [0x41; 32];
+        let signing_key = test_signing_key(0x42);
+        let room = "00000000-0000-0000-0000-000000000100";
+        let other_room = "00000000-0000-0000-0000-000000000101";
+        let oldest = "00000000-0000-0000-0000-000000000110";
+        let newest = "00000000-0000-0000-0000-000000000111";
+        let timed = "00000000-0000-0000-0000-000000000112";
+        let other_message = "00000000-0000-0000-0000-000000000113";
+        {
+            let db = VeilDb::open(&path, &database_key).unwrap();
+            db.bind_authenticated_self(ORIGIN_A, USER_A, &identity_key, &signing_key)
+                .unwrap();
+            for (id, origin) in [(room, ORIGIN_A), (other_room, ORIGIN_B)] {
+                db.upsert_directory_conversation(
+                    id,
+                    1,
+                    origin,
+                    Some("Saved chat"),
+                    None,
+                    None,
+                    None,
+                    "2026-11-21T00:00:00Z",
+                )
+                .unwrap();
+            }
+            for (id, conversation) in [
+                (oldest, room),
+                (newest, room),
+                (timed, room),
+                (other_message, other_room),
+            ] {
+                db.insert_message(
+                    id,
+                    conversation,
+                    &identity_key,
+                    "Saved message",
+                    true,
+                    Some(1000),
+                    None,
+                )
+                .unwrap();
+            }
+            db.conn()
+                .execute(
+                    "UPDATE messages SET expires_at = '2026-11-21T00:00:00Z' WHERE id = ?1",
+                    [timed],
+                )
+                .unwrap();
+        }
+        {
+            let db = VeilDb::open(&path, &database_key).unwrap();
+            assert!(db
+                .has_authenticated_history_binding(ORIGIN_A, &identity_key, &signing_key)
+                .unwrap());
+            assert!(!db
+                .has_authenticated_history_binding(ORIGIN_B, &identity_key, &signing_key)
+                .unwrap());
+            assert!(db
+                .has_authenticated_history_binding(ORIGIN_A, &identity_key, &test_signing_key(0x43))
+                .is_err());
+            let first = db.get_cached_messages(ORIGIN_A, room, 1, None).unwrap();
+            assert_eq!(first[0].id, newest);
+            let older = db
+                .get_cached_messages(ORIGIN_A, room, 1, Some(&first[0].id))
+                .unwrap();
+            assert_eq!(older[0].id, oldest);
+            assert_eq!(older[0].plaintext, "Saved message");
+            assert!(db
+                .get_cached_messages(ORIGIN_A, other_room, 1, None)
+                .is_err());
+            assert!(db
+                .get_cached_messages(ORIGIN_A, room, 1, Some(other_message))
+                .unwrap()
+                .is_empty());
+            assert_eq!(db.get_messages(room, 10).unwrap().len(), 3);
+        }
+        std::fs::remove_file(path).unwrap();
+    }
+
     fn sample_account(
         canonical_server_origin: &str,
         user_id: &str,
@@ -14476,6 +14899,73 @@ mod tests {
         let _ = std::fs::remove_file(&path);
         let _ = std::fs::remove_file(path.with_extension("db-wal"));
         let _ = std::fs::remove_file(path.with_extension("db-shm"));
+    }
+
+    #[test]
+    fn excluded_history_requires_an_exact_pinned_epoch_and_local_account() {
+        let db = VeilDb::open_memory(&[0xBC; 32]).unwrap();
+        let room = "00000000-0000-0000-0000-000000000102";
+        let local = [6u8; 32];
+        let pin = sample_membership_pin(room, 1, [8; 32], [0; 32]);
+        db.commit_membership_epoch_chain_v1(std::slice::from_ref(&pin))
+            .unwrap();
+        let check = |account: &[u8; 32], epoch, hash: &[u8; 32], version, commitment: &[u8; 32]| {
+            db.is_excluded_membership_epoch_v1(room, account, epoch, hash, version, commitment)
+                .unwrap()
+        };
+        db.remember_excluded_roster_v1(room, &local, &[9; 32])
+            .unwrap();
+        assert!(!check(
+            &local,
+            1,
+            &pin.epoch_hash,
+            pin.roster_version,
+            &pin.roster_commitment
+        ));
+        db.remember_excluded_roster_v1(room, &local, &pin.roster_commitment)
+            .unwrap();
+        assert!(check(
+            &local,
+            1,
+            &pin.epoch_hash,
+            pin.roster_version,
+            &pin.roster_commitment
+        ));
+        assert!(!check(
+            &[7; 32],
+            1,
+            &pin.epoch_hash,
+            pin.roster_version,
+            &pin.roster_commitment
+        ));
+        assert!(!check(
+            &local,
+            2,
+            &pin.epoch_hash,
+            pin.roster_version,
+            &pin.roster_commitment
+        ));
+        assert!(!check(
+            &local,
+            1,
+            &[2; 32],
+            pin.roster_version,
+            &pin.roster_commitment
+        ));
+        assert!(!check(
+            &local,
+            1,
+            &pin.epoch_hash,
+            pin.roster_version + 1,
+            &pin.roster_commitment
+        ));
+        assert!(!check(
+            &local,
+            1,
+            &pin.epoch_hash,
+            pin.roster_version,
+            &[9; 32]
+        ));
     }
 
     #[test]
@@ -19637,6 +20127,63 @@ mod tests {
     }
 
     #[test]
+    fn direct_receipt_overtaking_ack_survives_reopen_without_a_visible_control_row() {
+        let path = std::env::temp_dir().join(format!("veil-receipt-{}.db", uuid::Uuid::new_v4()));
+        let key = [0xD9; 32];
+        let db = VeilDb::open(&path, &key).unwrap();
+        let fixture = install_direct_outbox_fixture(&db);
+        let mut input = direct_outbox_input(&fixture, DIRECT_CLIENT_ID_1, b"early-receipt", 0);
+        input.attachments.clear();
+        db.enqueue_direct_message_outbox_v1(&input).unwrap();
+        let frame = format!("{}read/{DIRECT_SERVER_ID_1}", messaging::RECEIPT_PREFIX);
+        db.accept_direct_receipt(
+            DIRECT_CLIENT_ID_2,
+            DIRECT_CONVERSATION_ID,
+            &fixture.peer_account.locator.identity_key,
+            Some(1_700_000_000_002),
+            messaging::parse_receipt(&frame).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(message_status(&db, DIRECT_CLIENT_ID_1), Some(0));
+        drop(db);
+        let db = VeilDb::open(&path, &key).unwrap();
+        db.acknowledge_direct_message_outbox_v1(
+            &fixture.scope,
+            DIRECT_CLIENT_ID_1,
+            DIRECT_SERVER_ID_1,
+            1_700_000_000_001,
+        )
+        .unwrap();
+        assert_eq!(message_status(&db, DIRECT_SERVER_ID_1), Some(3));
+        assert_eq!(
+            db.get_messages(DIRECT_CONVERSATION_ID, 100).unwrap().len(),
+            1
+        );
+        drop(db);
+        std::fs::remove_file(path).unwrap();
+    }
+
+    #[test]
+    fn direct_outbox_consumes_only_its_own_committed_draft() {
+        let db = VeilDb::open_memory(&[0xD1; 32]).unwrap();
+        let fixture = install_direct_outbox_fixture(&db);
+        let input = direct_outbox_input(&fixture, DIRECT_CLIENT_ID_1, b"draft-send", 0);
+        let origin = &input.scope.canonical_server_origin;
+        db.save_draft(origin, DIRECT_CONVERSATION_ID, &input.plaintext, None)
+            .unwrap();
+        db.enqueue_direct_message_outbox_v1(&input).unwrap();
+        assert!(db.draft(origin, DIRECT_CONVERSATION_ID).unwrap().is_none());
+        db.save_draft(origin, DIRECT_CONVERSATION_ID, "new draft", None)
+            .unwrap();
+        let other = direct_outbox_input(&fixture, DIRECT_CLIENT_ID_2, b"second-send", 1);
+        db.enqueue_direct_message_outbox_v1(&other).unwrap();
+        assert_eq!(
+            db.draft(origin, DIRECT_CONVERSATION_ID).unwrap(),
+            Some(("new draft".into(), None))
+        );
+    }
+
+    #[test]
     fn direct_outbox_enqueue_faults_roll_back_ratchet_and_every_private_row() {
         for (table, operation) in [
             ("ratchet_sessions", "UPDATE"),
@@ -20325,6 +20872,16 @@ mod tests {
         assert_eq!(db.recover_unacknowledged_outgoing_messages().unwrap(), 1);
         assert_eq!(message_status(&db, DIRECT_CLIENT_ID_1), Some(0));
         assert_eq!(message_status(&db, DIRECT_LEGACY_ID_1), Some(5));
+        let queued = |id| {
+            db.direct_retry_pending(
+                &fixture.scope.canonical_server_origin,
+                DIRECT_CONVERSATION_ID,
+                id,
+            )
+            .unwrap()
+        };
+        assert!(queued(DIRECT_CLIENT_ID_1));
+        assert!(!queued(DIRECT_LEGACY_ID_1));
 
         db.insert_outgoing_pending_message(
             DIRECT_LEGACY_ID_2,
@@ -20370,6 +20927,7 @@ mod tests {
             .unwrap();
         assert!(!rejected.already_rejected);
         assert_eq!(message_status(&db, DIRECT_CLIENT_ID_1), Some(4));
+        assert!(!queued(DIRECT_CLIENT_ID_1));
         assert_eq!(
             db.count_pending_direct_message_outbox_v1(&fixture.scope)
                 .unwrap(),

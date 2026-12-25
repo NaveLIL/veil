@@ -1178,7 +1178,7 @@ export const SettingsScreen: Component = () => {
   const NotificationsSection = () => (
     <>
       <div style={S.heading}>Notifications</div>
-      <div style={S.subHeading}>Current Windows notification privacy behavior</div>
+      <div style={S.subHeading}>Direct and Room alerts on this device</div>
 
       <div style={S.card}>
         <div style={S.cardTitle}>Desktop Notifications</div>
@@ -1186,7 +1186,7 @@ export const SettingsScreen: Component = () => {
           <div>
             <div style={S.fieldLabel}>Message notifications</div>
             <div style={{ "font-size": "11px", color: "var(--veil-contrast-20)", "margin-top": "2px" }}>
-              Incoming message alerts stay generic; sender and message text are not placed in Windows Action Center
+              Windows hides the sender, Room name and message text.
             </div>
           </div>
           <span style={S.badge("var(--veil-success)")}>Content hidden</span>
@@ -1256,7 +1256,7 @@ export const SettingsScreen: Component = () => {
 
       <div style={S.card}>
         <div style={S.cardTitle}>Controls</div>
-        <div style={S.paragraph}>Notification enable/disable, sound, mute and DND controls will appear here only after the native runtime persists and enforces them. Windows currently controls sound and permission.</div>
+        <div style={S.paragraph}>Open Direct settings in a chat to choose all messages, replies to you, or mute. Use the bell in a Room for mentions and replies. Muted chats still show unread counts. Windows controls notification permission and sound.</div>
         <span style={S.badge("var(--veil-text-subtle)")}>System managed</span>
       </div>
     </>

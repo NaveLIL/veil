@@ -1,10 +1,11 @@
 import type { Component } from "solid-js";
 import { For } from "solid-js";
-import { MessageCircle, Plus, Users } from "lucide-solid";
+import { MessageCircle, Plus } from "lucide-solid";
+import { CircleAvatar } from "@/components/chat/CircleTools";
 import type { Conversation, Server } from "@/stores/app";
 import { SpaceMark } from "@/components/spaces/SpaceMark";
 
-type CircleSummary = Pick<Conversation, "id" | "name" | "unreadCount">;
+type CircleSummary = Pick<Conversation, "id" | "name" | "unreadCount" | "circleAvatar">;
 
 export type RailRoute =
   | { kind: "home" }
@@ -15,6 +16,7 @@ export interface ServerRailProps {
   activeRoute: RailRoute;
   circles: readonly CircleSummary[];
   spaces: readonly Server[];
+  hasUnread?: (spaceId: string) => boolean;
   visible: boolean;
   canonicalOrigin?: string;
   onSelectHome: () => void;
@@ -116,11 +118,14 @@ export const ServerRail: Component<ServerRailProps> = (props) => (
                 type="button"
                 style={railButtonStyle(active())}
                 aria-label={`Circle: ${circle.name}`}
+                class="vc-rail"
+                aria-description={circle.unreadCount ? circle.unreadCount + " unread" : undefined}
                 aria-current={active() ? "page" : undefined}
                 onClick={() => props.onSelectCircle(circle.id)}
                 title={`${circle.name} · Circle`}
               >
-                <Users size={18} strokeWidth={1.8} aria-hidden="true" />
+                <CircleAvatar name={circle.name} avatar={circle.circleAvatar}/>
+                {circle.unreadCount>0 && <span class="vc-count">{circle.unreadCount>99?"99+":circle.unreadCount}</span>}
               </button>
             );
           }}
@@ -134,6 +139,8 @@ export const ServerRail: Component<ServerRailProps> = (props) => (
                 type="button"
                 style={railButtonStyle(active())}
                 aria-label={`Space: ${space.name}`}
+                data-room-unread={!!props.hasUnread?.(space.id)}
+                aria-description={props.hasUnread?.(space.id) ? "Unread Rooms" : undefined}
                 aria-current={active() ? "page" : undefined}
                 onClick={() => props.onSelectSpace(space.id)}
                 onContextMenu={(event) => {

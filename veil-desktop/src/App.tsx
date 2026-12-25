@@ -1,19 +1,28 @@
-import { Component, Show, Switch, Match, For, createSignal, createEffect, onMount, onCleanup, untrack } from "solid-js";
-import { invoke } from "@tauri-apps/api/core";
+import { Component, Show, Switch, Match, For, createSignal, createEffect, createMemo, onMount, onCleanup, untrack } from "solid-js";
+import { Channel, invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listen } from "@tauri-apps/api/event";
 import {
   appStore,
+  canonicalServerOriginFromHttpUrl,
   captureUiSessionEpoch,
   isUiSessionEpochCurrent,
+  type AttachmentProgress,
   type Conversation,
   type GroupMember,
   type IdentityVerificationView,
   type Message,
 } from "@/stores/app";
+import { createMediaTools } from "@/components/chat/MediaTools";
+import { createTransferQueue, TransferQueue } from "@/components/chat/TransferQueue";
 import { appearanceStore } from "@/stores/appearance";
 import { OnboardingScreen } from "@/components/chat/OnboardingScreen";
 import { LockScreen } from "@/components/chat/LockScreen";
+import { createCachedHistory } from "@/lib/cachedHistory";
+import { createConversationDrafts } from "@/lib/conversationDrafts";
+import { watchVisibleReads } from "@/lib/visibleReads";
+import { SpacePermission as P, spacePermissions } from "@/security/spacePermissions";
+import "@/components/chat/timeline.css";
 import { SettingsScreen } from "@/components/chat/SettingsScreen";
 import { ServerSettingsScreen } from "@/components/server/ServerSettingsScreen";
 import { CreateServerDialog } from "@/components/server/CreateServerDialog";
@@ -38,6 +47,10 @@ import {
 } from "@/components/ui/context-menu";
 import { EmojiPicker } from "@/components/ui/emoji-picker";
 import { MessageRenderer } from "@/components/chat/MessageRenderer";
+import { createDirectTools } from "@/components/chat/DirectTools";
+import { orderedDirects } from "@/lib/directLibrary";
+import { CircleAvatar, CircleCreator, createCircleTools } from "@/components/chat/CircleTools";
+import { createRoomTools } from "@/components/chat/RoomActivity";
 import { FriendsPanel } from "@/components/chat/FriendsPanel";
 import { VeilMark } from "@/components/brand/VeilMark";
 import { UserAvatar } from "@/components/identity/UserAvatar";
@@ -58,14 +71,15 @@ import {
   type IdentityIslandProfile,
 } from "@/components/identity/identityProfile";
 import { toast, ToastViewport } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
 import { CommandPalette, useCommandPaletteHotkey } from "@/components/ui/CommandPalette";
 import type { SearchHitDto, SearchResultContextDto } from "@/lib/identityIpcBoundary";
 import { DecisionDialogHost } from "@/components/ui/DecisionDialogHost";
 import { alertDecision, confirmDecision, promptDecision } from "@/lib/decisionDialog";
 import {
-  Users, UserPlus, UserMinus, Settings, Lock,
-  ChevronDown, Reply, Pencil, Copy, Link2, Trash2, X,
-  MessageSquare, Eye, Shield, Send, Paperclip, Download, FileText, Play, Search,
+  Users, UserPlus, UserMinus, Settings, Lock, Check, CheckCheck,
+  ChevronDown, Reply, Pencil, Copy, Link2, Trash2, X, Pin, Bookmark, BellOff, Ban,
+  MessageSquare, Eye, Shield, Send, Paperclip, Forward, Search,
 } from "lucide-solid";
 
 const formatAttachmentBytes = (bytes: number): string => {
@@ -418,19 +432,18 @@ const App: Component = () => {
   const [inputText, setInputText] = createSignal("");
   const [sendBusy, setSendBusy] = createSignal(false);
   const [attachmentSaving, setAttachmentSaving] = createSignal<string | null>(null);
-  const [attachmentPreviewBusy, setAttachmentPreviewBusy] = createSignal<string | null>(null);
-  const [attachmentMediaSources, setAttachmentMediaSources] = createSignal<Record<string, string>>({});
+  const transfers = createTransferQueue();
+  let uploadChannel: Channel<AttachmentProgress> | null = null;
+  let downloadChannel: Channel<AttachmentProgress> | null = null;
+
+
   const [attachmentDragActive, setAttachmentDragActive] = createSignal(false);
   const [attachmentDragCount, setAttachmentDragCount] = createSignal(0);
   const [sendNotice, setSendNotice] = createSignal<"" | "security" | "error">("");
   const [search, setSearch] = createSignal("");
   const [showNewGroup, setShowNewGroup] = createSignal(false);
-  const [creatingGroup, setCreatingGroup] = createSignal(false);
-  const [groupCreateError, setGroupCreateError] = createSignal("");
-  const [newGroupName, setNewGroupName] = createSignal("");
-  const [circleMemberQuery, setCircleMemberQuery] = createSignal("");
-  const [circleMemberSearching, setCircleMemberSearching] = createSignal(false);
-  const [circleMember, setCircleMember] = createSignal<{ userId: string; username: string; identityKey: string } | null>(null);
+
+
   const [rightIslandRoute, setRightIslandRoute] = createSignal<RightIslandRoute>({ kind: "closed" });
   const [identityMessageBusy, setIdentityMessageBusy] = createSignal(false);
   const [identityProfileLoading, setIdentityProfileLoading] = createSignal(false);
@@ -458,6 +471,41 @@ const App: Component = () => {
   const [island3Vis, setIsland3Vis] = createSignal(false);
   const [island4Vis, setIsland4Vis] = createSignal(false);
   let messagesViewport: HTMLDivElement | undefined;
+  let composerIsland: HTMLDivElement | undefined;
+  let followLatest = true;
+  const [showJump, setShowJump] = createSignal(false);
+  const [newBelow, setNewBelow] = createSignal(false);
+  let lastIncoming: string | undefined;
+  const updateReadingPosition = (el: HTMLDivElement) => {
+    const remaining = el.scrollHeight - el.clientHeight - el.scrollTop;
+    followLatest = remaining < 48;
+    setShowJump(!followLatest);
+    if (followLatest) setNewBelow(false);
+  };
+  const jumpToLatest = () => {
+    const viewport = messagesViewport;
+    if (!viewport) return;
+    const instant = document.documentElement.dataset.reduceMotion === "true"
+      || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    viewport.scrollTo({ top: viewport.scrollHeight, behavior: instant ? "instant" : "smooth" });
+  };
+  let lastScrollChat: string | undefined;
+  const [loadingEarlier, setLoadingEarlier] = createSignal(false);
+  const sizeIsland = (element: HTMLDivElement) => {
+    composerIsland = element;
+    const measure = () => {
+      const parent = element.parentElement;
+      if (!parent || !element.isConnected) return;
+      parent.style.setProperty("--composer-inset", `${element.offsetHeight + 32}px`);
+      if (followLatest && messagesViewport) messagesViewport.scrollTop = messagesViewport.scrollHeight;
+      if (messagesViewport) updateReadingPosition(messagesViewport);
+    };
+    queueMicrotask(measure);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    onCleanup(() => observer.disconnect());
+  };
   let messagesScrollFrame: number | undefined;
   let highlightedMessageTimer: number | undefined;
   let searchNavigationToken = 0;
@@ -470,7 +518,7 @@ const App: Component = () => {
     renderedTarget: HTMLElement | null;
   } | null = null;
   let inputRef: HTMLTextAreaElement | undefined;
-  let newGroupInputRef: HTMLInputElement | undefined;
+
   let sendTokenCounter = 0;
   let activeSendToken: number | null = null;
   let composerContextEpoch = 0;
@@ -864,6 +912,7 @@ const App: Component = () => {
     opener: HTMLElement | null = null,
     backToMembers = rightIslandRoute().kind === "members",
   ) => {
+    if (cachedHistoryOrigin() && profile.contextKind !== "self") return;
     const current = rightIslandRoute();
     const focusedElement = document.activeElement instanceof HTMLElement
       && document.activeElement !== document.body
@@ -944,17 +993,24 @@ const App: Component = () => {
     else window.setTimeout(finish, 400);
   };
 
-  const conv = () => appStore.activeConversation();
+  const cachedHistoryOrigin = () => appStore.screen() === "chat" && appStore.identity()
+    && !appStore.connected() && !appStore.workspaceRoute().scope
+    ? canonicalServerOriginFromHttpUrl(appStore.serverHttpUrl()) : undefined;
+  const cachedHistory = createCachedHistory(cachedHistoryOrigin);
+  const viewingCachedHistory = () => !!cachedHistory.selected();
+  const conv = () => cachedHistory.selected() ?? appStore.activeConversation();
   const cryptoGate = () => conversationCryptoUiState(
     appStore.conversationCryptoDiagnostics(),
     conv()?.id,
   );
   const cryptoDiagnostic = () => cryptoGate().diagnostic;
+  const directBlocked = () => !viewingCachedHistory() && conv()?.type === "dm" && !!conv()?.direct?.blocked;
   const transportMutationUnavailable = () =>
-    !appStore.connected()
+    directBlocked() || !appStore.connected()
     || appStore.bindingTransitioning()
     || !appStore.authenticatedServerScope();
   const encryptionLabel = () => {
+    if (viewingCachedHistory()) return "Saved on this PC · Read only";
     const conversation = conv();
     if (cryptoGate().headerLabel) return cryptoGate().headerLabel!;
     if (!conversation || conversation.type === "dm") return "End-to-end encryption enforced on send";
@@ -974,13 +1030,39 @@ const App: Component = () => {
     if (status === "pending") return "var(--veil-warning)";
     return "var(--veil-text-faint)";
   };
-  const msgs = () => appStore.messages().filter((m) => m.conversationId === conv()?.id);
+  const msgs = () => viewingCachedHistory() ? cachedHistory.messages()
+    : appStore.messages().filter((m) => m.conversationId === conv()?.id);
+  let olderCachedScroll: { conversationId: string; height: number; top: number } | undefined;
+  const loadOlderCachedMessages = async () => {
+    const viewport = messagesViewport;
+    const conversationId = cachedHistory.selected()?.id;
+    if (!viewport || !conversationId) return;
+    const anchor = { conversationId, height: viewport.scrollHeight, top: viewport.scrollTop };
+    olderCachedScroll = anchor;
+    await cachedHistory.loadOlder();
+    if (olderCachedScroll === anchor) olderCachedScroll = undefined;
+  };
+  const loadEarlier = async () => {
+    const viewport = messagesViewport;
+    const id = conv()?.id;
+    if (!viewport || !id || loadingEarlier()) return;
+    const height = viewport.scrollHeight;
+    const top = viewport.scrollTop;
+    followLatest = false;
+    setLoadingEarlier(true);
+    try {
+      await appStore.loadEarlierMessages(id);
+      if (viewport.isConnected && conv()?.id === id) viewport.scrollTop = top + viewport.scrollHeight - height;
+    } catch {
+      if (conv()?.id === id) toast.error("Couldn’t load earlier messages", "Try again after reconnecting.");
+    } finally { setLoadingEarlier(false); }
+  };
   const shortId = () => (appStore.userId() || appStore.identity() || "---").slice(0, 8);
   const avatarServerOrigin = () => appStore.authenticatedServerScope()?.canonicalServerOrigin;
   const connectionLabel = () => appStore.connected()
     ? "Online"
     : appStore.reconnecting()
-      ? "Reconnecting…"
+      ? "Connecting…"
       : "Offline";
   const connectionColor = () => appStore.connected()
     ? "var(--veil-success)"
@@ -1118,16 +1200,19 @@ const App: Component = () => {
 
   const filtered = () => {
     const q = search().toLowerCase();
-    const list = appStore.conversations().filter((conversation) => conversation.type === "dm");
-    if (!q) return list;
-    return list.filter((c) => c.name.toLowerCase().includes(q));
+    const list = cachedHistoryOrigin()
+      ? cachedHistory.conversations().filter((conversation) => conversation.type !== "group")
+      : appStore.conversations().filter((conversation) => conversation.type === "dm");
+    return orderedDirects(list, q);
   };
 
-  const circles = () => appStore.conversations().filter(
+  const circles = () => (cachedHistoryOrigin() ? cachedHistory.conversations() : appStore.conversations()).filter(
     (conversation) => conversation.type === "group",
   );
 
   const railRoute = () => {
+    const saved = cachedHistory.selected();
+    if (saved?.type === "group") return { kind: "circle" as const, circleId: saved.id };
     const route = appStore.workspaceRoute();
     if (route.kind === "space") return { kind: "space" as const, spaceId: route.spaceId };
     if (route.kind === "circle") return { kind: "circle" as const, circleId: route.circleId };
@@ -1200,17 +1285,36 @@ const App: Component = () => {
 
   createEffect(() => {
     const conversationId = conv()?.id;
-    msgs();
+    const timeline = msgs();
+    const last = timeline[timeline.length - 1];
+    const incoming = last && !last.isOwn ? last.id : undefined;
+    const changedChat = conversationId !== lastScrollChat;
+    if (changedChat) {
+      lastScrollChat = conversationId;
+      followLatest = true;
+      setShowJump(false);
+      setNewBelow(false);
+    } else if (!followLatest && incoming && incoming !== lastIncoming
+      && !viewingCachedHistory() && !pendingSearchScrollTarget && !loadingEarlier()) {
+      setNewBelow(true);
+    }
+    lastIncoming = incoming;
     const paletteOpen = cmdkOpen();
+    const cachedAnchor = viewingCachedHistory() ? olderCachedScroll : undefined;
 
     if (messagesScrollFrame !== undefined) cancelAnimationFrame(messagesScrollFrame);
     messagesScrollFrame = requestAnimationFrame(() => {
       messagesScrollFrame = undefined;
       const viewport = messagesViewport;
       if (!viewport?.isConnected || conv()?.id !== conversationId) return;
+      if (cachedAnchor && cachedAnchor.conversationId === conversationId) {
+        viewport.scrollTop = cachedAnchor.top + viewport.scrollHeight - cachedAnchor.height;
+        return;
+      }
 
       const searchTarget = pendingSearchScrollTarget;
       if (searchTarget) {
+        followLatest = false;
         // Publishing the bounded target window can happen before navigation.
         // Do not disturb the conversation currently on screen while the exact
         // Room/direct context is still being resolved. The palette remains
@@ -1253,18 +1357,22 @@ const App: Component = () => {
       // scrollIntoView() walks every scrollable ancestor. A scaled wallpaper
       // gives the app shell a small scroll range, so using it here could move
       // the entire window instead of only the message history.
+      if (!followLatest || !timeline.length) {
+        updateReadingPosition(viewport);
+        return;
+      }
       viewport.scrollTo({
         top: viewport.scrollHeight,
-        behavior: "smooth",
+        behavior: changedChat || document.documentElement.dataset.reduceMotion === "true"
+          || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
       });
     });
   });
 
   let previousConversationId = appStore.activeConversationId();
   let previousComposerScreen = appStore.screen();
-  // Load messages when conversation changes. Drafts intentionally do not cross
-  // a conversation boundary: carrying text to another recipient is an easy
-  // privacy mistake, especially while a send is still awaiting native ACKs.
+  // Clear the old recipient's text synchronously. Only the matching encrypted
+  // draft can fill the composer after a conversation switch.
   createEffect(() => {
     const id = appStore.activeConversationId();
     if (id !== previousConversationId) {
@@ -1309,6 +1417,22 @@ const App: Component = () => {
     }
   });
 
+  const drafts = createConversationDrafts(({ text, reply }) => {
+    if (inputText() || replyingTo() || viewingCachedHistory()) return;
+    setInputText(text);
+    setReplyingTo(reply);
+    queueMicrotask(() => {
+      if (inputRef?.isConnected && inputRef.value === text) {
+        inputRef.style.height = "21px";
+        inputRef.style.height = Math.min(inputRef.scrollHeight, 150) + "px";
+      }
+    });
+  }, () => toast.warning("Draft unavailable", "Check the connection before closing Veil."));
+  const saveDraft = () => {
+    const id = appStore.activeConversationId();
+    if (id && !viewingCachedHistory()) drafts.save(id, inputText(), replyingTo());
+  };
+
   // Trigger staggered entrance when chat screen appears
   createEffect(() => {
     const screen = appStore.screen();
@@ -1327,8 +1451,7 @@ const App: Component = () => {
       setEditingMessage(null);
       setEditText("");
       setSearch("");
-      setNewGroupName("");
-      setGroupCreateError("");
+      setShowNewGroup(false);
       activeSendToken = null;
       setSendBusy(false);
       searchNavigationToken += 1;
@@ -1369,7 +1492,7 @@ const App: Component = () => {
     const draftText = inputText();
     const text = draftText.trim();
     const conversation = conv();
-    if (!text || !conversation || text.length > MAX_MSG_LEN || sendBusy()) return;
+    if (directBlocked() || !text || !conversation || text.length > MAX_MSG_LEN || sendBusy()) return;
     if (transportMutationUnavailable()) {
       setSendNotice("error");
       return;
@@ -1400,8 +1523,17 @@ const App: Component = () => {
     setSendBusy(true);
     setSendNotice("");
     try {
-      await appStore.sendMessage(text, reply?.id);
-      if (!isUiSessionEpochCurrent(sendSessionEpoch) || appStore.screen() !== "chat") return;
+      const acceptance = await appStore.sendMessage(activity.encode(text), reply?.id);
+      if (appStore.screen() !== "chat") return;
+      // The socket may close after the outbox commit but before IPC returns.
+      // Only that exact draft can be cleared by a late durable receipt. Lock,
+      // an origin switch and a newer send all retire the token.
+      if (!isUiSessionEpochCurrent(sendSessionEpoch) && (
+        acceptance?.kind !== "durable_direct"
+        || deferredSendDrafts()[conversationId]?.token !== sendToken
+      )) return;
+      if (appStore.activeConversationId() !== conversationId ||
+        (inputText() === draftText && replyingTo()?.id === reply?.id)) drafts.save(conversationId, "", null);
       setDeferredSendDrafts((previous) => {
         if (previous[conversationId]?.token !== sendToken) return previous;
         const next = { ...previous };
@@ -1416,6 +1548,7 @@ const App: Component = () => {
       ) {
         setInputText("");
         setReplyingTo(null);
+        followLatest = true;
         if (inputRef) inputRef.style.height = "21px";
       }
     } catch (reason) {
@@ -1462,23 +1595,38 @@ const App: Component = () => {
 
   const handleAttach = async (dropCapability?: string) => {
     const conversation = conv();
-    if (!conversation || sendBusy() || transportMutationUnavailable() || cryptoGate().blocked) return;
+    if (!conversation || sendBusy() || media.stage() || transportMutationUnavailable() || cryptoGate().blocked) return;
     const conversationId = conversation.id;
     const reply = replyingTo();
     const caption = inputText().trim();
+    const channel = new Channel<AttachmentProgress>();
+    uploadChannel = channel;
+    const clearMatchingCaption = () => {
+      if (uploadChannel === channel && appStore.activeConversationId() === conversationId
+        && inputText().trim() === caption && replyingTo()?.id === reply?.id) {
+        setInputText("");
+        setReplyingTo(null);
+        drafts.save(conversationId, "", null);
+        if (inputRef) inputRef.style.height = "21px";
+      }
+    };
+    channel.onmessage = (update) => {
+      if (uploadChannel === channel) transfers.update(channel, update);
+      // The encrypted queue now owns this caption and reply. Never leave a
+      // second copy ready to send as text when the composer is re-enabled.
+      if (update.stage === "Paused") clearMatchingCaption();
+    };
     setSendBusy(true);
     setSendNotice("");
     try {
-      const sent = await appStore.sendAttachments(caption, reply?.id, dropCapability);
-      if (sent && appStore.activeConversationId() === conversationId) {
-        setInputText("");
-        setReplyingTo(null);
-        if (inputRef) inputRef.style.height = "21px";
-      }
+      const sent = await appStore.sendAttachments(activity.encode(caption), channel, reply?.id, dropCapability);
+      if (sent) clearMatchingCaption();
     } catch (reason) {
-      if (appStore.activeConversationId() !== conversationId) return;
+      if (uploadChannel !== channel || appStore.activeConversationId() !== conversationId) return;
       const detail = String(reason);
-      if (/sender[- ]key|distribution|rotation/i.test(detail)) {
+      if (/Delivery unconfirmed/i.test(detail)) {
+        toast.warning("Check delivery in chat", "Veil won’t resend this attachment automatically.");
+      } else if (/sender[- ]key|distribution|rotation/i.test(detail)) {
         setSendNotice("security");
         toast.warning("Encryption update pending", "Files were not published; your caption remains in the composer.");
       } else {
@@ -1486,43 +1634,34 @@ const App: Component = () => {
         toast.error("Attachment not sent", detail);
       }
     } finally {
-      setSendBusy(false);
+      if (uploadChannel === channel) {
+        uploadChannel = null;
+        transfers.finish(channel);
+        setSendBusy(false);
+      }
     }
   };
 
   const handleSaveAttachment = async (message: Message, ordinal: number, fileName: string) => {
     const operation = `${message.id}:${ordinal}`;
     if (attachmentSaving()) return;
+    const channel = new Channel<AttachmentProgress>();
+    downloadChannel = channel;
+    channel.onmessage = (update) => {
+      if (downloadChannel === channel) transfers.update(channel, update);
+    };
     setAttachmentSaving(operation);
     try {
-      const actualMime = await appStore.saveAttachment(message.id, ordinal);
-      if (actualMime) toast.success("Attachment saved", `${fileName} · ${actualMime}`);
+      const actualMime = await appStore.saveAttachment(message.id, ordinal, channel);
+      if (actualMime && downloadChannel === channel) toast.success("Attachment saved", `${fileName} · ${actualMime}`);
     } catch (reason) {
-      toast.error("Attachment not saved", String(reason));
+      if (downloadChannel === channel) toast.error("Attachment not saved", String(reason));
     } finally {
-      if (attachmentSaving() === operation) setAttachmentSaving(null);
-    }
-  };
-
-  const handlePreviewAttachment = async (message: Message, ordinal: number) => {
-    const operation = `${message.id}:${ordinal}`;
-    if (attachmentPreviewBusy()) return;
-    if (attachmentMediaSources()[operation]) {
-      setAttachmentMediaSources((previous) => {
-        const next = { ...previous };
-        delete next[operation];
-        return next;
-      });
-      return;
-    }
-    setAttachmentPreviewBusy(operation);
-    try {
-      const source = await appStore.createAttachmentMediaSource(message.id, ordinal);
-      setAttachmentMediaSources((previous) => ({ ...previous, [operation]: source }));
-    } catch (reason) {
-      toast.error("Preview unavailable", String(reason));
-    } finally {
-      if (attachmentPreviewBusy() === operation) setAttachmentPreviewBusy(null);
+      if (downloadChannel === channel) {
+        downloadChannel = null;
+        transfers.finish(channel);
+        setAttachmentSaving(null);
+      }
     }
   };
 
@@ -1540,13 +1679,14 @@ const App: Component = () => {
   const startEdit = (msg: Message) => {
     if (msg.pending || msg.failed || msg.deliveryUnknown) return;
     setEditingMessage(msg);
-    setEditText(msg.text);
+    setEditText(activity.display(msg.text));
     setReplyingTo(null);
+    saveDraft();
   };
 
   const handleEditSave = () => {
     const msg = editingMessage();
-    const newText = editText().trim();
+    const newText = activity.encode(editText().trim());
     if (!msg || !newText || newText === msg.text) {
       setEditingMessage(null);
       return;
@@ -1566,64 +1706,15 @@ const App: Component = () => {
     }, 350);
   };
 
-  const handleNewGroup = async () => {
-    const name = newGroupName().trim();
-    const member = circleMember();
-    if (!name || !member || creatingGroup()) return;
-    const sessionEpoch = captureUiSessionEpoch();
-    setCreatingGroup(true);
-    setGroupCreateError("");
-    try {
-      const conversationId = await appStore.createGroup(name, member);
-      if (!isUiSessionEpochCurrent(sessionEpoch)) return;
-      if (!conversationId) throw new Error("The Veil Node did not confirm Circle creation");
-      setNewGroupName("");
-      setCircleMemberQuery("");
-      setCircleMember(null);
-      setShowNewGroup(false);
-      openConversation(conversationId);
-    } catch (reason) {
-      if (!isUiSessionEpochCurrent(sessionEpoch)) return;
-      const message = String(reason).replace(/^Error:\s*/, "");
-      setGroupCreateError(message);
-      toast.error("Group not created", message);
-    } finally {
-      // A late completion belongs only to its captured renderer session,
-      // never to a create flow on the next origin.
-      if (isUiSessionEpochCurrent(sessionEpoch)) setCreatingGroup(false);
-    }
-  };
-
-  const findInitialCircleMember = async (requestedUsername?: string) => {
-    const query = (requestedUsername ?? circleMemberQuery()).trim();
-    if (!query || circleMemberSearching()) return;
-    setCircleMemberQuery(query);
-    setCircleMemberSearching(true);
-    setGroupCreateError("");
-    try {
-      const result = await appStore.searchUser(query);
-      if (!result || result.userId === appStore.userId()) {
-        setCircleMember(null);
-        setGroupCreateError(result ? "Choose another account for this Circle" : "No exact account found on this Veil Node");
-        return;
-      }
-      setCircleMember(result);
-    } catch (error) {
-      setCircleMember(null);
-      setGroupCreateError(String(error).replace(/^Error:\s*/, ""));
-    } finally {
-      setCircleMemberSearching(false);
-    }
-  };
-
   const restoreFailedDraft = (msg: Message) => {
     if (inputText().trim() && inputText() !== msg.text) {
       toast.warning("Draft not replaced", "The failed text remains in the timeline; clear the current composer first.");
       return;
     }
-    setInputText(msg.text);
+    setInputText(activity.display(msg.text));
     const reply = msg.replyToId ? msgs().find((candidate) => candidate.id === msg.replyToId) : undefined;
     setReplyingTo(reply ?? null);
+    saveDraft();
     setSendNotice(msg.deliveryUnknown ? "" : "error");
     if (msg.deliveryUnknown) {
       toast.warning(
@@ -1657,12 +1748,11 @@ const App: Component = () => {
   };
 
   const isLocalOnlyMessage = (msg: Message) =>
-    !!(msg.pending || msg.failed || msg.deliveryUnknown);
+    viewingCachedHistory() || directBlocked() || !!(msg.pending || msg.failed || msg.deliveryUnknown);
 
   const closeHomeTransientUi = () => {
     setShowNewGroup(false);
-    setNewGroupName("");
-    setGroupCreateError("");
+
   };
 
   const cancelPendingSearchNavigation = () => {
@@ -1677,6 +1767,7 @@ const App: Component = () => {
   };
 
   const openFriends = () => {
+    cachedHistory.clearSelection();
     cancelPendingSearchNavigation();
     closeHomeTransientUi();
     setShowFriendsPanel(true);
@@ -1689,6 +1780,11 @@ const App: Component = () => {
     const alreadyActive = appStore.activeConversationId() === id;
     closeHomeTransientUi();
     setShowFriendsPanel(false);
+    if (cachedHistoryOrigin()) {
+      closeRightIsland();
+      cachedHistory.select(id);
+      return;
+    }
     appStore.selectConversation(id);
     if (alreadyActive && rightIslandRoute().kind !== "closed") closeRightIsland();
     const selected = appStore.conversations().find((conversation) => conversation.id === id);
@@ -1824,6 +1920,7 @@ const App: Component = () => {
   };
 
   const selectServerContext = (serverId: string | null, autoSelect = true) => {
+    cachedHistory.clearSelection();
     cancelPendingSearchNavigation();
     closeHomeTransientUi();
     setShowFriendsPanel(false);
@@ -2033,17 +2130,114 @@ const App: Component = () => {
     contactBtn: (active: boolean) => ({ display: "flex", "align-items": "center", gap: "12px", width: "100%", padding: "10px 14px", background: active ? "var(--veil-contrast-06)" : "transparent", border: "none", "border-radius": "10px", cursor: "pointer", "text-align": "left" as const, "margin-bottom": "2px", transition: "background 0.15s", color: "var(--veil-text)" }),
     userPanel: { padding: "14px 18px", "border-top": "1px solid var(--veil-contrast-04)", "flex-shrink": "0", display: "flex", "align-items": "center", gap: "12px" },
     chatHeader: { height: "56px", padding: "0 24px", display: "flex", "align-items": "center", gap: "12px", "border-bottom": "1px solid var(--veil-contrast-04)", "flex-shrink": "0" },
-    msgArea: { flex: "1", "overflow-y": "auto" as const, padding: "20px 24px", "min-height": "0" },
-    inputWrap: { padding: "10px 20px 20px", "flex-shrink": "0" },
-    inputBar: { display: "flex", "align-items": "flex-end", gap: "10px", background: "var(--veil-composer)", "border-radius": "12px", padding: "12px 16px" },
     inputField: { flex: "1", background: "transparent", border: "none", color: "var(--veil-text)", "font-size": "13px", outline: "none", resize: "none" as const, "font-family": "inherit", "line-height": "1.45", "max-height": "150px", "overflow-y": "auto" as const, height: "21px" },
     sendBtn: (hasText: boolean) => ({ width: "32px", height: "32px", "border-radius": "8px", border: "none", background: hasText ? "var(--veil-accent)" : "transparent", color: hasText ? "var(--veil-on-accent)" : "var(--veil-text-faint)", cursor: hasText ? "pointer" : "default", display: "flex", "align-items": "center", "justify-content": "center", "font-size": "14px", transition: "background 0.2s" }),
   };
 
   const [showCreateServer, setShowCreateServer] = createSignal(false);
   const [showSpaceCreateMenu, setShowSpaceCreateMenu] = createSignal(false);
-  const [showCreateChannel, setShowCreateChannel] = createSignal(false);
+  const [createChannelRequest, setCreateChannelRequest] = createSignal<{
+    serverId: string;
+    category?: { id: string; name: string };
+  } | null>(null);
   const [showCreateInvite, setShowCreateInvite] = createSignal(false);
+  const activeAccess = createMemo(() => {
+    const id = appStore.activeServerId();
+    return spacePermissions(id, appStore.servers().find(s => s.id === id)?.ownerId,
+      appStore.userId(), appStore.serverMembers()[id ?? ""] ?? [], appStore.serverRoles()[id ?? ""] ?? []);
+  });
+  const startReply = (message: Message) => {
+    if (isLocalOnlyMessage(message) || message.conversationId !== conv()?.id) return;
+    setReplyingTo(message);
+    saveDraft();
+    requestAnimationFrame(() => inputRef?.focus({ preventScroll: true }));
+  };
+  const jumpToMessage = async (messageId: string) => {
+    const conversation = conv()?.id, scope = appStore.authenticatedServerScope();
+    if (!conversation) return;
+    const current = () => conv()?.id === conversation && appStore.authenticatedServerScope() === scope;
+    const target = () => document.getElementById("msg-" + messageId);
+    try {
+      followLatest = false;
+      if (!target() && !viewingCachedHistory() && scope) {
+        await appStore.loadSearchResultContext(messageId, conversation);
+      }
+      await new Promise(requestAnimationFrame);
+      if (!current()) return;
+      const el = target(), viewport = messagesViewport;
+      if (!el || !viewport?.contains(el)) throw Error();
+      const reduce = document.documentElement.dataset.reduceMotion === "true"
+        || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      centerAndFocusExactSearchTarget(viewport, el, reduce);
+      setHighlightedMessageId(messageId);
+      setTimeout(() => {
+        if (current()) setHighlightedMessageId(id => id === messageId ? null : id);
+      }, 1700);
+    } catch {
+      if (current()) toast.warning("Message unavailable", "It may have been removed or be outside your history.");
+    }
+  };
+  const direct = createDirectTools({
+    chat: () => {
+      const c = conv();
+      if (appStore.screen() !== "chat" || viewingCachedHistory() || cryptoDiagnostic()
+        || !appStore.authenticatedServerScope() || c?.type !== "dm") return;
+      return c;
+    },
+    jump: jumpToMessage,
+    download: handleSaveAttachment,
+    verify: (c, trigger) => {
+      openIdentityIsland(dmIdentityProfile(c), trigger);
+      void loadSelectedIdentityVerification();
+    },
+  });
+  const circle = createCircleTools({
+    chat: () => appStore.screen() === "chat" && !viewingCachedHistory() && appStore.connected()
+      && !appStore.bindingTransitioning() && appStore.authenticatedServerScope() && conv()?.type === "group"
+      ? appStore.activeConversationId() : null,
+    messages: msgs,
+    leave: () => { appStore.setActiveConversationId(null); selectServerContext(null); },
+  });
+  const activity = createRoomTools({
+    room: () => appStore.screen() === "chat" && !viewingCachedHistory() && !cryptoDiagnostic()
+      && appStore.authenticatedServerScope() && ((appStore.activeChannelId() && conv()?.type === "channel") || conv()?.type === "group")
+      ? appStore.activeConversationId() : null,
+    circle: () => conv()?.type === "group" ? circle.members() : undefined,
+    allowed: id => conv()?.type === "group" ? circle.members().some(m=>m.userId===id) : activeAccess().canPin(id),
+    input: () => inputRef, max: MAX_MSG_LEN, reply: startReply, jump: jumpToMessage,
+  });
+  const media = createMediaTools({
+    chat: () => appStore.screen() === "chat" && !viewingCachedHistory() && !showFriendsPanel()
+      && !cryptoGate().blocked && !transportMutationUnavailable() ? appStore.activeConversationId() : null,
+    messages: msgs, transfers, save: handleSaveAttachment, saving: attachmentSaving,
+    size: formatAttachmentBytes, busy: sendBusy, reply: replyingTo,
+    clearReply: () => { setReplyingTo(null); saveDraft(); },
+  });
+  let previousChat: string | undefined;
+  createEffect(() => {
+    const id = conv()?.id;
+    if (id && previousChat !== id && messagesViewport?.animate &&
+        document.documentElement.dataset.reduceMotion !== "true" && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      const transition = messagesViewport.animate([{ opacity: .56, transform: "translateY(5px)" },
+        { opacity: 1, transform: "translateY(0)" }], { duration: 185, easing: "cubic-bezier(.2,.8,.23,1)" });
+      onCleanup(() => transition.cancel());
+    }
+    previousChat = id;
+  });
+  watchVisibleReads(() => messagesViewport, () => composerIsland, () =>
+    !viewingCachedHistory() && !showFriendsPanel() && !cmdkOpen() && !cryptoDiagnostic()
+    && !directBlocked() && !media.open() && !direct.panel() && !circle.open() && !activity.panel() && !showNewGroup());
+  const unreadIn = (id?: string) => id ? appStore.roomUnread()[id] ?? 0 : 0;
+  const spaceHasUnread = (serverId: string) => (appStore.channelsByServer()[serverId] ?? [])
+    .some(channel => unreadIn(channel.conversationId) > 0);
+
+  createEffect(() => {
+    const request = createChannelRequest();
+    if (request && (request.serverId !== appStore.activeServerId() || !activeAccess().has(P.rooms))) {
+      setCreateChannelRequest(null);
+    }
+    if (!activeAccess().has(P.invite)) setShowCreateInvite(false);
+  });
 
   const resetOriginLocalState = () => {
     // Keep the monotonic sendTokenCounter intact: an older async send must
@@ -2055,12 +2249,11 @@ const App: Component = () => {
     setSendBusy(false);
     setAttachmentDragActive(false);
     setAttachmentDragCount(0);
-    setAttachmentPreviewBusy(null);
-    setAttachmentMediaSources({});
+    uploadChannel = null;
+    downloadChannel = null;
+    setAttachmentSaving(null);
     setSearch("");
-    setNewGroupName("");
-    setCreatingGroup(false);
-    setGroupCreateError("");
+
     setGroupMembers([]);
     setReplyingTo(null);
     setEditingMessage(null);
@@ -2072,7 +2265,7 @@ const App: Component = () => {
     setCmdkOpen(false);
     setShowCreateServer(false);
     setShowSpaceCreateMenu(false);
-    setShowCreateChannel(false);
+    setCreateChannelRequest(null);
     setShowCreateInvite(false);
     if (inputRef) inputRef.style.height = "21px";
     toast.clear();
@@ -2081,18 +2274,16 @@ const App: Component = () => {
 
   createEffect(() => {
     if (!appStore.bindingTransitioning()) return;
-    // Same-origin reconnects keep drafts and navigation, but every in-flight
-    // action belongs to the retired binding generation. Release its local UI
-    // tokens immediately; late completions are already fenced by uiSessionEpoch.
+    // Keep a resumable native upload busy across same-account reconnects.
+    // Text sends still release their old binding token immediately.
     activeSendToken = null;
-    setSendBusy(false);
-    setCreatingGroup(false);
-    setGroupCreateError("");
+    if (!uploadChannel) setSendBusy(false);
+    setShowNewGroup(false);
     setDeletingIds(new Set<string>());
     setCmdkOpen(false);
     setShowCreateServer(false);
     setShowSpaceCreateMenu(false);
-    setShowCreateChannel(false);
+    setCreateChannelRequest(null);
     setShowCreateInvite(false);
     closeRightIsland(true);
   });
@@ -2213,6 +2404,30 @@ const App: Component = () => {
         onClose={() => appWindow.close()}
       />
 
+      <Show when={appStore.screen() === "chat" && !appStore.connected()}>
+        <div style={{
+          display: "flex", "align-items": "center", "justify-content": "space-between",
+          gap: "12px", padding: "4px 10px 4px 14px", "margin-bottom": "8px", "flex-shrink": "0",
+          "border-radius": "10px", background: "var(--veil-island)",
+        }}>
+          <span role="status" style={{ color: "var(--veil-text-muted)", "font-size": "13px" }}>
+            {appStore.reconnecting()
+              ? "Connecting to your Node…"
+              : "Couldn’t connect to your Node. Veil will retry automatically."}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            class="shrink-0 aria-disabled:cursor-default aria-disabled:opacity-50"
+            aria-disabled={appStore.reconnecting()}
+            onClick={appStore.retryConnection}
+          >
+            Retry now
+          </Button>
+        </div>
+      </Show>
+
       {/* ── CONTENT ── */}
       <Switch>
         <Match when={appStore.screen() === "onboarding"}><OnboardingScreen /></Match>
@@ -2228,6 +2443,7 @@ const App: Component = () => {
               activeRoute={railRoute()}
               circles={circles()}
               spaces={appStore.servers()}
+              hasUnread={spaceHasUnread}
               canonicalOrigin={appStore.authenticatedServerScope()?.canonicalServerOrigin}
               visible={island1Vis()}
               onSelectHome={() => selectServerContext(null)}
@@ -2259,7 +2475,7 @@ const App: Component = () => {
                   const channels = () => (appStore.channelsByServer()[sid()] ?? [])
                     .slice()
                     .sort((a, b) => a.position - b.position);
-                  const isOwner = () => server()?.ownerId === appStore.userId();
+                  const canManageRooms = () => activeAccess().has(P.rooms);
                   const channelIcon = (type: number) => {
                     if (type === 2) return <ChevronDown size={12} strokeWidth={2.5} style={{ color: "var(--veil-text-faint)" }} />;
                     return <span style={{ color: "var(--veil-text-faint)" }}>#</span>;
@@ -2315,6 +2531,7 @@ const App: Component = () => {
                         >
                           <Users size={14} strokeWidth={1.8} />
                         </button>
+                        <Show when={activeAccess().has(P.invite)}>
                         <button
                           type="button"
                           style={headerBtn(false)}
@@ -2324,7 +2541,8 @@ const App: Component = () => {
                         >
                           <UserPlus size={14} strokeWidth={1.8} />
                         </button>
-                        <Show when={isOwner()}>
+                        </Show>
+                        <Show when={activeAccess().settings}>
                           <button
                             type="button"
                             style={headerBtn(false)}
@@ -2347,7 +2565,7 @@ const App: Component = () => {
                             "font-size": "10px", "font-weight": "700", color: "var(--veil-text-faint)",
                             "letter-spacing": "0.08em", "text-transform": "uppercase",
                           }}>Rooms</span>
-                          <Show when={isOwner()}>
+                          <Show when={canManageRooms()}>
                             <button
                               style={{
                                 width: "20px", height: "20px", "border-radius": "5px",
@@ -2356,7 +2574,7 @@ const App: Component = () => {
                                 display: "flex", "align-items": "center", "justify-content": "center",
                                 "line-height": "1",
                               }}
-                              onClick={() => setShowCreateChannel(true)}
+                              onClick={() => setCreateChannelRequest({ serverId: sid() })}
                               title="Create Room"
                             >+</button>
                           </Show>
@@ -2364,11 +2582,11 @@ const App: Component = () => {
                         <Show when={channels().length > 0} fallback={
                           <div style={{ "text-align": "center", color: "var(--veil-text-faint)", "font-size": "12px", padding: "20px 12px" }}>
                             No Rooms yet
-                            <Show when={isOwner()}>
+                            <Show when={canManageRooms()}>
                               <div style={{ "margin-top": "8px" }}>
                                 <button
                                   style={{ background: "none", border: "none", color: "var(--veil-accent)", "font-size": "12px", cursor: "pointer" }}
-                                  onClick={() => setShowCreateChannel(true)}
+                                  onClick={() => setCreateChannelRequest({ serverId: sid() })}
                                 >Create Room {"\u2192"}</button>
                               </div>
                             </Show>
@@ -2444,6 +2662,7 @@ const App: Component = () => {
 
                             const channelBtn = (ch: any) => {
                               const active = () => appStore.activeChannelId() === ch.id;
+                              const unread = () => unreadIn(ch.conversationId);
                               const isDropBefore = () => {
                                 const dt = dropTarget();
                                 return dt?.kind === "before" && dt.id === ch.id;
@@ -2451,9 +2670,9 @@ const App: Component = () => {
                               return (
                                 <div
                                   style={{ position: "relative" }}
-                                  draggable={isOwner()}
+                                  draggable={canManageRooms()}
                                   onDragStart={(e) => {
-                                    if (!isOwner()) return;
+                                    if (!canManageRooms()) return;
                                     setDragChannelId(ch.id);
                                     e.dataTransfer?.setData("text/plain", ch.id);
                                     if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
@@ -2497,7 +2716,7 @@ const App: Component = () => {
                                           width: "100%", padding: "6px 10px",
                                           "border-radius": "6px",
                                           background: active() ? "var(--veil-contrast-06)" : "transparent",
-                                          color: active() ? "var(--veil-text-strong)" : "var(--veil-text-muted)",
+                                          color: active() || unread() ? "var(--veil-text-strong)" : "var(--veil-text-muted)",
                                           border: "none", cursor: "pointer",
                                           "text-align": "left", "margin-bottom": "1px",
                                           "font-family": "inherit",
@@ -2511,9 +2730,15 @@ const App: Component = () => {
                                           {channelIcon(ch.channelType)}
                                         </span>
                                         <span style={{
-                                          "font-size": "13px", "font-weight": active() ? "600" : "500",
+                                          "font-size": "13px", "font-weight": active() || unread() ? "600" : "500",
                                           "white-space": "nowrap", overflow: "hidden", "text-overflow": "ellipsis", flex: "1",
                                         }}>{ch.name}</span>
+                                        <Show when={unread() > 0}>
+                                          <span class="vra-count" data-attention={!!appStore.roomAttention()[ch.conversationId]}
+                                            aria-label={unread() + " unread"}>
+                                            {appStore.roomAttention()[ch.conversationId] ? "@ " : ""}{unread() > 99 ? "99+" : unread()}
+                                          </span>
+                                        </Show>
                                       </button>
                                     </ContextMenuTrigger>
                                     <ContextMenuContent>
@@ -2521,7 +2746,7 @@ const App: Component = () => {
                                         <ContextMenuIcon><Copy size={14} strokeWidth={2} /></ContextMenuIcon>
                                         Copy Room ID
                                       </ContextMenuItem>
-                                      <Show when={isOwner()}>
+                                      <Show when={canManageRooms()}>
                                         <ContextMenuSeparator />
                                         <ContextMenuItem onSelect={() => {
                                           void (async () => {
@@ -2623,15 +2848,15 @@ const App: Component = () => {
                                             />
                                             <span style={{ flex: "1", overflow: "hidden", "white-space": "nowrap", "text-overflow": "ellipsis" }}>{g.cat.name}</span>
                                           </button>
-                                          <Show when={isOwner()}>
+                                          <Show when={canManageRooms()}>
                                             <button
                                               type="button"
                                               aria-label={`Create Room in ${g.cat.name}`}
                                               title="Create Room in category"
-                                              onClick={() => {
-                                                // TODO: prefill category in CreateChannelDialog when category prop is supported.
-                                                setShowCreateChannel(true);
-                                              }}
+                                              onClick={() => setCreateChannelRequest({
+                                                serverId: sid(),
+                                                category: { id: g.cat.id, name: g.cat.name },
+                                              })}
                                               style={{
                                                 width: "28px", height: "28px", "flex-shrink": "0",
                                                 display: "inline-flex", "align-items": "center", "justify-content": "center",
@@ -2642,6 +2867,9 @@ const App: Component = () => {
                                             >+</button>
                                           </Show>
                                         </div>
+                                        <Show when={collapsed() && g.kids.some(ch => unreadIn(ch.conversationId))}>
+                                          <span class="vra-collapsed">Unread messages</span>
+                                        </Show>
                                         <Show when={!collapsed()}>
                                           <For each={g.kids}>{channelBtn}</For>
                                         </Show>
@@ -2735,98 +2963,10 @@ const App: Component = () => {
                 </Show>
               </button>
 
-              <Show when={showNewGroup()}>
-                <div style={{ margin: "8px 12px 5px", padding: "12px", "border-radius": "10px", background: "rgba(var(--veil-accent-rgb),0.07)", border: "1px solid rgba(var(--veil-accent-rgb),0.18)" }}>
-                  <div style={{ color: "var(--veil-text-strong)", "font-size": "12px", "font-weight": "650", "margin-bottom": "8px" }}>Create Circle</div>
-                  <div style={{ color: "var(--veil-text-muted)", "font-size": "10px", "line-height": "1.45", "margin-bottom": "9px" }}>
-                    A Circle begins with you and one exact account on this Veil Node. This fixes the encrypted roster before the first message.
-                  </div>
-                  <div style={{ display: "flex", gap: "7px", "margin-bottom": "7px" }}>
-                    <input
-                      ref={newGroupInputRef}
-                      aria-label="Circle name"
-                      style={{ ...S.searchBox, flex: "1", "min-width": "0" }}
-                      placeholder="Circle name"
-                      value={newGroupName()}
-                      disabled={creatingGroup()}
-                      onInput={(event) => { setNewGroupName(event.currentTarget.value); setGroupCreateError(""); }}
-                      onKeyDown={(event) => event.key === "Enter" && circleMember() && void handleNewGroup()}
-                    />
-                    <button
-                      type="button"
-                      aria-label="Create Circle"
-                      disabled={creatingGroup() || !newGroupName().trim() || !circleMember()}
-                      style={{ width: "36px", height: "34px", "border-radius": "8px", background: "var(--veil-accent)", border: "none", color: "var(--veil-on-accent)", cursor: creatingGroup() ? "wait" : "pointer", opacity: creatingGroup() || !newGroupName().trim() || !circleMember() ? "0.5" : "1" }}
-                      onClick={() => void handleNewGroup()}
-                    >→</button>
-                  </div>
-                  <Show
-                    when={circleMember()}
-                    fallback={
-                      <div style={{ display: "flex", gap: "7px", "margin-bottom": "7px" }}>
-                        <input
-                          aria-label="Find initial Circle member"
-                          style={{ ...S.searchBox, flex: "1", "min-width": "0" }}
-                          placeholder="Exact account name"
-                          value={circleMemberQuery()}
-                          disabled={creatingGroup() || circleMemberSearching()}
-                          onInput={(event) => { setCircleMemberQuery(event.currentTarget.value); setGroupCreateError(""); }}
-                          onKeyDown={(event) => event.key === "Enter" && void findInitialCircleMember()}
-                        />
-                        <button
-                          type="button"
-                          aria-label="Find Circle member"
-                          disabled={circleMemberSearching() || !circleMemberQuery().trim()}
-                          style={{ width: "58px", height: "34px", "border-radius": "8px", background: "var(--veil-control)", border: "1px solid var(--veil-contrast-08)", color: "var(--veil-text)", cursor: circleMemberSearching() ? "wait" : "pointer", opacity: !circleMemberQuery().trim() ? "0.5" : "1", "font-size": "11px" }}
-                          onClick={() => void findInitialCircleMember()}
-                        >{circleMemberSearching() ? "…" : "Find"}</button>
-                      </div>
-                    }
-                  >
-                    {(member) => (
-                      <div style={{ display: "flex", "align-items": "center", gap: "8px", padding: "7px 9px", "border-radius": "8px", background: "var(--veil-contrast-04)", "margin-bottom": "7px" }}>
-                        <UserAvatar identityKey={member().identityKey} canonicalServerOrigin={appStore.authenticatedServerScope()?.canonicalServerOrigin} userId={member().userId} technicalUsername={member().username} size={24} />
-                        <span style={{ flex: "1", "min-width": "0", overflow: "hidden", "text-overflow": "ellipsis", "font-size": "12px" }}>{member().username}</span>
-                        <button type="button" aria-label="Remove initial Circle member" style={{ background: "none", border: "none", color: "var(--veil-text-faint)", cursor: "pointer" }} onClick={() => setCircleMember(null)}>×</button>
-                      </div>
-                    )}
-                  </Show>
-                  <Show when={!circleMember()}>
-                    <Show
-                      when={appStore.friends().length > 0}
-                      fallback={
-                        <div style={{ padding: "8px 9px", "border-radius": "8px", background: "var(--veil-contrast-03)", color: "var(--veil-text-faint)", "font-size": "9.5px", "line-height": "1.45" }}>
-                          No contacts on this Node yet. Enter the exact account name from the other person’s Identity view, or add them under Friends &amp; requests first.
-                        </div>
-                      }
-                    >
-                      <div style={{ "margin-top": "2px" }}>
-                        <div style={{ color: "var(--veil-text-faint)", "font-size": "9px", "font-weight": "700", "letter-spacing": ".07em", "text-transform": "uppercase", "margin-bottom": "6px" }}>Your contacts</div>
-                        <div style={{ display: "flex", "flex-wrap": "wrap", gap: "5px" }}>
-                          <For each={appStore.friends().slice(0, 6)}>
-                            {(friend) => (
-                              <button
-                                type="button"
-                                disabled={circleMemberSearching()}
-                                onClick={() => void findInitialCircleMember(friend.username)}
-                                style={{ padding: "5px 8px", "border-radius": "999px", border: "1px solid var(--veil-border-soft)", background: "var(--veil-control)", color: "var(--veil-text-muted)", cursor: circleMemberSearching() ? "wait" : "pointer", "font-size": "9.5px" }}
-                              >{friend.username}</button>
-                            )}
-                          </For>
-                        </div>
-                      </div>
-                    </Show>
-                  </Show>
-                  <Show when={groupCreateError()}>
-                    <div role="alert" style={{ "margin-top": "7px", color: "var(--veil-danger)", "font-size": "10px", "line-height": "1.35" }}>{groupCreateError()}</div>
-                  </Show>
-                </div>
-              </Show>
-
               <div style={S.sidebarHeader}>
-                <div style={{ color: "var(--veil-text-faint)", "font-size": "10px", "font-weight": "700", "letter-spacing": "0.08em", "margin-bottom": "9px" }}>DIRECT</div>
+                <div style={{ color: "var(--veil-text-faint)", "font-size": "10px", "font-weight": "700", "letter-spacing": "0.08em", "margin-bottom": "9px" }}>{cachedHistoryOrigin() ? "SAVED CHATS" : "DIRECT"}</div>
                 <input
-                  aria-label="Filter Direct conversations"
+                  aria-label={cachedHistoryOrigin() ? "Filter saved chats" : "Filter Direct conversations"}
                   style={S.searchBox}
                   placeholder="Find a conversation…"
                   value={search()}
@@ -2841,6 +2981,13 @@ const App: Component = () => {
                 <Show
                   when={filtered().length > 0}
                   fallback={
+                    <Show when={!cachedHistoryOrigin()} fallback={
+                      <div style={{ "text-align": "center", "padding-top": "28px", color: "var(--veil-text-muted)", "font-size": "12px" }}>
+                        {cachedHistory.directoryLoading() ? "Opening saved chats…" : cachedHistory.directoryFailed()
+                          ? <Button type="button" variant="ghost" size="sm" onClick={() => void cachedHistory.reloadDirectory()}>Retry opening saved chats</Button>
+                          : search().trim() ? "No matching saved chats" : "No saved Directs or Rooms"}
+                      </div>
+                    }>
                     <div style={{ "text-align": "center", "padding-top": "40px", color: "var(--veil-text-faint)" }}>
                       <p style={{ "font-size": "13px", margin: "0 0 6px" }}>No Direct conversations</p>
                       <button
@@ -2849,6 +2996,7 @@ const App: Component = () => {
                         onClick={openFriends}
                       >Find a person {"\u2192"}</button>
                     </div>
+                    </Show>
                   }
                 >
                   <For each={filtered()}>
@@ -2865,13 +3013,14 @@ const App: Component = () => {
                       <ContextMenu>
                         <ContextMenuTrigger>
                           <div
-                            style={S.contactBtn(appStore.activeConversationId() === c.id)}
-                            onMouseEnter={(e) => { if (appStore.activeConversationId() !== c.id) e.currentTarget.style.background = "var(--veil-contrast-03)"; }}
-                            onMouseLeave={(e) => { if (appStore.activeConversationId() !== c.id) e.currentTarget.style.background = "transparent"; }}
+                            style={S.contactBtn(conv()?.id === c.id)}
+                            onMouseEnter={(e) => { if (conv()?.id !== c.id) e.currentTarget.style.background = "var(--veil-contrast-03)"; }}
+                            onMouseLeave={(e) => { if (conv()?.id !== c.id) e.currentTarget.style.background = "transparent"; }}
                           >
                             <Show when={c.type === "dm"}>
                               <IdentityTrigger
                                 label={`View identity for ${c.name}`}
+                                disabled={!!cachedHistoryOrigin()}
                                 onOpen={(trigger) => openIdentityIsland(dmIdentityProfile(c), trigger)}
                                 style={{ "border-radius": "50%", "flex-shrink": "0" }}
                               >
@@ -2923,6 +3072,10 @@ const App: Component = () => {
                             <div style={{ flex: "1", "min-width": "0" }}>
                               <div style={{ display: "flex", "align-items": "center", gap: "6px" }}>
                                 <span style={{ "font-size": "13px", "font-weight": "500", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>{c.name}</span>
+                                <Show when={c.direct?.pinned}><Pin size={12} aria-label="Pinned conversation" class="vd-rail-icon"/></Show>
+                                <Show when={c.direct?.blocked} fallback={
+                                  <Show when={c.direct?.mode === "muted"}><BellOff size={12} aria-label="Muted" class="vd-rail-icon"/></Show>
+                                }><Ban size={12} aria-label="Blocked" class="vd-rail-icon"/></Show>
                                 <Show when={c.type === "group"}>
                                   <span style={{ "font-size": "9px", "font-weight": "600", color: "var(--veil-accent)", background: "rgba(var(--veil-accent-rgb),0.1)", padding: "1px 5px", "border-radius": "4px" }}>GRP</span>
                                 </Show>
@@ -2944,7 +3097,11 @@ const App: Component = () => {
                             <ContextMenuIcon><MessageSquare size={14} strokeWidth={2} /></ContextMenuIcon>
                             Open
                           </ContextMenuItem>
-                          <Show when={c.type === "dm"}>
+                          <Show when={c.type === "dm" && !cachedHistoryOrigin()}>
+                            <ContextMenuItem disabled={!c.peerKey || !c.peerUserId} onSelect={() => void direct.preference(c,c.direct?.pinned ? "unpin" : "pin")}>
+                              <ContextMenuIcon><Pin size={14}/></ContextMenuIcon>
+                              {c.direct?.pinned ? "Unpin conversation" : "Pin conversation"}
+                            </ContextMenuItem>
                             <ContextMenuItem onSelect={() => queueMicrotask(() => openIdentityIsland(
                               dmIdentityProfile(c),
                               conversationOpenButton ?? null,
@@ -3033,6 +3190,7 @@ const App: Component = () => {
               aria-label={showFriendsPanel() ? "Friends" : conv()?.name ? `Conversation: ${conv()?.name}` : "Conversation"}
               style={{ ...S.island(), ...S.islandAnim(island3Vis(), 0) }}
             >
+              <TransferQueue queue={transfers} />
               <Show
                 when={!showFriendsPanel()}
                 fallback={(
@@ -3048,7 +3206,8 @@ const App: Component = () => {
                     <VeilMark size={24} style={{ color: "var(--veil-accent)" }} />
                   </div>
                   <div style={{ "font-size": "16px", "font-weight": "500", color: "var(--veil-text-muted)", "margin-bottom": "6px" }}>Your Veil Home</div>
-                  <div style={{ "font-size": "13px", color: "var(--veil-text-faint)" }}>Choose a Direct, Circle or Space</div>
+                  <div style={{ "font-size": "13px", color: "var(--veil-text-faint)" }}>{cachedHistoryOrigin() ? "Choose a saved chat" : "Choose a Direct, Circle or Space"}</div>
+                  <Show when={!cachedHistoryOrigin()}>
                   <div style={{ display: "flex", gap: "12px", "margin-top": "20px" }}>
                     <button
                       style={{ padding: "8px 16px", "border-radius": "8px", background: "rgba(var(--veil-accent-rgb),0.1)", border: "none", color: "var(--veil-accent)", "font-size": "12px", "font-weight": "600", cursor: "pointer" }}
@@ -3059,6 +3218,7 @@ const App: Component = () => {
                       onClick={() => setShowSpaceCreateMenu(true)}
                     >Create or join</button>
                   </div>
+                  </Show>
                   <div style={{ "font-size": "11px", color: "var(--veil-text-faint)", "margin-top": "16px", display: "inline-flex", "align-items": "center", gap: "5px" }}><Lock size={11} strokeWidth={2} /> End-to-end encrypted</div>
                 </div>
               }>
@@ -3081,12 +3241,13 @@ const App: Component = () => {
                           }}>
                             {c().type === "channel"
                               ? <MessageSquare size={15} strokeWidth={1.9} />
-                              : <Users size={15} strokeWidth={1.9} />}
+                              : <CircleAvatar name={c().name} avatar={c().circleAvatar} />}
                           </div>
                         )}
                       >
                         <IdentityTrigger
                           label={`View identity for ${c().name}`}
+                          disabled={viewingCachedHistory()}
                           onOpen={(trigger) => openIdentityIsland(dmIdentityProfile(c()), trigger)}
                           style={{ "border-radius": "50%", "flex-shrink": "0" }}
                         >
@@ -3098,8 +3259,8 @@ const App: Component = () => {
                           />
                         </IdentityTrigger>
                       </Show>
-                      <div style={{ flex: "1" }}>
-                        <div style={{ "font-size": "14px", "font-weight": "600", color: "var(--veil-text-strong)" }}>{c().name}</div>
+                      <div style={{ flex: "1", "min-width":"0", "overflow":"hidden", "white-space":"nowrap" }}>
+                        <div title={c().name} style={{ overflow:"hidden", "text-overflow":"ellipsis", "font-size": "14px", "font-weight": "600", color: "var(--veil-text-strong)" }}>{c().name}</div>
                         <div
                           title={cryptoDiagnostic()?.detail}
                           style={{ "font-size": "11px", color: cryptoDiagnostic() ? "var(--veil-danger)" : sendNotice() === "security" ? "var(--veil-warning)" : encryptionTone(), display: "flex", "align-items": "center", gap: "5px" }}
@@ -3112,7 +3273,10 @@ const App: Component = () => {
                             : encryptionLabel()}
                         </div>
                       </div>
-                      <Show when={c().type === "group"}>
+                      <direct.Controls />
+                      <activity.Controls />
+                      <circle.Controls />
+                      <Show when={c().type === "group" && !viewingCachedHistory()}>
                         <button
                           style={{ padding: "4px 10px", "border-radius": "6px", background: rightIslandOpen() ? "rgba(var(--veil-accent-rgb),0.15)" : "var(--veil-contrast-04)", border: "none", color: rightIslandOpen() ? "var(--veil-accent)" : "var(--veil-text-muted)", cursor: "pointer", "font-size": "11px", transition: "background 0.15s" }}
                           onClick={async (event) => {
@@ -3131,16 +3295,39 @@ const App: Component = () => {
                               console.warn("group member directory unavailable:", e);
                             }
                           }}
-                          title="Group members"
+                          type="button" class="vc-members" title="Group members"
                         ><Users size={12} strokeWidth={2} style={{ "margin-right": "5px", "vertical-align": "-2px" }} /> Members</button>
                       </Show>
                     </div>
 
-                    <div ref={messagesViewport} style={S.msgArea}>
+                    <div class="veil-timeline">
+                    <div ref={messagesViewport} class="veil-timeline-scroll"
+                      onScroll={event => updateReadingPosition(event.currentTarget)}>
+                      <Show when={!viewingCachedHistory() && appStore.hasOlderMessages()[c().id]}>
+                        <div class="veil-history-earlier">
+                          <Button type="button" size="sm" variant="ghost" disabled={loadingEarlier()} onClick={() => void loadEarlier()}>
+                            {loadingEarlier() ? "Loading…" : "Load older messages"}
+                          </Button>
+                        </div>
+                      </Show>
+                      <Show when={viewingCachedHistory() && (cachedHistory.hasMore() || cachedHistory.failed())}>
+                        <div style={{ display: "flex", "justify-content": "center", "margin-bottom": "12px" }}>
+                          <Button type="button" size="sm" variant="ghost" disabled={cachedHistory.loading()} onClick={() => void loadOlderCachedMessages()}>
+                            {cachedHistory.failed() ? "Retry opening saved messages" : "Load older messages"}
+                          </Button>
+                        </div>
+                      </Show>
                       <Show when={msgs().length === 0}>
                         <div style={{ "text-align": "center", "padding-top": "40px" }}>
+                          <Show when={!viewingCachedHistory()} fallback={
+                            <div style={{ "font-size": "13px", color: "var(--veil-text-muted)" }}>
+                              {cachedHistory.loading() ? "Opening saved messages…" : cachedHistory.failed()
+                                ? "Couldn’t open saved messages." : "No saved messages in this chat."}
+                            </div>
+                          }>
                           <div style={{ "font-size": "13px", color: "var(--veil-text-faint)" }}>Start of conversation with {c().name}</div>
                           <div style={{ "font-size": "11px", color: "var(--veil-text-faint)", "margin-top": "6px", display: "inline-flex", "align-items": "center", gap: "5px" }}><Lock size={11} strokeWidth={2} /> End-to-end encrypted</div>
+                          </Show>
                         </div>
                       </Show>
                       <For each={msgs()}>
@@ -3183,6 +3370,9 @@ const App: Component = () => {
                                   <div
                                     ref={messageContextOpener}
                                     id={`msg-${msg.id}`}
+                                    class="vra-message"
+                                    data-mention={!!activity.people() && !msg.isOwn && msg.text.includes("<@" + appStore.userId() + ">")}
+                                    data-incoming-id={msg.isOwn ? undefined : msg.id}
                                     tabIndex={-1}
                                     aria-label={`Message from ${msg.senderName}`}
                                     data-search-highlight={highlightedMessageId() === msg.id ? "true" : undefined}
@@ -3201,9 +3391,13 @@ const App: Component = () => {
                                       transition: "background 0.3s ease, box-shadow 0.3s ease",
                                     }}
                                   >
+                                    <Show when={!isLocalOnlyMessage(msg)}>
+                                      <activity.Actions message={msg}><direct.Actions message={msg}/><media.Action message={msg}/></activity.Actions>
+                                    </Show>
                                     <Show when={gap()} fallback={<div style={{ width: "36px", "flex-shrink": "0" }} />}>
                                       <IdentityTrigger
                                         label={`View identity for ${msg.senderName}`}
+                                        disabled={viewingCachedHistory()}
                                         onOpen={(trigger) => openIdentityIsland(messageIdentityProfile(msg), trigger)}
                                         style={{ "border-radius": "50%", "align-self": "flex-start", "margin-top": "2px" }}
                                       >
@@ -3220,6 +3414,7 @@ const App: Component = () => {
                                         <div style={{ display: "flex", "align-items": "baseline", gap: "8px", "margin-bottom": "3px" }}>
                                           <IdentityTrigger
                                             label={`View identity for ${msg.senderName}`}
+                                            disabled={viewingCachedHistory()}
                                             onOpen={(trigger) => openIdentityIsland(messageIdentityProfile(msg), trigger)}
                                             style={{ "font-size": "13px", "font-weight": "600", color: msg.isOwn ? "var(--veil-accent)" : "var(--veil-text)", "border-radius": "4px" }}
                                           >
@@ -3227,6 +3422,12 @@ const App: Component = () => {
                                           </IdentityTrigger>
                                           <span style={{ "font-size": "10px", color: "var(--veil-text-faint)", "font-family": "monospace" }}>{time()}</span>
                                         </div>
+                                      </Show>
+                                      <Show when={direct.saved(msg.id) || activity.pinned(msg.id) || direct.pinned(msg.id)}>
+                                        <span class="vra-pinned">
+                                          <Show when={direct.saved(msg.id)}><Bookmark size={11}/> Saved</Show>
+                                          <Show when={activity.pinned(msg.id) || direct.pinned(msg.id)}><Pin size={11}/> Pinned</Show>
+                                        </span>
                                       </Show>
                                       <Show when={msg.replyToId}>
                                         {(() => {
@@ -3243,32 +3444,14 @@ const App: Component = () => {
                                                 background: "rgba(var(--veil-accent-rgb),0.06)", "border-radius": "0 6px 6px 0",
                                                 cursor: "pointer",
                                               }}
-                                              onClick={() => {
-                                                const el = document.getElementById(`msg-${msg.replyToId}`);
-                                                if (el) {
-                                                  const viewport = messagesViewport;
-                                                  if (viewport) {
-                                                    const viewportRect = viewport.getBoundingClientRect();
-                                                    const messageRect = el.getBoundingClientRect();
-                                                    viewport.scrollTo({
-                                                      top: viewport.scrollTop
-                                                        + messageRect.top
-                                                        - viewportRect.top
-                                                        - ((viewportRect.height - messageRect.height) / 2),
-                                                      behavior: "smooth",
-                                                    });
-                                                  }
-                                                  el.style.background = "rgba(var(--veil-accent-rgb),0.12)";
-                                                  setTimeout(() => { el.style.background = ""; }, 1500);
-                                                }
-                                              }}
+                                              onClick={() => void jumpToMessage(msg.replyToId!)}
                                             >
                                               <Reply size={12} color="var(--veil-accent)" strokeWidth={2} style={{ "flex-shrink": "0" }} />
                                               <span style={{ "font-size": "11px", color: "var(--veil-accent)", "font-weight": "600", "flex-shrink": "0" }}>
                                                 {ref()?.senderName ?? "..."}
                                               </span>
                                               <span style={{ "font-size": "11px", color: "var(--veil-text-muted)", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>
-                                                {ref()?.text ?? "Message not found"}
+                                                {ref() ? activity.display(ref()!.text) || "Attachment" : "Go to original message"}
                                               </span>
                                             </button>
                                           );
@@ -3287,6 +3470,7 @@ const App: Component = () => {
                                           >
                                             <MessageRenderer
                                               text={msg.text}
+                                              mentionLabel={activity.people()?.label}
                                               style={{
                                                 "font-size": "13.5px",
                                                 "line-height": "1.55",
@@ -3321,59 +3505,28 @@ const App: Component = () => {
                                           >Esc</button>
                                         </div>
                                       </Show>
-                                      <Show when={(msg.attachments?.length ?? 0) > 0}>
-                                        <div style={{ display: "grid", gap: "7px", "margin-top": msg.text ? "8px" : "2px", "max-width": "420px" }}>
-                                          <For each={msg.attachments ?? []}>
-                                            {(attachment) => {
-                                              const operation = () => `${msg.id}:${attachment.ordinal}`;
-                                              const saving = () => attachmentSaving() === operation();
-                                              const previewing = () => attachmentPreviewBusy() === operation();
-                                              const source = () => attachmentMediaSources()[operation()];
-                                              const isVideo = () => attachment.detectedMime.startsWith("video/");
-                                              const canPreview = () => isVideo() || attachment.detectedMime.startsWith("audio/");
-                                              return (
-                                                <div style={{ display: "grid", gap: "6px" }}>
-                                                  <Show when={source()}>
-                                                    {(mediaSource) => (
-                                                      <div style={{ overflow: "hidden", "border-radius": "10px", border: "1px solid var(--veil-border)", background: "var(--veil-control)" }}>
-                                                        <Show
-                                                          when={isVideo()}
-                                                          fallback={<audio controls preload="metadata" src={mediaSource()} style={{ width: "100%", display: "block" }} />}
-                                                        >
-                                                          <video controls preload="metadata" src={mediaSource()} style={{ width: "100%", "max-height": "260px", display: "block", background: "#000" }} />
-                                                        </Show>
-                                                      </div>
-                                                    )}
-                                                  </Show>
-                                                  <div style={{ display: "grid", "grid-template-columns": "36px minmax(0, 1fr) auto", "align-items": "center", gap: "10px", width: "100%", padding: "9px 10px", border: "1px solid var(--veil-border)", "border-radius": "10px", background: "rgba(var(--veil-accent-rgb),0.055)", color: "var(--veil-text)" }}>
-                                                    <span style={{ width: "36px", height: "36px", display: "grid", "place-items": "center", "border-radius": "9px", background: "rgba(var(--veil-accent-rgb),0.13)", color: "var(--veil-accent)" }}>
-                                                      <FileText size={17} strokeWidth={1.9} />
-                                                    </span>
-                                                    <span style={{ "min-width": "0" }}>
-                                                      <span style={{ display: "block", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap", "font-size": "12px", "font-weight": "650" }}>{attachment.fileName}</span>
-                                                      <span style={{ display: "block", "margin-top": "2px", color: "var(--veil-text-faint)", "font-size": "10px" }}>{formatAttachmentBytes(attachment.plaintextSize)} · encrypted file</span>
-                                                    </span>
-                                                    <span style={{ display: "flex", gap: "4px" }}>
-                                                      <Show when={canPreview()}>
-                                                        <button type="button" disabled={previewing() || msg.pending || msg.failed || msg.deliveryUnknown} onClick={() => void handlePreviewAttachment(msg, attachment.ordinal)} aria-label={`${source() ? "Close" : "Preview"} encrypted media ${attachment.fileName}`} style={{ width: "28px", height: "28px", display: "grid", "place-items": "center", border: "none", "border-radius": "7px", background: source() ? "rgba(var(--veil-accent-rgb),0.18)" : "transparent", color: "var(--veil-accent)", cursor: previewing() ? "wait" : "pointer" }}>
-                                                          {source() ? <X size={14} strokeWidth={2} /> : <Play size={14} strokeWidth={2} />}
-                                                        </button>
-                                                      </Show>
-                                                      <button type="button" disabled={!!attachmentSaving() || msg.pending || msg.failed || msg.deliveryUnknown} onClick={() => void handleSaveAttachment(msg, attachment.ordinal, attachment.fileName)} aria-label={`Save encrypted attachment ${attachment.fileName}`} style={{ width: "28px", height: "28px", display: "grid", "place-items": "center", border: "none", "border-radius": "7px", background: "transparent", color: "var(--veil-text-muted)", cursor: saving() ? "wait" : "pointer" }}>
-                                                        <Download size={15} strokeWidth={2} />
-                                                      </button>
-                                                    </span>
-                                                  </div>
-                                                </div>
-                                              );
-                                            }}
-                                          </For>
-                                        </div>
+                                      <For each={msg.attachments}>
+                                        {file => <media.Attachment message={msg} file={file}/>}
+                                      </For>
+                                      <Show when={msg.isOwn && !msg.pending && !msg.failed && !msg.deliveryUnknown}>
+                                        <Show when={c().type !== "group" || viewingCachedHistory()} fallback={<circle.Receipt id={msg.id}/>}>
+                                        <span class="veil-receipt" data-delivery={msg.delivery ?? "sent"}
+                                          title={msg.delivery === "read" ? "Your contact viewed this message" : msg.delivery === "delivered" ? "Received by your contact's device" : "Accepted by the server. Delivery is unconfirmed."}>
+                                          <Show when={msg.delivery === "read" || msg.delivery === "delivered"} fallback={<Check size={13} />}>
+                                            <CheckCheck size={14} />
+                                          </Show>
+                                          {msg.delivery === "read" ? "Read" : msg.delivery === "delivered" ? "Delivered" : "Sent"}
+                                        </span>
+                                        </Show>
                                       </Show>
                                       <Show when={msg.pending}>
-                                        <div style={{ "font-size": "10px", color: "var(--veil-text-subtle)", "margin-top": "2px" }}>Sending…</div>
+                                        <div class="vd-pending" role="status">
+                                          {msg.queuedDirect
+                                            ? directBlocked() ? "Queued · retry paused" : appStore.connected() ? "Queued · waiting for confirmation" : "Queued · will retry after reconnecting"
+                                            : appStore.connected() ? "Waiting for confirmation…" : "Reconnecting · checking delivery…"}
+                                        </div>
                                       </Show>
-                                      <Show when={msg.failed}>
+                                      <Show when={msg.failed && !viewingCachedHistory()}>
                                         <div
                                           role="alert"
                                           style={{
@@ -3386,7 +3539,7 @@ const App: Component = () => {
                                           <button type="button" style={{ background: "transparent", border: "none", color: "var(--veil-text-muted)", padding: "0", cursor: "pointer", "font-size": "10px" }} onClick={() => void deleteLocalMessageCopy(msg)}>Delete local copy</button>
                                         </div>
                                       </Show>
-                                      <Show when={msg.deliveryUnknown}>
+                                      <Show when={msg.deliveryUnknown && !viewingCachedHistory()}>
                                         <div
                                           role="alert"
                                           style={{
@@ -3464,7 +3617,7 @@ const App: Component = () => {
                                     </For>
                                   </div>
                                   <ContextMenuSeparator />
-                                  <ContextMenuItem onSelect={() => queueMicrotask(() => openIdentityIsland(
+                                  <ContextMenuItem disabled={viewingCachedHistory()} onSelect={() => queueMicrotask(() => openIdentityIsland(
                                     messageIdentityProfile(msg),
                                     messageContextOpener ?? null,
                                   ))}>
@@ -3473,7 +3626,27 @@ const App: Component = () => {
                                     </ContextMenuIcon>
                                     View Identity
                                   </ContextMenuItem>
-                                  <ContextMenuItem disabled={isLocalOnlyMessage(msg)} onSelect={() => setReplyingTo(msg)}>
+                                  <Show when={direct.id() === msg.conversationId && !msg.pending && !msg.deliveryUnknown && !msg.failed}>
+                                    <ContextMenuItem onSelect={() => void direct.mark(msg,"save")}>
+                                      <ContextMenuIcon><Bookmark size={16}/></ContextMenuIcon>
+                                      {direct.saved(msg.id) ? "Remove from saved" : "Save on this device"}
+                                    </ContextMenuItem>
+                                    <ContextMenuItem disabled={directBlocked() || !!direct.pending()} onSelect={() => void direct.mark(msg,"pin")}>
+                                      <ContextMenuIcon><Pin size={16}/></ContextMenuIcon>
+                                      {direct.own(msg.id) ? "Remove your pin" : "Pin for both of you"}
+                                    </ContextMenuItem>
+                                  </Show>
+                                  <Show when={activity.manage()}>
+                                    <ContextMenuItem disabled={isLocalOnlyMessage(msg)} onSelect={() => void activity.toggle(msg)}>
+                                      <ContextMenuIcon><Pin size={16}/></ContextMenuIcon>
+                                      {activity.own(msg.id) ? "Remove your pin" : "Pin message"}
+                                    </ContextMenuItem>
+                                  </Show>
+                                  <ContextMenuItem disabled={isLocalOnlyMessage(msg) || !media.canForward()} onSelect={() => media.forward(msg)}>
+                                    <ContextMenuIcon><Forward size={16}/></ContextMenuIcon>
+                                    Forward
+                                  </ContextMenuItem>
+                                  <ContextMenuItem disabled={isLocalOnlyMessage(msg)} onSelect={() => startReply(msg)}>
                                     <ContextMenuIcon>
                                       <Reply size={16} strokeWidth={2} />
                                     </ContextMenuIcon>
@@ -3488,7 +3661,7 @@ const App: Component = () => {
                                     </ContextMenuItem>
                                   </Show>
                                   <ContextMenuSeparator />
-                                  <ContextMenuItem onSelect={() => navigator.clipboard.writeText(msg.text)}>
+                                  <ContextMenuItem onSelect={() => navigator.clipboard.writeText(activity.display(msg.text))}>
                                     <ContextMenuIcon>
                                       <Copy size={16} strokeWidth={2} />
                                     </ContextMenuIcon>
@@ -3518,6 +3691,16 @@ const App: Component = () => {
                       </For>
                     </div>
 
+                    <Show when={showJump()}>
+                      <button type="button" class="veil-timeline-jump"
+                        aria-label={newBelow() ? "Show new messages" : "Jump to latest"}
+                        title={newBelow() ? "Show new messages" : "Jump to latest"}
+                        onClick={jumpToLatest}>
+                        <Show when={newBelow()}>New messages</Show>
+                        <ChevronDown size={17} strokeWidth={2.3} aria-hidden="true" />
+                      </button>
+                    </Show>
+                    <div ref={sizeIsland} class="veil-composer-island">
                     {(() => {
                       const names = () => conv() ? appStore.getTypingNames(conv()!.id, msgs()) : [];
                       const label = () => {
@@ -3529,7 +3712,7 @@ const App: Component = () => {
                       };
                       return (
                         <div style={{
-                          height: "20px", padding: "0 24px",
+                          height: names().length ? "22px" : "0px", padding: "0 16px",
                           overflow: "hidden",
                           opacity: names().length > 0 ? "1" : "0",
                           transition: "opacity 0.2s ease",
@@ -3546,7 +3729,16 @@ const App: Component = () => {
                       );
                     })()}
 
-                    <div style={S.inputWrap}>
+                    <activity.Suggestions />
+                    <div class="veil-composer-content">
+                      <Show when={directBlocked()}>
+                        <div class="vd-notice" role="status"><Ban size={14}/> Direct is blocked on this device.
+                          <button type="button" onClick={direct.openSettings}>Manage</button>
+                        </div>
+                      </Show>
+                      <Show when={!viewingCachedHistory() && !directBlocked() && !appStore.connected() && inputText()}>
+                        <div class="vd-notice" role="status"><Lock size={13}/> Offline · Your draft won't send automatically.</div>
+                      </Show>
                       <Show when={sendNotice()}>
                         {(notice) => (
                           <div
@@ -3619,20 +3811,21 @@ const App: Component = () => {
                             <Reply size={14} color="var(--veil-accent)" strokeWidth={2} style={{ "flex-shrink": "0" }} />
                             <div style={{ flex: "1", "min-width": "0" }}>
                               <div style={{ "font-size": "11px", "font-weight": "600", color: "var(--veil-accent)" }}>{reply().senderName}</div>
-                              <div style={{ "font-size": "12px", color: "var(--veil-text-muted)", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>{reply().text}</div>
+                              <div style={{ "font-size": "12px", color: "var(--veil-text-muted)", overflow: "hidden", "text-overflow": "ellipsis", "white-space": "nowrap" }}>{activity.display(reply().text) || "Attachment"}</div>
                             </div>
                             <button
                               type="button"
                               aria-label="Cancel reply"
                               style={{ width: "20px", height: "20px", "border-radius": "4px", background: "transparent", border: "none", color: "var(--veil-text-faint)", cursor: "pointer", display: "flex", "align-items": "center", "justify-content": "center", "flex-shrink": "0" }}
-                              onClick={() => setReplyingTo(null)}
+                              onClick={() => { setReplyingTo(null); saveDraft(); }}
                             >
                               <X size={14} strokeWidth={2} />
                             </button>
                           </div>
                         )}
                       </Show>
-                      <div class="veil-message-composer" style={S.inputBar}>
+                      <media.Recorder/>
+                      <div class="veil-message-composer" style={{ display: media.stage() ? "none" : undefined }}>
                         <button
                           type="button"
                           style={{
@@ -3652,10 +3845,15 @@ const App: Component = () => {
                         <textarea
                           class="veil-message-composer-input"
                           ref={inputRef}
+                          aria-autocomplete={activity.people() ? "list" : undefined}
+                          aria-activedescendant={activity.selected()}
+                          aria-controls={activity.selected() ? "room-mentions" : undefined}
+                          onBlur={activity.dismiss}
+                          onClick={e => activity.inspect(e.currentTarget)}
                           style={S.inputField}
-                          placeholder={cryptoGate().composerPlaceholder ?? `Message ${c().name}...`}
+                          placeholder={directBlocked() ? "Messaging paused" : viewingCachedHistory() ? "Saved messages are read-only" : cryptoGate().composerPlaceholder ?? `Message ${c().name}...`}
                           value={inputText()}
-                          disabled={sendBusy() || cryptoGate().blocked}
+                          disabled={directBlocked() || viewingCachedHistory() || sendBusy() || cryptoGate().blocked}
                           aria-label={`Message ${c().name}`}
                           aria-describedby={cryptoDiagnostic()
                             ? "conversation-crypto-status"
@@ -3666,13 +3864,20 @@ const App: Component = () => {
                           rows={1}
                           onInput={(e) => {
                             setInputText(e.currentTarget.value);
+                            activity.inspect(e.currentTarget);
+                            saveDraft();
                             appStore.sendTyping();
                             /* Auto-resize */
                             e.currentTarget.style.height = "21px";
                             e.currentTarget.style.height = Math.min(e.currentTarget.scrollHeight, 150) + "px";
                           }}
                           onKeyDown={(e) => {
-                            if (e.key === "Enter" && !e.shiftKey) {
+                            if (activity.key(e)) return;
+                            if (e.key === "Escape" && replyingTo()) {
+                              e.preventDefault(); setReplyingTo(null); saveDraft(); return;
+                            }
+                            if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") activity.dismiss();
+                            if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
                               e.preventDefault();
                               void handleSend();
                             }
@@ -3691,6 +3896,8 @@ const App: Component = () => {
                             {inputText().length}/{MAX_MSG_LEN}
                           </span>
                         </Show>
+                        <Show when={!viewingCachedHistory()}>
+                        <Show when={!inputText().trim() && !directBlocked()}><media.Microphone/></Show>
                         <div style={{ "pointer-events": sendBusy() || cryptoGate().blocked ? "none" : "auto", opacity: sendBusy() || cryptoGate().blocked ? "0.55" : "1" }}>
                           <EmojiPicker onSelect={(emoji) => {
                             const el = inputRef;
@@ -3701,6 +3908,7 @@ const App: Component = () => {
                               const next = val.slice(0, start) + emoji + val.slice(end);
                               if (next.length <= MAX_MSG_LEN) {
                                 setInputText(next);
+                                saveDraft();
                                 /* Restore cursor after emoji */
                                 requestAnimationFrame(() => {
                                   const pos = start + emoji.length;
@@ -3710,9 +3918,11 @@ const App: Component = () => {
                               }
                             } else {
                               setInputText(inputText() + emoji);
+                              saveDraft();
                             }
                           }} />
                         </div>
+                        </Show>
                         <button
                           type="button"
                           style={S.sendBtn(!!inputText().trim() && inputText().length <= MAX_MSG_LEN && !sendBusy() && !cryptoGate().blocked && !transportMutationUnavailable())}
@@ -3720,13 +3930,15 @@ const App: Component = () => {
                           aria-label={cryptoGate().blocked
                             ? "Sending blocked: secure conversation unavailable"
                             : transportMutationUnavailable()
-                              ? "Sending blocked while reconnecting"
+                              ? directBlocked() ? "Direct blocked on this device" : "Sending blocked while offline"
                               : sendBusy()
                                 ? "Sending message"
                                 : "Send message"}
                           onClick={() => void handleSend()}
                         ><Send size={14} strokeWidth={2.2} /></button>
                       </div>
+                    </div>
+                    </div>
                     </div>
 
 
@@ -3804,13 +4016,16 @@ const App: Component = () => {
         </Match>
       </Switch>
 
+      <Show when={showNewGroup()}>
+        <CircleCreator close={() => setShowNewGroup(false)} created={id=>openConversation(id)}/>
+      </Show>
       <SpaceCreateMenu
         open={showSpaceCreateMenu()}
         onClose={() => setShowSpaceCreateMenu(false)}
         onCreateCircle={() => {
           selectServerContext(null);
           setShowNewGroup(true);
-          requestAnimationFrame(() => newGroupInputRef?.focus());
+
         }}
         onCreateSpace={() => setShowCreateServer(true)}
         onJoinSpace={() => {
@@ -3827,16 +4042,33 @@ const App: Component = () => {
 
       {/* Protocol names remain server/channel internally; product language is Space/Room. */}
       <CreateServerDialog open={showCreateServer()} onClose={() => setShowCreateServer(false)} />
-      <Show when={appStore.activeServerId()}>
-        {(sid) => (
-          <>
-            <CreateChannelDialog open={showCreateChannel()} serverId={sid()} onClose={() => setShowCreateChannel(false)} />
-            <CreateInviteDialog open={showCreateInvite()} serverId={sid()} onClose={() => setShowCreateInvite(false)} />
-          </>
+      <Show when={createChannelRequest()} keyed>
+        {(request) => (
+          <CreateChannelDialog
+            serverId={request.serverId}
+            category={request.category}
+            onClose={() => setCreateChannelRequest(null)}
+            onRoomCreated={(room) => {
+              if (appStore.activeServerId() !== request.serverId) return;
+              const categoryId = room.categoryId;
+              if (categoryId && collapsedCats().has(categoryId)) {
+                setCollapsedCats((prev) => {
+                  const expanded = new Set(prev);
+                  expanded.delete(categoryId);
+                  return expanded;
+                });
+              }
+              appStore.selectChannel(room.id);
+            }}
+          />
         )}
+      </Show>
+      <Show when={appStore.activeServerId()}>
+        {(sid) => <CreateInviteDialog open={showCreateInvite()} serverId={sid()} onClose={() => setShowCreateInvite(false)} />}
       </Show>
 
       {/* Phase 1: global toast viewport (Kobalte-backed). */}
+      <media.Dialogs/>
       <ToastViewport />
       <DecisionDialogHost />
       {/* Phase 2: Cmd/Ctrl+K command palette (Tantivy local search). */}

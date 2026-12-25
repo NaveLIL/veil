@@ -49,8 +49,8 @@ pub use stream::{
 pub use streaming::{
     ciphertext_range_for_plaintext, ciphertext_resume_position, decrypt_fetched_plaintext_range,
     decrypt_file_streaming, decrypt_reader_to_file, geometry_for_plaintext,
-    prepare_streaming_upload, prepare_streaming_upload_with_control, validate_streaming_metadata,
-    PlaintextRangePlan, ResumePosition, StreamingError, StreamingGeometry, StreamingUploadPlan,
-    StreamingUploadResult, TransferControl, TransferProgress, TransferStage,
-    MAX_STREAM_PLAINTEXT_BYTES,
+    prepare_streaming_bytes, prepare_streaming_upload, prepare_streaming_upload_with_control,
+    validate_streaming_metadata, PlaintextRangePlan, ResumePosition, StreamingError,
+    StreamingGeometry, StreamingUploadPlan, StreamingUploadResult, TransferControl,
+    TransferProgress, TransferStage, MAX_STREAM_PLAINTEXT_BYTES,
 };

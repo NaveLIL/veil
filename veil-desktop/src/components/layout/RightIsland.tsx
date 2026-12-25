@@ -1,4 +1,5 @@
 import type { Component } from "solid-js";
+import { SpacePermission as P, spacePermissions } from "@/security/spacePermissions";
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import { ArrowLeft, Copy, Eye, MessageSquare, Shield, X } from "lucide-solid";
 import {
@@ -79,6 +80,11 @@ export interface RightIslandProps {
   onUnassignRole: (serverId: string, userId: string, roleId: string) => void;
   onKickMember: (serverId: string, userId: string, username: string) => void;
   onInviteMember: () => void;
+}
+
+function panelAccess(shell: RightIslandProps) {
+  return spacePermissions(shell.serverId, shell.serverOwnerId, shell.currentUserId,
+    shell.serverMembers, shell.serverRoles);
 }
 
 interface MemberIdentityButtonProps {
@@ -283,6 +289,7 @@ const GroupMemberRow: Component<{
 
 const ServerMemberRow: Component<{
   shell: RightIslandProps;
+  access: ReturnType<typeof panelAccess>;
   member: ServerMember;
   onOpen: (profile: IdentityIslandProfile, trigger?: HTMLButtonElement) => void;
   onRegisterTrigger: RegisterMemberTrigger;
@@ -290,10 +297,11 @@ const ServerMemberRow: Component<{
   const profile = () => serverProfile(props.shell, props.member);
   const isMe = () => identityProofState(profile()) === "self";
   const isOwner = () => props.member.userId === props.shell.serverOwnerId;
-  const iAmOwner = () => !!props.shell.serverOwnerId && props.shell.serverOwnerId === props.shell.currentUserId;
-  const canKick = () => iAmOwner() && !isMe() && !isOwner();
-  const canManageRoles = () => iAmOwner() && !isOwner();
-  const visibleRoles = createMemo(() => boundedIdentityRoles(props.shell.serverRoles).filter((role) => !role.isDefault));
+  const permissions = () => props.access;
+  const canKick = () => !isMe() && permissions().above(props.member) && permissions().has(P.remove);
+  const canManageRoles = () => permissions().above(props.member) && permissions().has(P.roles);
+  const visibleRoles = createMemo(() => boundedIdentityRoles(props.shell.serverRoles)
+    .filter((role) => permissions().assign(props.member, role)));
   const assignedRoleIds = createMemo(() => new Set(boundedIdentityRoles(props.member.roleIds)));
   const rolesTruncated = () => props.shell.serverRoles.length > IDENTITY_ROLE_PRESENTATION_BUDGET
     || props.member.roleIds.length > IDENTITY_ROLE_PRESENTATION_BUDGET;
@@ -431,6 +439,8 @@ const ServerMemberRow: Component<{
 export const RightIsland: Component<RightIslandProps> = (props) => {
   const [narrow, setNarrow] = createSignal(false);
   const inServer = () => !!props.serverId;
+  // Share the directory indexes across rows, including when the roster changes.
+  const access = createMemo(() => panelAccess(props));
   const memberCount = () => inServer() ? props.serverMembers.length : props.groupMembers.length;
   const keepMembersMounted = () => props.present
     && (props.view === "members" || props.identityBackToMembers);
@@ -610,6 +620,7 @@ export const RightIsland: Component<RightIslandProps> = (props) => {
                 {(member) => (
                   <ServerMemberRow
                     shell={props}
+                    access={access()}
                     member={member()}
                     onOpen={openMemberIdentity}
                     onRegisterTrigger={registerMemberTrigger}
@@ -629,7 +640,7 @@ export const RightIsland: Component<RightIslandProps> = (props) => {
           </div>
         </Show>
       </div>
-      <Show when={inServer()}>
+      <Show when={inServer() && access().has(P.invite)}>
         <div class="veil-right-island-footer">
           <button
             type="button"

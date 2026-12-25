@@ -2,6 +2,7 @@ import type { Component, JSX } from "solid-js";
 
 interface IdentityTriggerProps {
   label: string;
+  disabled?: boolean;
   onOpen: (trigger: HTMLButtonElement) => void;
   class?: string;
   style?: JSX.CSSProperties;
@@ -20,6 +21,7 @@ export const IdentityTrigger: Component<IdentityTriggerProps> = (props) => {
     class={props.class}
     data-identity-trigger="v1"
     aria-label={accessibleLabel()}
+    disabled={props.disabled}
     onClick={(event) => props.onOpen(event.currentTarget)}
     style={{
       margin: "0",
@@ -29,7 +31,7 @@ export const IdentityTrigger: Component<IdentityTriggerProps> = (props) => {
       color: "inherit",
       "font-family": "inherit",
       "text-align": "left",
-      cursor: "pointer",
+      cursor: props.disabled ? "default" : "pointer",
       ...(props.style ?? {}),
     }}
     >

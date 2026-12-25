@@ -54,6 +54,25 @@ pub enum TusClientError {
     MetadataTooLarge(usize),
 }
 
+impl TusClientError {
+    pub(crate) fn retryable(&self) -> bool {
+        match self {
+            Self::Http(error) => {
+                error.is_timeout() || error.is_connect() || error.is_request() || error.is_body()
+            }
+            Self::Status(status) => matches!(
+                *status,
+                StatusCode::REQUEST_TIMEOUT
+                    | StatusCode::INTERNAL_SERVER_ERROR
+                    | StatusCode::BAD_GATEWAY
+                    | StatusCode::SERVICE_UNAVAILABLE
+                    | StatusCode::GATEWAY_TIMEOUT
+            ),
+            _ => false,
+        }
+    }
+}
+
 /// A configured tus client tied to a single veil-server gateway.
 ///
 /// Internally stores the bearer token the caller minted via
@@ -302,17 +321,42 @@ impl TusClient {
     pub(crate) async fn download_stream_response(
         &self,
         file_id: &str,
+        start: u64,
+        total: u64,
     ) -> Result<reqwest::Response, TusClientError> {
         validate_file_id(file_id)?;
         let url = self.endpoint(&["v1", "uploads", "blob", file_id])?;
-        let response = self
+        let mut request = self
             .http
             .get(url)
             .header(header::AUTHORIZATION, self.auth_header())
-            .send()
-            .await?;
-        if !response.status().is_success() {
+            .header(header::ACCEPT_ENCODING, "identity");
+        if start != 0 {
+            request = request.header(header::RANGE, format!("bytes={start}-"));
+        }
+        let response = request.send().await?;
+        let expected = if start == 0 {
+            StatusCode::OK
+        } else {
+            StatusCode::PARTIAL_CONTENT
+        };
+        if response.status() != expected {
             return Err(TusClientError::Status(response.status()));
+        }
+        // Never append a full response or a different slice to an authenticated prefix.
+        if start != 0 {
+            let range = format!("bytes {start}-{}/{total}", total - 1);
+            if response
+                .headers()
+                .get(header::CONTENT_RANGE)
+                .and_then(|v| v.to_str().ok())
+                != Some(range.as_str())
+            {
+                return Err(TusClientError::BadHeader(
+                    "Content-Range",
+                    "unexpected download range".into(),
+                ));
+            }
         }
         Ok(response)
     }
@@ -337,6 +381,14 @@ impl TusClient {
     fn upload_url(&self, file_id: &str) -> Result<Url, TusClientError> {
         validate_file_id(file_id)?;
         self.endpoint(&["v1", "uploads", "files", file_id])
+    }
+
+    /// Reconstruct the URL from the current trusted origin, never from disk.
+    pub fn resume_handle(&self, file_id: &str) -> Result<TusUploadHandle, TusClientError> {
+        Ok(TusUploadHandle {
+            absolute_url: self.upload_url(file_id)?.to_string(),
+            file_id: file_id.to_owned(),
+        })
     }
 
     fn validate_handle(&self, handle: &TusUploadHandle) -> Result<Url, TusClientError> {

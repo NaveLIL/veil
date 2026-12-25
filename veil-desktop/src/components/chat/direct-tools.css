@@ -1,0 +1,52 @@
+.vd-tools { gap: 2px; }
+.vd-tools > button { padding: 0 7px; }
+.vd-panel.vra-panel { width: min(312px, 49vw); max-height: min(67vh, 515px); }
+.vd-library.vra-panel { width: min(400px, 52vw); display: flex; flex-direction: column; }
+.vd-library > :not(.vd-list) { flex-shrink: 0; }
+.vd-rule, .vd-empty { color: var(--veil-text-muted); font-size: 11px; }
+.vd-rule { padding: 11px 10px 6px; border-top: 1px solid var(--veil-contrast-06); margin: 6px 0 2px; font-weight: 600; }
+.vd-empty { padding: 28px 15px; text-align: center; }
+.vd-search, .vd-tabs, .vd-notice, .vd-confirm > div { display: flex; align-items: center; gap: 6px; }
+.vd-search { height: 36px; padding: 0 5px 0 11px; background: var(--veil-contrast-04); border: 1px solid var(--veil-contrast-10); border-radius: 11px; color: var(--veil-text-muted); }
+.vd-search:focus-within { border-color: var(--veil-accent); box-shadow: 0 0 0 2px rgba(var(--veil-accent-rgb),.22); }
+.vd-search input:focus-visible { outline: none !important; }
+.vd-tabs button[aria-pressed] { min-height: 48px; }
+.vra-pinned svg:not(:first-child) { margin-left: 6px; }
+.vd-tools:has(> button[aria-pressed=true]) > button[aria-expanded=true]:first-child { background: transparent; color: var(--veil-text-muted); }
+.vd-search input { flex: 1; background: transparent; border: 0; outline: 0; color: var(--veil-text-strong); font-size: 12px; min-width: 0; }
+.vd-tabs { margin-top: 8px; gap: 2px; display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); }
+.vd-tabs button { padding: 7px 1px; font-size: 10px; font-weight: 550; flex-direction: column; gap: 5px; }
+.vd-list { min-height: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.vd-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+.vd-grid button.vd-photo { padding: 0; aspect-ratio: 1.28; background: var(--veil-contrast-06); flex-direction: column; overflow: hidden; }
+.vd-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 220ms ease; }
+.vd-photo:hover img { transform: scale(1.05); }
+.vd-result { border-top: 1px solid var(--veil-contrast-06); padding: 4px 0; animation: vd-arrive 180ms ease-out; }
+.vd-result .vd-hit { width: 100%; flex-direction: column; align-items: stretch; text-align: start; padding: 9px; gap: 4px; }
+.vd-hit span:first-child { color: var(--veil-accent-hi); display: flex; justify-content: space-between; gap: 8px; font-size: 11px; }
+.vd-hit time { flex-shrink: 0; font-size: 10px; color: var(--veil-text-muted); }
+.vd-hit span:last-child { color: var(--veil-text); overflow-wrap: anywhere; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.vd-file span,.vd-hit b,.vd-photo span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; max-width: 100%; }
+.vd-result button.vd-file { width: 100%; color: var(--veil-accent-hi); background: var(--veil-contrast-04); }
+.vd-file span { flex: 1; text-align: start; }
+.vd-result button.vd-remove { font-size: 11px; min-height: 25px; }
+.vd-panel button.vd-block { color: var(--veil-danger-text); }
+.vd-confirm { padding: 8px; background: var(--veil-danger-surface); border-radius: 10px; font-size: 12px; overflow-wrap: anywhere; }
+.vd-confirm > div { justify-content: flex-end; }
+.vd-confirm small { padding: 6px 0; color: var(--veil-text); }
+.vd-rail-icon { flex-shrink: 0; color: var(--veil-text-muted); }
+.vd-notice { color: var(--veil-text-muted); font-size: 12px; padding: 5px 10px 9px; }
+.vd-notice button { margin-left: auto; background: transparent; color: var(--veil-accent-hi); border: 0; cursor: pointer; }
+.vd-pending { font-size: 10px; margin-top: 4px; color: var(--veil-text-muted); }
+.vra-actions button[aria-pressed=true] { color: var(--veil-accent-hi); }
+@keyframes vd-arrive { from { opacity: 0; transform: translateY(4px); } }
+@media (max-width: 840px) {
+  .vd-tools > button[aria-pressed] { display: none; }
+  .vd-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vd-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .vd-tabs button { flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vd-result, .vd-photo img { animation: none; transition: none; transform: none !important; }
+}
+[data-reduce-motion=true] :is(.vd-result, .vd-photo img) { animation: none; transition: none; transform: none !important; }

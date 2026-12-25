@@ -1,3 +1,5 @@
+import { SpacePermission as P, spacePermissions, togglePermission } from "@/security/spacePermissions";
+import { RoomAccessEditor } from "./RoomAccessEditor";
 import { Component, createSignal, createMemo, Show, For, Switch, Match, onMount, onCleanup, createEffect, on } from "solid-js";
 import {
   appStore,
@@ -6,7 +8,7 @@ import {
   type Channel,
   type IdentityVerificationView,
   type Role,
-  type RoomAccessRule,
+  type VeilLinkRecord,
   type ServerBan,
   type ServerMember,
 } from "@/stores/app";
@@ -49,13 +51,7 @@ import {
    design language exactly: animation, sidebar nav, cards, fields.
    ═══════════════════════════════════════════════════════ */
 
-type Section =
-  | "overview"
-  | "channels"
-  | "roles"
-  | "members"
-  | "invites"
-  | "danger";
+type Section = import("@/stores/app").ServerSettingsSection;
 
 const SECTIONS: { id: Section; label: string; icon: LucideIcon; ownerOnly?: boolean }[] = [
   { id: "overview", label: "Overview", icon: Settings },
@@ -66,9 +62,7 @@ const SECTIONS: { id: Section; label: string; icon: LucideIcon; ownerOnly?: bool
   { id: "danger", label: "Danger Zone", icon: AlertTriangle },
 ];
 
-// Exact low-order permission contract from the authoritative server. The
-// u64 Administrator bit is deliberately not toggled with JavaScript bitwise
-// operators; Space ownership remains the explicit full-control path in 4E.
+// The editor preserves Administrator without offering a one-click grant.
 const PERMISSIONS: { bit: number; label: string; desc: string }[] = [
   { bit: 1 << 0, label: "View Rooms", desc: "See Space-wide Rooms and allowed Restricted Rooms." },
   { bit: 1 << 1, label: "Send Messages", desc: "Send encrypted messages in accessible text Rooms." },
@@ -111,7 +105,8 @@ const ROLE_COLORS: number[] = [
 ];
 
 export const ServerSettingsScreen: Component = () => {
-  const [section, setSection] = createSignal<Section>("overview");
+  const section = appStore.serverSettingsSection;
+  const setSection = appStore.setServerSettingsSection;
   const [entering, setEntering] = createSignal(true);
   const [copied, setCopied] = createSignal("");
   const [selectedIdentity, setSelectedIdentity] = createSignal<IdentityIslandProfile | null>(null);
@@ -162,6 +157,8 @@ export const ServerSettingsScreen: Component = () => {
     if (!id) return [];
     return appStore.serverMembers()[id] ?? [];
   });
+  const access = createMemo(() => spacePermissions(sid(), server()?.ownerId, appStore.userId(), members(), roles()));
+  const can = (permission: number) => access().has(permission);
   const identityPresentationRoles = createMemo<Role[]>(() => {
     const id = sid();
     if (!id) return [];
@@ -219,10 +216,8 @@ export const ServerSettingsScreen: Component = () => {
     Promise.all([
       appStore.loadServerMembers(id),
       appStore.loadServerRoles(id),
-      appStore.loadChannels(id),
+      appStore.loadChannels(id, false),
     ]).catch(() => {});
-    refreshInvites();
-    void refreshBans();
   }));
 
   const goBack = () => {
@@ -580,7 +575,7 @@ export const ServerSettingsScreen: Component = () => {
             style={{ ...S.input, "font-family": "inherit" }}
             value={ovName()}
             onInput={(e) => setOvName(e.currentTarget.value)}
-            disabled={!isOwner()}
+            disabled={!can(P.space)}
             maxLength={64}
           />
         </div>
@@ -591,18 +586,17 @@ export const ServerSettingsScreen: Component = () => {
             style={S.textarea}
             value={ovDesc()}
             onInput={(e) => setOvDesc(e.currentTarget.value)}
-            disabled={!isOwner()}
+            disabled={!can(P.space)}
             maxLength={256}
             placeholder="Tell people what this Space is about…"
           />
         </div>
 
         <div style={{ ...S.paragraph, "margin-bottom": "18px" }}>
-          Veil renders an origin-scoped deterministic Space mark. Remote image URLs are not
-          accepted until a separate image-decoder, privacy, and same-origin ingest review.
+          Veil generates this Space’s icon locally. It never loads a remote profile image.
         </div>
 
-        <Show when={isOwner()}>
+        <Show when={can(P.space)}>
           <div style={{ display: "flex", "align-items": "center", gap: "12px" }}>
             <button style={S.btnPrimary} onClick={saveOverview}>Save</button>
             <Show when={ovSaved()}>
@@ -610,7 +604,7 @@ export const ServerSettingsScreen: Component = () => {
             </Show>
           </div>
         </Show>
-        <Show when={!isOwner()}>
+        <Show when={!can(P.space)}>
           <div style={{ "font-size": "11px", color: "var(--veil-text-faint)" }}>
             You need <strong>Manage Space</strong> permission to edit these fields.
           </div>
@@ -653,105 +647,37 @@ export const ServerSettingsScreen: Component = () => {
   const [chName, setChName] = createSignal("");
   const [chTopic, setChTopic] = createSignal("");
   const [chError, setChError] = createSignal("");
-  const [roomAccessRules, setRoomAccessRules] = createSignal<RoomAccessRule[]>([]);
-  const [roomAccessBusy, setRoomAccessBusy] = createSignal(false);
-
-  const startEditChannel = async (c: Channel) => {
+  const [savingRoom, setSavingRoom] = createSignal(false);
+  const startEditChannel = (c: Channel) => {
+    if (savingRoom()) return;
     setEditingChannel(c.id);
     setChName(c.name);
     setChTopic(c.topic ?? "");
     setChError("");
-    setRoomAccessRules([]);
-    if (c.channelType !== 0) return;
-    setRoomAccessBusy(true);
-    try {
-      setRoomAccessRules(await appStore.listRoomAccessRules(c.id));
-    } catch (error) {
-      setChError(String(error));
-    } finally {
-      setRoomAccessBusy(false);
-    }
-  };
-
-  const viewRoomPermission = 1 << 0;
-  const accessRule = (targetId: string, targetType: 0 | 1) =>
-    roomAccessRules().find((rule) => rule.targetId === targetId && rule.targetType === targetType);
-  const roomIsRestricted = () => {
-    const defaultRole = roles().find((role) => role.isDefault);
-    return !!defaultRole && (((accessRule(defaultRole.id, 0)?.deny ?? 0) & viewRoomPermission) !== 0);
-  };
-  const saveRoomAccessRule = async (channelId: string, next: RoomAccessRule) => {
-    setRoomAccessBusy(true);
-    setChError("");
-    try {
-      await appStore.upsertRoomAccessRule(channelId, next);
-      setRoomAccessRules((previous) => [
-        ...previous.filter((rule) => !(rule.targetId === next.targetId && rule.targetType === next.targetType)),
-        next,
-      ]);
-    } catch (error) {
-      setChError(String(error));
-      throw error;
-    } finally {
-      setRoomAccessBusy(false);
-    }
-  };
-  const setRoomRestricted = async (channelId: string, restricted: boolean) => {
-    const defaultRole = roles().find((role) => role.isDefault);
-    if (!defaultRole) {
-      setChError("This Space has no authoritative default role; access changes are blocked.");
-      return;
-    }
-    const currentDefault = accessRule(defaultRole.id, 0) ?? {
-      targetId: defaultRole.id,
-      targetType: 0 as const,
-      allow: 0,
-      deny: 0,
-    };
-    if (restricted) {
-      await saveRoomAccessRule(channelId, {
-        ...currentDefault,
-        allow: currentDefault.allow & ~viewRoomPermission,
-        deny: currentDefault.deny | viewRoomPermission,
-      });
-      return;
-    }
-
-    // Widening is explicit. Remove every VIEW deny before granting the
-    // default Space role; any failed request leaves a more restrictive state.
-    for (const rule of roomAccessRules().filter((item) => item.deny & viewRoomPermission)) {
-      await saveRoomAccessRule(channelId, { ...rule, deny: rule.deny & ~viewRoomPermission });
-    }
-    const refreshedDefault = accessRule(defaultRole.id, 0) ?? currentDefault;
-    await saveRoomAccessRule(channelId, {
-      ...refreshedDefault,
-      allow: refreshedDefault.allow | viewRoomPermission,
-      deny: refreshedDefault.deny & ~viewRoomPermission,
-    });
-  };
-  const setRoomTargetAllowed = async (
-    channelId: string,
-    targetId: string,
-    targetType: 0 | 1,
-    allowed: boolean,
-  ) => {
-    const current = accessRule(targetId, targetType) ?? { targetId, targetType, allow: 0, deny: 0 };
-    await saveRoomAccessRule(channelId, {
-      ...current,
-      allow: allowed ? current.allow | viewRoomPermission : current.allow & ~viewRoomPermission,
-      deny: current.deny & ~viewRoomPermission,
+    requestAnimationFrame(() => {
+      const editor = document.getElementById("veil-edit-room");
+      const viewport = editor?.closest("main");
+      if (!editor || !viewport || editingChannel() !== c.id) return;
+      const offset = editor.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+      // The permissions panel grows after its asynchronous rule lookup.
+      if (c.channelType === 0 || offset < 12 || editor.offsetHeight + offset > viewport.clientHeight - 12) {
+        const reduce = document.documentElement.dataset.reduceMotion === "true"
+          || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        viewport.scrollBy({ top: offset - 16, behavior: reduce ? "instant" : "smooth" });
+      }
     });
   };
   const saveChannelEdit = async () => {
     const srv = server();
     const cid = editingChannel();
-    if (!srv || !cid) return;
+    if (!srv || !cid || !can(P.rooms) || !chName().trim() || savingRoom()) return;
+    setSavingRoom(true);
     try {
       await appStore.updateChannel(srv.id, cid, { name: chName().trim(), topic: chTopic() });
       setEditingChannel(null);
     } catch (e) {
       setChError(String(e));
-    }
+    } finally { setSavingRoom(false); }
   };
   const removeChannel = async (c: Channel) => {
     const srv = server();
@@ -788,11 +714,11 @@ export const ServerSettingsScreen: Component = () => {
           <For each={channels()}>
             {(c) => (
               <div style={S.listRow}>
-                <span style={S.badge(channelTypeColor(c.channelType))}>{channelTypeLabel(c.channelType)}</span>
                 <Show
-                  when={editingChannel() === c.id}
+                  when={can(P.rooms) && editingChannel() === c.id}
                   fallback={
                     <>
+                      <span style={S.badge(channelTypeColor(c.channelType))}>{channelTypeLabel(c.channelType)}</span>
                       <div style={{ flex: "1", "min-width": "0" }}>
                         <div style={{ "font-size": "13px", color: "var(--veil-contrast-85)", "font-weight": "600" }}>
                           {c.channelType === 0 ? "#" : ""}{c.name}
@@ -803,92 +729,43 @@ export const ServerSettingsScreen: Component = () => {
                           </div>
                         </Show>
                       </div>
-                      <Show when={isOwner()}>
+                      <Show when={can(P.rooms)}>
                         <button style={S.btnGhostSm} onClick={() => void startEditChannel(c)}>Edit</button>
                         <button style={S.btnDangerSm} onClick={() => removeChannel(c)}>Delete</button>
                       </Show>
                     </>
                   }
                 >
-                  <div style={{ flex: "1", display: "flex", "flex-direction": "column", gap: "8px", "min-width": "0" }}>
+                  <div id="veil-edit-room" class="veil-room-form">
+                    <div class="vr-actions">
+                      <span style={S.badge(channelTypeColor(c.channelType))}>{channelTypeLabel(c.channelType)}</span>
+                      <button style={{ ...S.btnGhostSm, "margin-left": "auto" }} disabled={savingRoom()}
+                        onClick={() => setEditingChannel(null)}>Close</button>
+                      <button style={{ ...S.btnPrimary, height: "28px", padding: "0 12px", "font-size": "11px" }}
+                        disabled={savingRoom() || !chName().trim() || (chName().trim() === c.name && chTopic() === (c.topic ?? ""))}
+                        onClick={saveChannelEdit}>{savingRoom() ? "Saving…" : "Save details"}</button>
+                    </div>
                     <input
+                      aria-label={c.channelType === 2 ? "Category name" : "Room name"}
                       style={{ ...S.input, height: "32px", "font-family": "inherit" }}
                       value={chName()}
                       onInput={(e) => setChName(e.currentTarget.value)}
                       maxLength={64}
                       placeholder="room-name"
                     />
-                    <input
+                    <Show when={c.channelType === 0}>
+                    <input aria-label="Room topic"
                       style={{ ...S.input, height: "32px", "font-family": "inherit" }}
                       value={chTopic()}
                       onInput={(e) => setChTopic(e.currentTarget.value)}
                       maxLength={256}
                       placeholder="Topic (optional)"
                     />
-                    <Show when={c.channelType === 0}>
-                      <div style={{ padding: "10px", "border-radius": "10px", background: "var(--veil-contrast-03)", border: "1px solid var(--veil-contrast-04)" }}>
-                        <div style={{ "font-size": "11px", color: "var(--veil-text-muted)", "margin-bottom": "8px" }}>Access policy</div>
-                        <div style={{ display: "flex", gap: "8px", "margin-bottom": "10px" }}>
-                          <button
-                            type="button"
-                            style={roomIsRestricted() ? S.btnSecondary : S.btnPrimary}
-                            disabled={roomAccessBusy()}
-                            onClick={() => void setRoomRestricted(c.id, false).catch(() => {})}
-                          >Space-wide</button>
-                          <button
-                            type="button"
-                            style={roomIsRestricted() ? S.btnPrimary : S.btnSecondary}
-                            disabled={roomAccessBusy()}
-                            onClick={() => void setRoomRestricted(c.id, true).catch(() => {})}
-                          >Restricted</button>
-                        </div>
-                        <div style={S.paragraph}>
-                          {roomIsRestricted()
-                            ? "Only explicitly allowed roles and members can discover this encrypted Room."
-                            : "Every current Space member can discover this encrypted Room."}
-                          {" "}History is future-only for newly admitted members in both modes.
-                        </div>
-                        <Show when={roomIsRestricted()}>
-                          <div style={{ "margin-top": "10px", display: "flex", "flex-direction": "column", gap: "6px" }}>
-                            <For each={roles().filter((role) => !role.isDefault)}>
-                              {(role) => (
-                                <label style={{ display: "flex", "align-items": "center", gap: "8px", "font-size": "11px", color: "var(--veil-text-muted)" }}>
-                                  <input
-                                    type="checkbox"
-                                    checked={((accessRule(role.id, 0)?.allow ?? 0) & viewRoomPermission) !== 0}
-                                    disabled={roomAccessBusy()}
-                                    onChange={(event) => void setRoomTargetAllowed(c.id, role.id, 0, event.currentTarget.checked).catch(() => {})}
-                                  />
-                                  Role · {role.name}
-                                </label>
-                              )}
-                            </For>
-                            <For each={members().filter((member) => member.userId !== server()?.ownerId)}>
-                              {(member) => (
-                                <label style={{ display: "flex", "align-items": "center", gap: "8px", "font-size": "11px", color: "var(--veil-text-muted)" }}>
-                                  <input
-                                    type="checkbox"
-                                    checked={((accessRule(member.userId, 1)?.allow ?? 0) & viewRoomPermission) !== 0}
-                                    disabled={roomAccessBusy()}
-                                    onChange={(event) => void setRoomTargetAllowed(c.id, member.userId, 1, event.currentTarget.checked).catch(() => {})}
-                                  />
-                                  Member · {member.nickname || member.username}
-                                </label>
-                              )}
-                            </For>
-                          </div>
-                        </Show>
-                      </div>
+                      <RoomAccessEditor room={c} roles={roles()} members={members()} ownerId={server()?.ownerId}
+                        canEdit={can(P.rooms)} />
                     </Show>
                     <Show when={chError()}><div style={S.errorMsg}>{chError()}</div></Show>
                   </div>
-                  <button style={S.btnGhostSm} onClick={() => setEditingChannel(null)}>Cancel</button>
-                  <button
-                    style={{ ...S.btnPrimary, height: "28px", padding: "0 12px", "font-size": "11px" }}
-                    onClick={saveChannelEdit}
-                  >
-                    Save
-                  </button>
                 </Show>
               </div>
             )}
@@ -898,10 +775,8 @@ export const ServerSettingsScreen: Component = () => {
       <div style={S.card}>
         <div style={S.cardTitle}>Room security and history</div>
         <div style={S.paragraph}>
-          Every Text Room is a separate Sender Keys v5 security domain. Space-wide and
-          Restricted Rooms remain end-to-end encrypted. A newly admitted member receives
-          only fresh key material after the authoritative roster is revalidated; a Veil Link
-          never grants earlier Room keys or access to a Restricted Room.
+          Each Room has its own encryption keys. Joining a Space does not unlock earlier
+          messages. Removing access cannot erase copies someone already received.
         </div>
       </div>
     </>
@@ -913,6 +788,7 @@ export const ServerSettingsScreen: Component = () => {
   const [roleName, setRoleName] = createSignal("");
   const [rolePerms, setRolePerms] = createSignal<number>(0);
   const [roleColor, setRoleColor] = createSignal<number>(0x7c6bf5);
+  const [roleBusy, setRoleBusy] = createSignal(false);
   const [roleError, setRoleError] = createSignal("");
 
   const startEditRole = (r: Role) => {
@@ -925,7 +801,10 @@ export const ServerSettingsScreen: Component = () => {
   const saveRoleEdit = async () => {
     const srv = server();
     const rid = editingRole();
-    if (!srv || !rid) return;
+    const role = roles().find(r => r.id === rid);
+    if (!srv || !rid || !role || roleBusy() || !access().manageRole(role) || !roleName().trim()) return;
+    setRoleBusy(true);
+    setRoleError("");
     try {
       await appStore.updateRole(srv.id, rid, {
         name: roleName().trim(),
@@ -935,7 +814,7 @@ export const ServerSettingsScreen: Component = () => {
       setEditingRole(null);
     } catch (e) {
       setRoleError(String(e));
-    }
+    } finally { setRoleBusy(false); }
   };
   const removeRole = async (r: Role) => {
     const srv = server();
@@ -963,27 +842,36 @@ export const ServerSettingsScreen: Component = () => {
     const srv = server();
     if (!srv) return;
     const name = newRoleName().trim();
-    if (!name) return;
+    if (!name || roleBusy() || !access().createRole) return;
+    setRoleBusy(true);
+    setRoleError("");
     try {
-      await appStore.createRole(srv.id, name, 0, 0x7c6bf5);
+      const created = await appStore.createRole(srv.id, name, 0, 0x7c6bf5);
+      if (created) startEditRole(created);
       setNewRoleName("");
     } catch (e) {
       setRoleError(String(e));
-    }
+    } finally { setRoleBusy(false); }
   };
 
   const togglePerm = (bit: number) => {
-    setRolePerms((p) => (p & bit) ? p & ~bit : p | bit);
+    if (!roleBusy() && can(bit)) setRolePerms(p => togglePermission(p, bit));
   };
   const colorToHex = (c?: number) =>
     c == null ? "#5865f2" : "#" + c.toString(16).padStart(6, "0");
 
+  const roleSummary = (role: Role) => {
+    const count = role.isDefault ? members().length : members().filter(m => m.roleIds.includes(role.id)).length;
+    const grants = PERMISSIONS.filter(p => (role.permissions & p.bit) !== 0).length;
+    const label = role.permissions >= P.administrator ? "Administrator" : `${grants} permission${grants === 1 ? "" : "s"}`;
+    return `${role.isDefault ? "" : "Rank " + role.position + " · "}${count} member${count === 1 ? "" : "s"} · ${label}`;
+  };
   const RolesSection = () => (
     <>
       <div style={S.heading}>Roles</div>
-      <div style={S.subHeading}>Use roles to group members and grant permissions</div>
+      <div style={S.subHeading}>Role managers can edit roles below their own rank. New roles start with no extra permissions.</div>
 
-      <Show when={isOwner()}>
+      <Show when={access().createRole}>
         <div style={S.card}>
           <div style={S.cardTitle}>Create Role</div>
           <div style={{ display: "flex", gap: "10px" }}>
@@ -995,7 +883,7 @@ export const ServerSettingsScreen: Component = () => {
               maxLength={32}
               onKeyDown={(e) => { if (e.key === "Enter") createNewRole(); }}
             />
-            <button style={S.btnPrimary} onClick={createNewRole}>Create</button>
+            <button style={S.btnPrimary} disabled={roleBusy() || !newRoleName().trim()} onClick={createNewRole}>Create</button>
           </div>
           <Show when={roleError()}><div style={S.errorMsg}>{roleError()}</div></Show>
         </div>
@@ -1024,10 +912,10 @@ export const ServerSettingsScreen: Component = () => {
                       </Show>
                     </div>
                     <div style={{ "font-size": "11px", color: "var(--veil-text-faint)", "margin-top": "2px" }}>
-                      Position {r.position} · Perms 0x{r.permissions.toString(16)}
+                      {roleSummary(r)}
                     </div>
                   </div>
-                  <Show when={isOwner()}>
+                  <Show when={access().manageRole(r)}>
                     <Show
                       when={editingRole() !== r.id}
                       fallback={
@@ -1035,7 +923,7 @@ export const ServerSettingsScreen: Component = () => {
                           <button style={S.btnGhostSm} onClick={() => setEditingRole(null)}>Cancel</button>
                           <button
                             style={{ ...S.btnPrimary, height: "28px", padding: "0 12px", "font-size": "11px" }}
-                            onClick={saveRoleEdit}
+                            disabled={roleBusy() || !roleName().trim()} onClick={saveRoleEdit}
                           >
                             Save
                           </button>
@@ -1050,7 +938,7 @@ export const ServerSettingsScreen: Component = () => {
                   </Show>
                 </div>
 
-                <Show when={editingRole() === r.id}>
+                <Show when={editingRole() === r.id && access().manageRole(r)}>
                   <div style={{ "padding-top": "14px", "margin-top": "12px", "border-top": "1px solid var(--veil-contrast-04)", display: "flex", "flex-direction": "column", gap: "12px" }}>
                     <div>
                       <div style={{ "font-size": "11px", color: "var(--veil-text-muted)", "margin-bottom": "6px" }}>Name</div>
@@ -1117,7 +1005,7 @@ export const ServerSettingsScreen: Component = () => {
                             const enabled = () => (rolePerms() & p.bit) !== 0;
                             return (
                               <button
-                                onClick={() => togglePerm(p.bit)}
+                                aria-pressed={enabled()} disabled={roleBusy() || !can(p.bit)} onClick={() => togglePerm(p.bit)}
                                 style={{
                                   display: "flex",
                                   "align-items": "center",
@@ -1498,7 +1386,7 @@ export const ServerSettingsScreen: Component = () => {
   };
   const refreshBans = async () => {
     const srv = server();
-    if (!srv || !isOwner()) return;
+    if (!srv || !can(P.ban)) return;
     setBansLoading(true);
     try {
       setBans(await appStore.listBans(srv.id));
@@ -1544,7 +1432,8 @@ export const ServerSettingsScreen: Component = () => {
   };
   const toggleMemberRole = async (m: ServerMember, r: Role) => {
     const srv = server();
-    if (!srv) return;
+    if (!srv || roleBusy() || !access().assign(m, r)) return;
+    setRoleBusy(true);
     try {
       if (m.roleIds.includes(r.id)) {
         await appStore.unassignRole(srv.id, m.userId, r.id);
@@ -1553,7 +1442,7 @@ export const ServerSettingsScreen: Component = () => {
       }
     } catch (e) {
       await alertDecision({ title: "Role assignment failed", message: String(e) });
-    }
+    } finally { setRoleBusy(false); }
   };
 
   const MembersSection = () => (
@@ -1638,7 +1527,7 @@ export const ServerSettingsScreen: Component = () => {
                     </div>
                   </IdentityTrigger>
 
-                  <Show when={isOwner() && !isServerOwner()}>
+                  <Show when={access().above(m) && can(P.roles)}>
                     <KPopover placement="bottom-end" gutter={6}>
                       <KPopover.Trigger style={S.btnGhostSm}>
                         Roles ({m.roleIds.length})
@@ -1658,7 +1547,7 @@ export const ServerSettingsScreen: Component = () => {
                           <KPopover.Title style={{ padding: "4px 10px 7px", "font-size": "11px", "font-weight": "600", color: "var(--veil-text-muted)" }}>
                             Roles for {m.nickname || m.username}
                           </KPopover.Title>
-                          <For each={assignableIdentityRoles()}>
+                          <For each={assignableIdentityRoles().filter(r => access().assign(m, r))}>
                             {(r) => {
                               const has = () => m.roleIds.includes(r.id);
                               return (
@@ -1677,7 +1566,7 @@ export const ServerSettingsScreen: Component = () => {
                                     "text-align": "left" as const,
                                     "font-size": "12px",
                                   }}
-                                  aria-pressed={has()}
+                                  aria-pressed={has()} disabled={roleBusy()}
                                   onClick={() => void toggleMemberRole(m, r)}
                                 >
                                   <div style={{
@@ -1692,7 +1581,7 @@ export const ServerSettingsScreen: Component = () => {
                               );
                             }}
                           </For>
-                          <Show when={assignableIdentityRoles().length === 0 && !identityRolesTruncated()}>
+                          <Show when={!assignableIdentityRoles().some(r => access().assign(m,r)) && !identityRolesTruncated()}>
                             <div style={{ padding: "8px 10px", "font-size": "11px", color: "var(--veil-text-faint)" }}>
                               No assignable roles. Create one in Roles tab.
                             </div>
@@ -1708,7 +1597,11 @@ export const ServerSettingsScreen: Component = () => {
                         </KPopover.Content>
                       </KPopover.Portal>
                     </KPopover>
+                    </Show>
+                  <Show when={access().above(m) && can(P.remove)}>
                     <button style={S.btnGhostSm} onClick={() => kickMember(m)}>Remove</button>
+                    </Show>
+                  <Show when={access().above(m) && can(P.ban)}>
                     <button style={S.btnDangerSm} onClick={() => banMember(m)}>Ban</button>
                   </Show>
                 </div>
@@ -1733,7 +1626,7 @@ export const ServerSettingsScreen: Component = () => {
         </Show>
       </div>
 
-      <Show when={isOwner()}>
+      <Show when={can(P.ban)}>
         <div style={{ ...S.card, "margin-top": "16px" }}>
           <div style={{ display: "flex", "align-items": "center", "justify-content": "space-between", gap: "12px" }}>
             <div>
@@ -1764,20 +1657,30 @@ export const ServerSettingsScreen: Component = () => {
   );
 
   // ─── INVITES ───────────────────────────────────────
-  const [invites, setInvites] = createSignal<any[]>([]);
+  const [invites, setInvites] = createSignal<VeilLinkRecord[]>([]);
   const [invMaxUses, setInvMaxUses] = createSignal(1);
   const [invExpires, setInvExpires] = createSignal(86400);
   const [revealedVeilLink, setRevealedVeilLink] = createSignal("");
   const [invError, setInvError] = createSignal("");
   const [invLoading, setInvLoading] = createSignal(false);
 
+  createEffect(on(() => can(P.space) && section() === "invites", allowed => {
+    if (allowed) void refreshInvites();
+    else setInvites([]);
+  }));
+  createEffect(on(() => can(P.ban) && section() === "members", allowed => {
+    if (allowed) void refreshBans();
+    else setBans([]);
+  }));
+  createEffect(on(section, () => setRevealedVeilLink("")));
+
   const refreshInvites = async () => {
     const id = sid();
-    if (!id) return;
+    if (!id || !can(P.space)) return;
     setInvLoading(true);
     try {
       const list = await appStore.listInvites(id);
-      setInvites(list);
+      if (id === sid() && can(P.space) && section() === "invites") setInvites(list);
     } catch (e) {
       setInvError(String(e));
     } finally {
@@ -1802,15 +1705,18 @@ export const ServerSettingsScreen: Component = () => {
 
   const createInvite = async () => {
     const srv = server();
-    if (!srv) return;
+    if (!srv || invLoading() || !can(P.invite)) return;
+    setInvLoading(true);
+    setRevealedVeilLink("");
     setInvError("");
     try {
       const created = await appStore.createInvite(srv.id, invMaxUses(), invExpires());
+      if (sid() !== srv.id || section() !== "invites" || !can(P.invite)) return;
       setRevealedVeilLink(created?.share_url ?? "");
       await refreshInvites();
     } catch (e) {
       setInvError(String(e));
-    }
+    } finally { setInvLoading(false); }
   };
   const revokeInvite = async (inviteId: string) => {
     if (!await confirmDecision({
@@ -1851,7 +1757,7 @@ export const ServerSettingsScreen: Component = () => {
       <div style={S.heading}>Veil Links</div>
       <div style={S.subHeading}>Create bounded, revocable admission links for this Space</div>
 
-      <Show when={isOwner()}>
+      <Show when={can(P.invite)}>
         <div style={S.card}>
           <div style={S.cardTitle}>Create Veil Link</div>
 
@@ -1879,9 +1785,11 @@ export const ServerSettingsScreen: Component = () => {
           </div>
 
           <div style={{ "margin-top": "16px", display: "flex", "align-items": "center", gap: "12px" }}>
-            <button style={S.btnPrimary} onClick={createInvite}>Create Veil Link</button>
+            <button style={S.btnPrimary} disabled={invLoading()} onClick={createInvite}>Create Veil Link</button>
+            <Show when={can(P.space)}>
             <button style={S.btnSecondary} onClick={refreshInvites}>Refresh</button>
             <button style={S.btnDangerSm} onClick={revokeAllInvites}>Revoke all</button>
+            </Show>
           </div>
           <Show when={revealedVeilLink()}>
             <div style={{ ...S.listRow, "margin-top": "12px" }}>
@@ -1900,6 +1808,7 @@ export const ServerSettingsScreen: Component = () => {
         </div>
       </Show>
 
+      <Show when={can(P.space)}>
       <div style={S.card}>
         <div style={S.cardTitle}>Veil Links — {invites().length}</div>
         <Show when={invLoading()}>
@@ -1931,7 +1840,7 @@ export const ServerSettingsScreen: Component = () => {
                     {expiresAt ? ` · Expires ${new Date(expiresAt).toLocaleString()}` : ""}
                   </div>
                 </div>
-                <Show when={isOwner() && !revokedAt}>
+                <Show when={can(P.space) && !revokedAt}>
                   <button style={S.btnDangerSm} onClick={() => revokeInvite(inviteId)}>Revoke</button>
                 </Show>
               </div>
@@ -1939,6 +1848,7 @@ export const ServerSettingsScreen: Component = () => {
           }}
         </For>
       </div>
+      </Show>
     </>
   );
 
@@ -2032,7 +1942,7 @@ export const ServerSettingsScreen: Component = () => {
         <nav style={S.sidebar} aria-label="Space settings">
           <div style={S.sidebarTitle}>Space</div>
           <div style={S.sidebarServerName}>{server()?.name}</div>
-          <For each={SECTIONS}>
+          <For each={SECTIONS.filter(s => s.id !== "invites" || can(P.invite) || can(P.space))}>
             {(s) => (
               <button
                 type="button"
@@ -2052,7 +1962,7 @@ export const ServerSettingsScreen: Component = () => {
         </nav>
 
         {/* Content area */}
-        <main style={S.content} id={`server-settings-${section()}`}>
+        <main class="veil-space-content" style={S.content} id={`server-settings-${section()}`}>
           <Switch>
             <Match when={section() === "overview"}><OverviewSection /></Match>
             <Match when={section() === "channels"}><ChannelsSection /></Match>

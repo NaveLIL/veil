@@ -1,9 +1,11 @@
-import { createSignal } from "solid-js";
-import { invoke } from "@tauri-apps/api/core";
+import { batch, createSignal } from "solid-js";
+import { invoke, type Channel as IpcChannel } from "@tauri-apps/api/core";
 import { validatedMessageSendAcceptance } from "@/lib/messageSendAcceptance";
 import { decisionDialog } from "@/lib/decisionDialog";
 import { listen, type EventCallback, type UnlistenFn } from "@tauri-apps/api/event";
 import {
+  storedMessageTimestamp,
+  validatedDirectReceipt,
   validatedLiveMessage,
   validatedSearchResultContext,
   validatedStoredMessages,
@@ -16,9 +18,17 @@ import {
 
 export type Screen = "onboarding" | "locked" | "disclaimer" | "chat" | "settings" | "serverSettings";
 
+export interface DirectPreferences {
+  pinned: boolean;
+  blocked: boolean;
+  mode: "all" | "replies" | "muted";
+}
+
 export interface Conversation {
+  direct?: DirectPreferences;
   id: string;
   type: "dm" | "group" | "channel";
+  circleAvatar?: number;
   name: string;
   serverOrigin?: string;
   peerUserId?: string;
@@ -94,10 +104,31 @@ export interface Message {
   timestamp: number;
   isOwn: boolean;
   pending?: boolean;
+  queuedDirect?: boolean;
   failed?: boolean;
   deliveryUnknown?: boolean;
+  delivery?: "sent" | "delivered" | "read";
   replyToId?: string;
   attachments?: MessageAttachment[];
+}
+
+export interface TransferEntry {
+  id: string;
+  name: string;
+  upload: boolean;
+  conversationId: string | null;
+  group: boolean;
+  count: number;
+  index: number;
+  percent: number;
+  status: "waiting" | "running" | "paused" | "failed" | "publishing" | "confirm" | "stopping";
+}
+
+export interface AttachmentProgress {
+  entry?: TransferEntry;
+  stage: "Queued" | "Paused" | "Preparing" | "Verifying" | "Uploading" | "Downloading" | "Reconnecting";
+  percent: number;
+  attempt?: number;
 }
 
 export interface MessageAttachment {
@@ -149,7 +180,6 @@ export interface VeilLinkRecord {
 }
 
 export interface CreatedVeilLink extends VeilLinkRecord {
-  secret: string;
   share_url: string;
 }
 
@@ -190,6 +220,42 @@ const [screen, setScreenRaw] = createSignal<Screen>("onboarding");
 const [identity, setIdentity] = createSignal<string | null>(null);
 const [userId, setUserId] = createSignal<string | null>(null);
 const [conversations, setConversations] = createSignal<Conversation[]>([]);
+// A Room is never a Direct. Only a currently authorized channel directory
+// can map these local counts to a visible entry.
+const [roomUnread, setRoomUnread] = createSignal<Record<string, number>>({});
+const [roomAttention, setRoomAttention] = createSignal<Record<string, boolean>>({});
+const [pinRevision, setPinRevision] = createSignal(0);
+export const DIRECT_PIN = "veil.direct.pin.v1";
+const [circleRosterRevision, setCircleRosterRevision] = createSignal(0);
+const [circleReadRevision, setCircleReadRevision] = createSignal(0);
+export const CIRCLE_PIN = "veil.circle.pin.v1";
+export const ROOM_PIN = "veil.pin.v1";
+let lastRoomToast = 0;
+let unreadRevision = 0;
+let locatingUnread: number | undefined;
+
+// A cold start only knows conversation ids. Resolve badges through authorized
+// Room lists, in sequence, stopping once the unread Rooms have been located.
+async function locateUnreadRooms() {
+  const epoch = captureUiSessionEpoch();
+  if (locatingUnread === epoch || !authenticatedServerScope() || !servers().length) return;
+  const missing = new Set(Object.keys(roomUnread()).filter(id => roomUnread()[id] > 0));
+  if (!missing.size) return;
+  const accountFor = (rows: Channel[]) => {
+    for (const row of rows) if (row.conversationId) missing.delete(row.conversationId);
+  };
+  for (const rows of Object.values(channelsByServer())) accountFor(rows);
+  locatingUnread = epoch;
+  try {
+    for (const server of servers()) {
+      if (!missing.size || !isUiSessionEpochCurrent(epoch)) break;
+      if (channelsByServer()[server.id] || activeServerId() === server.id) continue;
+      if (await appStore.loadChannels(server.id, false, true)) accountFor(channelsByServer()[server.id] ?? []);
+    }
+  } finally {
+    if (locatingUnread === epoch) locatingUnread = undefined;
+  }
+}
 const [workspaceRoute, setWorkspaceRouteRaw] = createSignal<WorkspaceRoute>({
   kind: "home",
   view: "overview",
@@ -581,6 +647,8 @@ const [pendingNodeAccessPass, setPendingNodeAccessPass] =
   createSignal<PendingNodeAccessPass | null>(null);
 // Currently-open server settings overlay; null = closed.
 const [serverSettingsId, setServerSettingsId] = createSignal<string | null>(null);
+export type ServerSettingsSection = "overview" | "channels" | "roles" | "members" | "invites" | "danger";
+const [serverSettingsSection, setServerSettingsSection] = createSignal<ServerSettingsSection>("overview");
 // Typing indicators: conversationId → Set of identityKeys currently typing
 const [typingUsers, setTypingUsers] = createSignal<Record<string, Set<string>>>({});
 let typingTimers: Record<string, ReturnType<typeof setTimeout>> = {};
@@ -592,6 +660,8 @@ const rejectedOutgoingMessageIds = new Set<string>();
 const acknowledgedOutgoingMessageIds = new Map<string, string>();
 const discardedOutgoingMessageIds = new Set<string>();
 const messageLoadGenerations = new Map<string, number>();
+const [hasOlderMessages, setHasOlderMessages] = createSignal<Record<string, boolean>>({});
+const extendedHistories = new Set<string>();
 const senderKeyDistributionFlights = new Map<string, Promise<void>>();
 const conversationReadRevisions = new Map<string, number>();
 const conversationReadFlights = new Map<string, Promise<void>>();
@@ -604,10 +674,13 @@ function nextMessageLoadGeneration(conversationId: string): number {
 
 function activeConversationIsVisible(conversationId: string): boolean {
   return activeConversationId() === conversationId
+    && (!activeChannelId() || (screen() === "chat"
+      && (typeof document === "undefined" || document.hasFocus())))
     && (typeof document === "undefined" || document.visibilityState !== "hidden");
 }
 
 function messagePreview(message: Message): string {
+  if (message.pending && message.queuedDirect) return `Queued: ${message.text}`;
   if (message.failed) return `Not sent: ${message.text}`;
   if (message.deliveryUnknown) return `Delivery unknown: ${message.text}`;
   if (message.pending) return `Sending: ${message.text}`;
@@ -634,17 +707,36 @@ function rendererMessagesFromStored(stored: StoredMessageDto[]): Message[] {
         senderOrigin: message.senderOrigin,
         senderAuthorContext: message.senderAuthorContext,
         text: message.text,
-        timestamp: message.timestamp || new Date(message.createdAt).getTime(),
+        timestamp: storedMessageTimestamp(message),
         isOwn: message.isOwn,
         pending: !acknowledgedId && !rejected && message.pending,
+        ...(message.queuedDirect && !acknowledgedId && !rejected ? { queuedDirect: true } : {}),
         failed: !acknowledgedId && (message.failed || rejected),
         deliveryUnknown: !acknowledgedId && !rejected && message.deliveryUnknown,
+        delivery: message.delivery,
         replyToId: message.replyToId
           ? acknowledgedOutgoingMessageIds.get(message.replyToId) ?? message.replyToId
           : undefined,
         attachments: message.attachments,
       } satisfies Message;
     });
+}
+
+// Keep full pagination in the visible chat. Inactive, persisted rows can
+// always be paged back from SQLCipher. Never evict an unresolved local send.
+export function trimInactiveHistory(rows: Message[], active: string | null): Message[] {
+  const kept: Message[] = [];
+  const counts = new Map<string, number>();
+  for (let index = rows.length - 1; index >= 0; --index) {
+    const m = rows[index];
+    if (m.conversationId !== active && !m.pending && !m.failed && !m.deliveryUnknown && !m.queuedDirect) {
+      const count = counts.get(m.conversationId) ?? 0;
+      if (count >= 200 || (!count && counts.size >= 5)) continue;
+      counts.set(m.conversationId, count + 1);
+    }
+    kept.push(m);
+  }
+  return kept.reverse();
 }
 
 function publishConversationMessages(
@@ -654,19 +746,31 @@ function publishConversationMessages(
   let merged: Message[] = [];
   setMessages((previous) => {
     const loadedIds = new Set(loaded.map((message) => message.id));
-    // Preserve other histories and any optimistic item which has not reached
-    // SQLCipher yet. Exact search windows intentionally replace only the
-    // selected conversation's persisted projection.
-    const otherConversations = previous.filter(
+    const otherConversations = trimInactiveHistory(previous.filter(
       (message) => message.conversationId !== conversationId,
-    );
+    ), activeConversationId());
     const localOnly = previous.filter(
       (message) => message.conversationId === conversationId
         && message.pending
         && !discardedOutgoingMessageIds.has(message.id)
         && !loadedIds.has(message.id),
     );
-    merged = [...otherConversations, ...loaded, ...localOnly];
+    // A delayed history query may have run just before a peer receipt.
+    // Keep the stronger state of the same accepted outbound UUID.
+    const known = new Map(previous.filter(m => m.conversationId === conversationId
+      && m.isOwn && (m.delivery === "read" || m.delivery === "delivered"))
+      .map(m => [m.id, m.delivery]));
+    const byId = new Map(previous.filter(m=>m.conversationId===conversationId).map(m=>[m.id,m]));
+    const current = loaded.map(m => {
+      const status = known.get(m.id);
+      const next = status && m.isOwn && m.delivery && m.delivery !== "read" && m.delivery !== status
+        ? { ...m, delivery: status } : m;
+      // Preserve Solid's row identity (and visible previews) on routine reload.
+      const previousRow = byId.get(m.id);
+      return previousRow === next || (previousRow && JSON.stringify(previousRow) === JSON.stringify(next))
+        ? previousRow : next;
+    });
+    merged = [...otherConversations, ...current, ...localOnly];
     return merged;
   });
   updateConversationPreview(conversationId, merged);
@@ -759,19 +863,16 @@ function scheduleReconnect(expectedEpoch: number, immediate = false): void {
     ? 0
     : RECONNECT_DELAYS_MS[Math.min(reconnectAttempt, RECONNECT_DELAYS_MS.length - 1)];
   if (!immediate) reconnectAttempt += 1;
-  setReconnecting(true);
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
-    if (connected() || !isUiSessionEpochCurrent(expectedEpoch)) {
-      setReconnecting(false);
-      return;
-    }
+    if (connected() || !isUiSessionEpochCurrent(expectedEpoch)) return;
     void appStore.connectToServer(true).catch((error) => {
       if (!(error instanceof StaleUiSessionError)) {
         console.warn("secure reconnect failed:", error);
       }
     });
   }, delay);
+  setReconnecting(immediate);
 }
 
 export function routePendingNodeAccessPassScreen(
@@ -927,6 +1028,16 @@ function requirePublishedMutationScope(): AuthenticatedServerScope {
     throw new Error("authenticated server binding is not published for this action");
   }
   return scope;
+}
+
+// Native keeps this transfer bound to the unlocked account and rechecks the
+// recipient before publishing. The same account can reconnect while it runs.
+function requireTransferAccount(epoch: number, previous: AuthenticatedServerScope) {
+  const current = authenticatedServerScope();
+  if (epoch !== originEpoch() || !current || current.userId !== previous.userId
+    || current.canonicalServerOrigin !== previous.canonicalServerOrigin) {
+    throw new StaleUiSessionError();
+  }
 }
 
 function requireCurrentMutationScope(
@@ -1127,6 +1238,46 @@ function selectedEndpointKey(): string {
   return `${serverUrl()}\n${serverHttpUrl()}`;
 }
 
+async function readConversationDirectory() {
+  const revision = unreadRevision;
+  const rows = await invoke<Array<{
+    id: string;
+    type: string;
+    name: string;
+    serverOrigin?: string;
+    peerUserId?: string;
+    peerKey?: string;
+    direct?: DirectPreferences;
+    lastMessageAt?: string;
+    unreadCount?: number;
+  }>>("get_conversations");
+  const unread: Record<string, number> = Object.create(null);
+  for (const row of rows) {
+    if (row.type === "channel" && Number.isSafeInteger(row.unreadCount) && row.unreadCount! > 0) {
+      unread[row.id] = Math.min(row.unreadCount!, 2_147_483_647);
+    }
+  }
+  const chats: Conversation[] = rows
+    // Channels use a different send/decrypt workflow and live in channelsByServer.
+    .filter((c) => c.type === "dm" || c.type === "group")
+    .map((c) => ({
+      id: c.id,
+      type: c.type === "group" ? "group" : "dm",
+      name: c.name || c.id.slice(0, 8),
+      serverOrigin: c.serverOrigin,
+      peerUserId: c.peerUserId,
+      peerKey: c.peerKey,
+      ...(c.type === 'dm' && c.direct ? { direct: c.direct } : {}),
+      unreadCount: Number.isSafeInteger(c.unreadCount)
+        && (c.unreadCount ?? -1) >= 0
+        && (c.unreadCount ?? 0) <= 2_147_483_647
+        ? c.unreadCount!
+        : 0,
+      lastMessageTime: c.lastMessageAt ? new Date(c.lastMessageAt).getTime() : undefined,
+    }));
+  return { chats, unread, revision };
+}
+
 function requireCurrentEndpointSelection(
   selectedEpoch: number,
   endpointKey: string,
@@ -1140,11 +1291,16 @@ function resetOriginScopedUiState(): void {
   setUserId(null);
   setConnected(false);
   setConversations([]);
+  setRoomUnread({});
+  setRoomAttention({});
+  lastRoomToast = 0;
   setMessages([]);
   rejectedOutgoingMessageIds.clear();
   acknowledgedOutgoingMessageIds.clear();
   discardedOutgoingMessageIds.clear();
   messageLoadGenerations.clear();
+  setHasOlderMessages({});
+  extendedHistories.clear();
   conversationReadRevisions.clear();
   conversationReadFlights.clear();
   setActiveConversationId(null);
@@ -1174,11 +1330,13 @@ function beginBindingTransition(serverSettingsFallback: "chat" | "settings" = "c
   cancelReconnectTimer();
   decisionDialog.cancelAll();
   uiSessionEpoch += 1;
+  // Enter read-only mode before removing the scope. Otherwise reactive
+  // consumers briefly see Home and discard the current Direct's draft.
+  setBindingTransitioning(true);
   setAuthenticatedServerScope(null);
   setPendingAuthenticatedServerScope(null);
   setProfileUpdateNotice(null);
   setIdentityChangeNotice(null);
-  setBindingTransitioning(true);
   setConnected(false);
   conversationReadRevisions.clear();
   conversationReadFlights.clear();
@@ -1248,9 +1406,12 @@ function channelFromJSON(v: any): Channel {
   };
 }
 
-function memberFromJSON(v: any): ServerMember {
+// The member endpoint is nested under /servers/{id}. Its rows do not
+// repeat the Space id. Never infer this scope from the current selection.
+function memberFromJSON(v: any, serverId: string): ServerMember {
+  if (v.server_id != null && v.server_id !== serverId) throw Error("member belongs to another Space");
   return {
-    serverId: v.server_id,
+    serverId,
     userId: v.user_id,
     identityKey: typeof v.identity_key === "string" ? v.identity_key : undefined,
     username: v.username,
@@ -1389,6 +1550,26 @@ export const appStore = {
   pendingVeilLink,
   pendingNodeAccessPass,
   serverSettingsId,
+  serverSettingsSection,
+  roomUnread,
+  roomAttention,
+  pinRevision, circleReadRevision, circleRosterRevision,
+  async setDirectPreference(chat: Conversation, action: DirectPreferences["mode"] | "pin" | "unpin" | "block" | "unblock") {
+    const scope = requirePublishedMutationScope();
+    if (chat.type !== "dm" || !chat.peerUserId || !chat.peerKey || scope.canonicalServerOrigin !== chat.serverOrigin) {
+      throw new Error("Direct identity unavailable");
+    }
+    const direct = await invoke<DirectPreferences>("set_direct_preference", {
+      conversationId: chat.id, peerId: chat.peerUserId, peerKey: chat.peerKey, action,
+      expectedBinding: { expectedServerOrigin: scope.canonicalServerOrigin, expectedBindingGeneration: scope.bindingGeneration },
+    });
+    if (authenticatedServerScope() !== scope) return;
+    setConversations(previous => previous.map(c =>
+      c.type === "dm" && c.peerKey === chat.peerKey && c.peerUserId === chat.peerUserId && c.serverOrigin === chat.serverOrigin
+        ? { ...c, direct } : c));
+    if (direct.blocked) setTypingUsers(previous => ({ ...previous, [chat.id]: new Set<string>() }));
+  },
+  setServerSettingsSection,
   typingUsers,
   reactions,
   friends,
@@ -1426,7 +1607,7 @@ export const appStore = {
           id,
           type: "channel",
           name: `# ${ch.name}`,
-          unreadCount: real?.unreadCount ?? 0,
+          unreadCount: roomUnread()[id] ?? 0,
           online: false,
         } satisfies Conversation;
       }
@@ -1479,12 +1660,17 @@ export const appStore = {
     return null;
   },
 
-  addMessage: (msg: Message) => {
+  addMessage: (msg: Message, room = false) => {
     if (!acceptsSensitiveEvent()) return;
     // WebSocket replay/reconnect may surface the same durable message again.
     // Do not duplicate either the visible row or its unread badge.
     if (messages().some((existing) => existing.id === msg.id)) return;
     const readNow = !msg.isOwn && activeConversationIsVisible(msg.conversationId);
+    if (room && !msg.isOwn && !readNow) {
+      ++unreadRevision;
+      setRoomUnread(prev => ({ ...prev, [msg.conversationId]: (prev[msg.conversationId] ?? 0) + 1 }));
+      void locateUnreadRooms();
+    }
     setMessages((prev) => [...prev, msg]);
     // Update conversation's last message
     setConversations((prev) =>
@@ -1509,6 +1695,11 @@ export const appStore = {
    */
   markConversationRead: (conversationId: string): Promise<void> => {
     if (!acceptsSensitiveEvent()) return Promise.resolve();
+    if (roomUnread()[conversationId] || roomAttention()[conversationId] || activeChannelId()) {
+      ++unreadRevision;
+      setRoomUnread(prev => ({ ...prev, [conversationId]: 0 }));
+      setRoomAttention(prev => ({ ...prev, [conversationId]: false }));
+    }
     setConversations((previous) => previous.map((conversation) =>
       conversation.id === conversationId && conversation.unreadCount !== 0
         ? { ...conversation, unreadCount: 0 }
@@ -1543,6 +1734,7 @@ export const appStore = {
       } catch (error) {
         if (!(error instanceof StaleUiSessionError)) {
           console.warn("persist conversation read state failed:", error);
+          void appStore.loadConversations();
         }
       } finally {
         if (conversationReadFlights.get(conversationId) === flight) {
@@ -1571,6 +1763,7 @@ export const appStore = {
       // endpoint C. Check before touching renderer or native transport state.
       requireCurrentEndpointSelection(selectedEndpointEpoch, endpointKey);
       const continuityScope = publishedServerScopesByOrigin.get(expectedOrigin) ?? null;
+      const settingsBeforeReconnect = screen() === "serverSettings" ? serverSettingsId() : null;
       beginBindingTransition();
       const sessionEpoch = captureUiSessionEpoch();
       try {
@@ -1597,6 +1790,17 @@ export const appStore = {
         await invoke("upload_prekeys", { serverHttpUrl: requestedHttpUrl });
         requireCurrentUiSession(sessionEpoch);
         requireCurrentEndpointSelection(selectedEndpointEpoch, endpointKey);
+        // Only a Direct from the last published account can be restored. Read
+        // the newly bound local directory before releasing the event stream.
+        const route = workspaceRoute();
+        const previous = route.kind === "direct" && workspaceRouteMatchesScope(route, continuityScope)
+          ? conversations().find((c) => c.type === "dm" && c.id === route.directId)
+          : undefined;
+        const directory = previous?.peerUserId && previous.peerKey && previous.serverOrigin === expectedOrigin
+          ? await readConversationDirectory().catch(() => null)
+          : null;
+        requireCurrentUiSession(sessionEpoch);
+        requireCurrentEndpointSelection(selectedEndpointEpoch, endpointKey);
         await invoke("confirm_authenticated_session_scope", {
           userId: scope.userId,
           canonicalServerOrigin: scope.canonicalServerOrigin,
@@ -1609,13 +1813,67 @@ export const appStore = {
         }
 
         replaceConversationCryptoDiagnostics(diagnostics);
-        setAuthenticatedServerScope(scope);
-        if (!workspaceRouteMatchesScope(workspaceRoute(), scope)) {
-          setWorkspaceRouteRaw({ kind: "home", view: "overview", scope: {
-            canonicalServerOrigin: scope.canonicalServerOrigin,
-            bindingGeneration: scope.bindingGeneration,
-          } });
+        const restoreDirect = previous && workspaceRoute() === route && directory?.chats.some((c) =>
+          c.type === "dm" && c.id === previous.id && c.serverOrigin === expectedOrigin
+          && c.peerUserId === previous.peerUserId && c.peerKey === previous.peerKey);
+        // Recover only from freshly authorized directory rows. Never render
+        // a previously visible Room while checking a new membership epoch.
+        const priorSpace = route.kind === "space" && workspaceRouteMatchesScope(route, continuityScope)
+          && scope.userId === continuityScope?.userId ? route : null;
+        const oldRoom = priorSpace && channelsByServer()[priorSpace.spaceId]?.find(r => r.id === priorSpace.roomId);
+        const oldSpace = priorSpace && servers().find(s => s.id === priorSpace.spaceId);
+        let restored: { space: Server; rooms: Channel[]; members: ServerMember[]; roles: Role[] } | undefined;
+        if (priorSpace && oldSpace && !originTransitioning()) {
+          const serverId = priorSpace.spaceId;
+          const args = { serverId, serverHttpUrl: requestedHttpUrl, userId: scope.userId };
+          const bound = { ...args, ...authenticatedMutationScopeArgs(scope) };
+          try {
+            const [spaces, rooms, members, roles] = await Promise.all([
+              invoke<any[]>("list_servers", { serverHttpUrl: requestedHttpUrl, userId: scope.userId }),
+              invoke<any[]>("list_channels", bound),
+              invoke<any[]>("list_server_members", bound),
+              invoke<any[]>("list_roles", args),
+            ]);
+            const space = spaces.map(serverFromJSON).find(s => s.id === serverId);
+            if (space && space.ownerId === oldSpace.ownerId && members.some(m => m.user_id === scope.userId)
+              && rooms.every(r => r.server_id === serverId) && roles.every(r => r.server_id === serverId)) {
+              restored = { space, rooms: rooms.map(channelFromJSON),
+                members: members.map(m => memberFromJSON(m, serverId)), roles: roles.map(roleFromJSON) };
+            }
+          } catch { /* A removed member returns Home without cached grants. */ }
+          requireCurrentUiSession(sessionEpoch);
+          requireCurrentEndpointSelection(selectedEndpointEpoch, endpointKey);
         }
+        let reopenSettings = false;
+        batch(() => {
+          // Other Spaces must fetch their directories when next selected.
+          setChannelsByServer({});
+          setServerRoles({});
+          setServerMembers({});
+          setAuthenticatedServerScope(scope);
+          if (directory) {
+            setConversations(directory.chats);
+            if (directory.revision === unreadRevision) setRoomUnread(directory.unread);
+          }
+          const nextScope = currentWorkspaceScope()!;
+          if (priorSpace && workspaceRoute() === route && screen() === "chat") {
+            const id = priorSpace.spaceId;
+            if (restored) {
+              setServers(current => current.map(s => s.id === id ? restored!.space : s));
+              setChannelsByServer({ [id]: restored.rooms });
+              setServerRoles({ [id]: restored.roles });
+              setServerMembers({ [id]: restored.members });
+              const room = oldRoom && restored.rooms.find(r => r.id === oldRoom.id
+                && r.conversationId === oldRoom.conversationId && r.channelType === 0);
+              setWorkspaceRouteRaw({ kind: "space", spaceId: id, roomId: room?.id, scope: nextScope });
+              reopenSettings = id === settingsBeforeReconnect && serverSettingsId() === id;
+              return;
+            }
+          }
+          setWorkspaceRouteRaw(restoreDirect && previous
+            ? { kind: "direct", directId: previous.id, scope: nextScope }
+            : { kind: "home", view: "overview", scope: nextScope });
+        });
         setPendingAuthenticatedServerScope(null);
         publishedServerScopesByOrigin.set(scope.canonicalServerOrigin, scope);
         setOriginTransitioning(false);
@@ -1624,6 +1882,7 @@ export const appStore = {
         setPendingNodeAccessPass(null);
         setReconnecting(false);
         setBindingTransitioning(false);
+        if (reopenSettings && screen() === "chat") setScreen("serverSettings");
         reconnectAttempt = 0;
 
         // Renderer hydration is generation-guarded but deliberately not part
@@ -1631,7 +1890,7 @@ export const appStore = {
         // queue a real reconnect instead of coalescing with a dead attempt.
         void (async () => {
           try {
-            await appStore.loadConversations();
+            if (!directory) await appStore.loadConversations();
             requireCurrentUiSession(sessionEpoch);
             if (!authenticatedScopesEqual(authenticatedServerScope(), scope)) {
               throw new StaleUiSessionError();
@@ -1663,16 +1922,15 @@ export const appStore = {
         return scope.userId;
       } catch (e) {
         rethrowIfStale(e);
+        requireCurrentUiSession(sessionEpoch);
+        requireCurrentEndpointSelection(selectedEndpointEpoch, endpointKey);
         console.error("connect failed:", e);
         setAuthenticatedServerScope(null);
         setPendingAuthenticatedServerScope(null);
         setBindingTransitioning(true);
         setConnected(false);
         setUserId(null);
-        setReconnecting(true);
-        // Let serializeConnectionAttempt clear the rejected shared promise
-        // before the next attempt enters it.
-        setTimeout(() => scheduleReconnect(sessionEpoch), 0);
+        scheduleReconnect(sessionEpoch);
         throw e;
       }
     }, forceAfterCurrent);
@@ -1681,6 +1939,14 @@ export const appStore = {
   ensureConnected: () => {
     if (connected() || !acceptsSensitiveEvent()) return;
     scheduleReconnect(captureUiSessionEpoch(), true);
+  },
+
+  retryConnection: () => {
+    const sessionEpoch = captureUiSessionEpoch();
+    if (screen() !== "chat" || !identity() || !eventListenersInitialized
+      || connected() || reconnecting() || !isUiSessionEpochCurrent(sessionEpoch)) return;
+    cancelReconnectTimer();
+    scheduleReconnect(sessionEpoch, true);
   },
 
   refreshConversationCryptoDiagnostics: async (): Promise<void> => {
@@ -1758,13 +2024,43 @@ export const appStore = {
     }
   },
 
+  listAttachmentTransfers: async (): Promise<TransferEntry[]> => {
+    const scope = requirePublishedMutationScope();
+    const epoch = captureUiSessionEpoch();
+    const rows = await invoke<TransferEntry[]>("list_attachment_transfers", {
+      expectedBinding: authenticatedMutationScopeArgs(scope),
+    });
+    requireCurrentMutationScope(epoch, scope);
+    return rows;
+  },
+
+  resumeAttachmentTransfer: async (entry: TransferEntry, automatic: boolean, progress: IpcChannel<AttachmentProgress>) => {
+    const scope = requirePublishedMutationScope();
+    const epoch = originEpoch();
+    if (entry.group && entry.conversationId) {
+      const sessionEpoch = captureUiSessionEpoch();
+      await appStore.distributeSenderKey(entry.conversationId);
+      requireCurrentMutationScope(sessionEpoch, scope);
+    }
+    const done = await invoke<{ conversationId: string | null } | null>("resume_attachment_transfer", {
+      id: entry.id, automatic, expectedBinding: authenticatedMutationScopeArgs(scope), progress,
+    });
+    requireTransferAccount(epoch, scope);
+    if (done?.conversationId && activeConversationId() === done.conversationId) {
+      await appStore.loadMessages(done.conversationId);
+    }
+    return !!done;
+  },
+
   /** Pick, sanitize, stream-encrypt, and send files through native code. */
   sendAttachments: async (
     text: string,
+    progress: IpcChannel<AttachmentProgress>,
     replyToId?: string,
     dropCapability?: string,
   ): Promise<boolean> => {
     const sessionEpoch = captureUiSessionEpoch();
+    const transferEpoch = originEpoch();
     const convId = activeConversationId();
     if (!convId) return false;
     const mutationScope = requirePublishedMutationScope();
@@ -1782,31 +2078,33 @@ export const appStore = {
       }
       const sequence = await invoke<number | null>("send_attachment_message", {
         conversationId: convId,
+        progress,
         text,
         replyToId: replyToId ?? null,
         dropCapability: dropCapability ?? null,
         expectedBinding: authenticatedMutationScopeArgs(mutationScope),
       });
-      requireCurrentMutationScope(sessionEpoch, mutationScope);
       if (sequence === null) return false;
+      requireTransferAccount(transferEpoch, mutationScope);
       await appStore.loadMessages(convId);
       return true;
     } catch (error) {
       rethrowIfStale(error);
-      await appStore.loadMessages(convId);
+      if (transferEpoch === originEpoch()) await appStore.loadMessages(convId);
       throw error;
     }
   },
 
-  saveAttachment: async (messageId: string, ordinal: number): Promise<string | null> => {
-    const sessionEpoch = captureUiSessionEpoch();
+  saveAttachment: async (messageId: string, ordinal: number, progress: IpcChannel<AttachmentProgress>): Promise<string | null> => {
+    const transferEpoch = originEpoch();
     const mutationScope = requirePublishedMutationScope();
     const result = await invoke<string | null>("save_message_attachment", {
       messageId,
       ordinal,
+      progress,
       ...authenticatedMutationScopeArgs(mutationScope),
     });
-    requireCurrentMutationScope(sessionEpoch, mutationScope);
+    requireTransferAccount(transferEpoch, mutationScope);
     return result;
   },
 
@@ -1818,9 +2116,14 @@ export const appStore = {
       ordinal,
       ...authenticatedMutationScopeArgs(mutationScope),
     });
-    requireCurrentMutationScope(sessionEpoch, mutationScope);
     if (!/^(?:veilfile:\/\/localhost|http:\/\/veilfile\.localhost)\/[0-9a-f]{64}$/.test(result)) {
       throw new Error("native media source violated its capability contract");
+    }
+    try {
+      requireCurrentMutationScope(sessionEpoch, mutationScope);
+    } catch (error) {
+      void invoke("close_media_source", { url: result }).catch(() => {});
+      throw error;
     }
     return result;
   },
@@ -2389,41 +2692,33 @@ export const appStore = {
   loadConversations: async () => {
     const sessionEpoch = captureUiSessionEpoch();
     try {
-      const convs = await invoke<Array<{
-        id: string;
-        type: string;
-        name: string;
-        serverOrigin?: string;
-        peerUserId?: string;
-        peerKey?: string;
-        lastMessageAt?: string;
-        unreadCount?: number;
-      }>>("get_conversations");
+      const directory = await readConversationDirectory();
       requireCurrentUiSession(sessionEpoch);
-      setConversations(
-        convs
-          // Server channels are rendered through channelsByServer. Treating a
-          // channel row as a DM would expose the wrong send/decrypt workflow.
-          .filter((c) => c.type !== "channel")
-          .map(c => ({
-            id: c.id,
-            type: (c.type === "group" ? "group" : "dm") as "dm" | "group",
-            name: c.name || c.id.slice(0, 8),
-            serverOrigin: c.serverOrigin,
-            peerUserId: c.peerUserId,
-            peerKey: c.peerKey,
-            unreadCount: Number.isSafeInteger(c.unreadCount)
-              && (c.unreadCount ?? -1) >= 0
-              && (c.unreadCount ?? 0) <= 2_147_483_647
-              ? c.unreadCount!
-              : 0,
-            lastMessageTime: c.lastMessageAt ? new Date(c.lastMessageAt).getTime() : undefined,
-          })),
-      );
+      setConversations(directory.chats);
+      if (unreadRevision === directory.revision) setRoomUnread(directory.unread);
     } catch (e) {
       if (e instanceof StaleUiSessionError) return;
       console.error("loadConversations failed:", e);
     }
+  },
+
+  hasOlderMessages,
+
+  async loadEarlierMessages(conversationId: string) {
+    const scope = requirePublishedMutationScope();
+    const epoch = captureUiSessionEpoch();
+    const first = messages().find(row => row.conversationId === conversationId);
+    if (!first) return;
+    const generation = messageLoadGenerations.get(conversationId);
+    const response = await invoke<unknown>("get_messages", { conversationId, beforeMessageId: first.id });
+    requireCurrentMutationScope(epoch, scope);
+    if (generation !== messageLoadGenerations.get(conversationId) || activeConversationId() !== conversationId) return;
+    const page = validatedStoredMessages(response, conversationId, scope.canonicalServerOrigin);
+    const known = new Set(messages().map(row => row.id));
+    const earlier = rendererMessagesFromStored(page).filter(row => !known.has(row.id));
+    extendedHistories.add(conversationId);
+    setHasOlderMessages(prev => ({ ...prev, [conversationId]: page.length === 200 && earlier.length > 0 }));
+    setMessages(prev => [...earlier, ...prev]);
   },
 
   /** Load persisted messages for a conversation. */
@@ -2447,7 +2742,15 @@ export const appStore = {
         conversationId,
         expectedScope.canonicalServerOrigin,
       );
-      publishConversationMessages(conversationId, rendererMessagesFromStored(msgs));
+      const latest = rendererMessagesFromStored(msgs);
+      const previous = messages().filter(row => row.conversationId === conversationId);
+      const overlap = extendedHistories.has(conversationId) && latest.length === 200
+        ? previous.findIndex(row => row.id === latest[0].id) : -1;
+      if (overlap < 0) {
+        extendedHistories.delete(conversationId);
+        setHasOlderMessages(prev => ({ ...prev, [conversationId]: msgs.length === 200 }));
+      }
+      publishConversationMessages(conversationId, overlap > 0 ? [...previous.slice(0, overlap), ...latest] : latest);
     } catch (e) {
       if (e instanceof StaleUiSessionError) return;
       if (messageLoadGenerations.get(conversationId) !== generation) return;
@@ -2519,7 +2822,7 @@ export const appStore = {
   /** Create a group only after the server confirms its authenticated roster. */
   createGroup: async (
     name: string,
-    initialMember: { userId: string; identityKey: string },
+    members: Pick<GroupMember, "userId" | "identityKey" | "username">[],
   ): Promise<string | null> => {
     const sessionEpoch = captureUiSessionEpoch();
     const uid = userId();
@@ -2527,14 +2830,13 @@ export const appStore = {
       throw new Error("Connect to the Veil server before creating an encrypted group");
     }
     try {
+      const scope = requirePublishedMutationScope();
       const convId = await invoke<string>("create_group", {
-        serverHttpUrl: serverHttpUrl(),
-        userId: uid,
-        name,
-        memberUserId: initialMember.userId,
-        memberIdentityKey: initialMember.identityKey,
+        serverHttpUrl: serverHttpUrl(), userId: uid, name,
+        members: members.map(({ userId, identityKey, username }) => ({userId, identityKey, username})),
+        expectedBinding: authenticatedMutationScopeArgs(scope),
       });
-      requireCurrentUiSession(sessionEpoch);
+      requireCurrentMutationScope(sessionEpoch, scope);
       try {
         await appStore.refreshConversationCryptoDiagnostics();
       } catch (diagnosticError) {
@@ -2630,7 +2932,7 @@ export const appStore = {
     if (ch?.conversationId) {
       const convId = ch.conversationId;
       setActiveConversationId(convId);
-      void appStore.markConversationRead(convId);
+      if (activeConversationIsVisible(convId)) void appStore.markConversationRead(convId);
       let mutationScope: AuthenticatedServerScope | null = null;
       try {
         mutationScope = requirePublishedMutationScope();
@@ -2908,6 +3210,7 @@ export const appStore = {
       });
       requireCurrentUiSession(sessionEpoch);
       setServers(fresh.map(serverFromJSON));
+      void locateUnreadRooms();
       // Member-only directories carry the server-pinned identity/signing-key
       // bindings needed to verify authenticated Sender Key distributions.
       await Promise.allSettled(
@@ -2922,7 +3225,7 @@ export const appStore = {
     }
   },
 
-  loadChannels: async (serverId: string, autoSelectFirst = true): Promise<boolean> => {
+  loadChannels: async (serverId: string, autoSelectFirst = true, discovery = false): Promise<boolean> => {
     const sessionEpoch = captureUiSessionEpoch();
     const uid = userId();
     if (!uid) return false;
@@ -2935,7 +3238,16 @@ export const appStore = {
         ...authenticatedMutationScopeArgs(mutationScope),
       });
       requireCurrentMutationScope(sessionEpoch, mutationScope);
+      if (fresh.some(row => row.server_id !== serverId)) throw Error("room belongs to another Space");
+      // Do not overwrite a newer foreground fetch with background discovery.
+      if (discovery && (channelsByServer()[serverId] || activeServerId() === serverId
+        || !servers().some(s => s.id === serverId))) return false;
+      const before = activeServerId() === serverId ? activeChannelId() : null;
       setChannelsByServer((prev) => ({ ...prev, [serverId]: fresh.map(channelFromJSON) }));
+      if (before && !fresh.some(room => room.id === before)) {
+        setActiveChannelId(null);
+        return true;
+      }
       // If active server but no active channel, pick first text channel
       if (autoSelectFirst && activeServerId() === serverId && !activeChannelId()) {
         const firstText = fresh.find((c) => (c.channel_type ?? 0) === 0);
@@ -2962,7 +3274,7 @@ export const appStore = {
         ...authenticatedMutationScopeArgs(mutationScope),
       });
       requireCurrentMutationScope(sessionEpoch, mutationScope);
-      const mapped = fresh.map(memberFromJSON);
+      const mapped = fresh.map(row => memberFromJSON(row, serverId));
       setServerMembers((prev) => ({ ...prev, [serverId]: mapped }));
       // If we're viewing a channel of this server, push our sender key to the freshly
       // known members. (Idempotent: noop for already-up-to-date peers, refresh on change.)
@@ -3076,6 +3388,7 @@ export const appStore = {
         serverId,
       });
       requireCurrentUiSession(sessionEpoch);
+      if (fresh.some(row => row.server_id !== serverId)) throw Error("role belongs to another Space");
       setServerRoles((prev) => ({ ...prev, [serverId]: fresh.map(roleFromJSON) }));
     } catch (e) {
       if (e instanceof StaleUiSessionError) return;
@@ -3355,6 +3668,7 @@ export const appStore = {
 
   openServerSettings: (serverId: string) => {
     if (!acceptsSensitiveEvent()) return;
+    setServerSettingsSection("overview");
     setServerSettingsId(serverId);
     setScreen("serverSettings");
     // Make sure members + roles + invites data is warm. Run in parallel so the
@@ -3511,7 +3825,7 @@ export const appStore = {
     const role = roleFromJSON(r);
     setServerRoles((prev) => ({
       ...prev,
-      [serverId]: [...(prev[serverId] ?? []), role],
+      [serverId]: [...(prev[serverId] ?? []).filter(r => r.id !== role.id), role],
     }));
     return role;
   },
@@ -3693,6 +4007,7 @@ export const appStore = {
       (event) => {
         if (!acceptsAuthenticatedEvent(event.payload)) return;
         replaceConversationCryptoDiagnostics(event.payload.unavailableConversations ?? []);
+        setPinRevision(v => v+1);
         if (event.payload.unavailableHistory > 0) {
           console.warn(
             `offline sync skipped ${event.payload.unavailableHistory} historical message(s) from former members whose identity was never pinned on this device`,
@@ -3779,7 +4094,7 @@ export const appStore = {
           isOwn,
           replyToId: d.replyToId ?? undefined,
           attachments: d.attachments,
-        });
+        }, d.conversationType === "channel");
 
         // Only the native, origin-scoped directory may choose a conversation
         // kind. Server channels deliberately stay out of the DM/group rail.
@@ -3804,6 +4119,53 @@ export const appStore = {
       },
     );
 
+      await register<{ conversationId:string; messageId:string; kind:string }>("veil://direct-alert", event => {
+        const { conversationId: id, messageId, kind } = event.payload;
+        if (!acceptsAuthenticatedEvent(event.payload) || activeConversationIsVisible(id)
+          || !["message","reply"].includes(kind) || !document.hasFocus() || screen() !== "chat"
+          || !messages().some(m => !m.isOwn && m.id === messageId && m.conversationId === id)
+          || Date.now() - lastRoomToast < 2200) return;
+        lastRoomToast = Date.now();
+        void import("@/components/ui/toast").then(({ toast }) => {
+          if (!acceptsAuthenticatedEvent(event.payload) || screen() !== "chat" || activeConversationIsVisible(id)) return;
+          toast.info(kind === "reply" ? "New Direct reply" : "New Direct message", "Open the unread chat to view it.");
+        });
+      });
+
+      await register<{conversationId:string}>("veil://circle-removed", event => {
+        if (!acceptsAuthenticatedEvent(event.payload)) return;
+        const id = event.payload.conversationId;
+        if (!conversations().some(c=>c.id===id && c.type==="group")) return;
+        if (activeConversationId()===id) setActiveConversationId(null);
+        setConversations(list=>list.filter(c=>c.id!==id));
+      });
+      await register<{conversationId:string}>("veil://circle-ready", event => {
+        if (!acceptsAuthenticatedEvent(event.payload)) return;
+        const id = event.payload.conversationId;
+        if (activeConversationId()!==id) return;
+        setCircleRosterRevision(r=>r+1);
+        void appStore.refreshConversationCryptoDiagnostics().catch(()=>{});
+        void appStore.distributeSenderKey(id).catch(()=>{});
+      });
+      await register<{conversationId:string}>("veil://circle-reads", event => {
+        if (acceptsAuthenticatedEvent(event.payload) && activeConversationId() === event.payload.conversationId)
+          setCircleReadRevision(r => r + 1);
+      });
+      for (const area of ["Room","Circle"]) await register<{conversationId:string; messageId:string; kind:string}>("veil://" + area.toLowerCase() + "-alert", event => {
+        const { conversationId: id, messageId, kind } = event.payload;
+        if (!acceptsAuthenticatedEvent(event.payload) || activeConversationIsVisible(id) ||
+          !["message","mention","reply"].includes(kind) ||
+          !messages().some(m => !m.isOwn && m.id === messageId && m.conversationId === id)) return;
+        if (kind !== "message") setRoomAttention(prev => ({...prev,[id]:true}));
+        if (!document.hasFocus() || screen() !== "chat" || Date.now() - lastRoomToast < 2200) return;
+        lastRoomToast = Date.now();
+        void import("@/components/ui/toast").then(({ toast }) => {
+          if (!acceptsAuthenticatedEvent(event.payload) || screen() !== "chat" || activeConversationIsVisible(id)) return;
+          toast.info(kind === "mention" ? "You were mentioned" : kind === "reply" ? "New reply" : "New " + area + " message",
+            "Open the unread " + area + " to view it.");
+        });
+      });
+
       await register<{ reason: string }>("veil://disconnected", (event) => {
       if (!matchesPendingOrCurrentAuthenticatedScope(event.payload)) return;
       beginBindingTransition();
@@ -3814,6 +4176,7 @@ export const appStore = {
         disconnectedSnapshot = previous.map((message) => {
           if (!message.isOwn || !message.pending) return message;
           affectedConversations.add(message.conversationId);
+          if (message.queuedDirect) return message;
           return { ...message, pending: false, deliveryUnknown: true };
         });
         return disconnectedSnapshot;
@@ -3836,6 +4199,18 @@ export const appStore = {
         }
       });
     });
+
+      await register<{ conversationId: string }>("veil://direct-receipt", event => {
+        if (!acceptsAuthenticatedEvent(event.payload)) return;
+        let receipt: ReturnType<typeof validatedDirectReceipt>;
+        try { receipt = validatedDirectReceipt(event.payload); } catch { return; }
+        // Keep the current page, scroll anchor, edit state and other rows.
+        // Early receipts for still-local UUIDs are applied by the ACK reload.
+        setMessages(previous => previous.map(m =>
+          m.isOwn && m.conversationId === receipt.conversationId && receipt.ids.has(m.id)
+            && m.delivery && m.delivery !== "read" && m.delivery !== receipt.delivery
+            ? { ...m, delivery: receipt.delivery } : m));
+      });
 
       await register<{ messageId: string; localMessageId?: string | null; refSeq: number }>(
       "veil://message-ack",
@@ -3868,6 +4243,8 @@ export const appStore = {
               ...message,
               id: message.id === localMessageId ? messageId : message.id,
               pending: message.id === localMessageId ? false : message.pending,
+              queuedDirect: message.id === localMessageId ? undefined : message.queuedDirect,
+              delivery: message.id === localMessageId ? "sent" : message.delivery,
               replyToId: message.replyToId === localMessageId ? messageId : message.replyToId,
             }));
           return acknowledgedSnapshot;
@@ -3897,6 +4274,7 @@ export const appStore = {
         if (!acceptsAuthenticatedEvent(event.payload)) return;
         const d = event.payload;
         nextMessageLoadGeneration(d.conversationId);
+        if (activeConversationId() === d.conversationId) setPinRevision(v => v+1);
         let editedSnapshot: Message[] = [];
         let editedLocally = false;
         setMessages((prev) => {
@@ -3921,6 +4299,7 @@ export const appStore = {
         if (!acceptsAuthenticatedEvent(event.payload)) return;
         const d = event.payload;
         nextMessageLoadGeneration(d.conversationId);
+        if (activeConversationId() === d.conversationId) setPinRevision(v => v+1);
         let remainingSnapshot: Message[] = [];
         let deletedLocally = false;
         setMessages((prev) => {
@@ -3992,7 +4371,7 @@ export const appStore = {
           if (message.id !== localMessageId) return message;
           found = true;
           failedConversationId = message.conversationId;
-          return { ...message, pending: false, failed: true, deliveryUnknown: false };
+          return { ...message, pending: false, queuedDirect: undefined, failed: true, deliveryUnknown: false };
           });
           return nextMessages;
         });
@@ -4011,6 +4390,10 @@ export const appStore = {
       (event) => {
         if (!acceptsAuthenticatedEvent(event.payload)) return;
         const { messageId, emoji, userId: uid, username, add } = event.payload;
+        if (emoji === ROOM_PIN || emoji === CIRCLE_PIN || emoji === DIRECT_PIN) {
+          if (activeConversationId() === event.payload.conversationId) setPinRevision(v => v+1);
+          return;
+        }
         setReactions((prev) => {
           const copy = { ...prev };
           const msgR = { ...(copy[messageId] ?? {}) };
@@ -4195,6 +4578,8 @@ export const appStore = {
         case SE_ROLE_UPDATED:
         case SE_ROLE_DELETED:
           if (serverRoles()[d.serverId]) appStore.loadServerRoles(d.serverId);
+          if (serverMembers()[d.serverId]) appStore.loadServerMembers(d.serverId);
+          if (channelsByServer()[d.serverId]) void appStore.loadChannels(d.serverId, false);
           break;
       }
     });
@@ -4282,9 +4667,11 @@ export const appStore = {
         const markVisibleConversationRead = () => {
           if (document.visibilityState === "hidden") return;
           const conversationId = activeConversationId();
-          if (conversationId) void appStore.markConversationRead(conversationId);
+          if (conversationId && activeConversationIsVisible(conversationId)) void appStore.markConversationRead(conversationId);
         };
         document.addEventListener("visibilitychange", markVisibleConversationRead);
+        window.addEventListener("focus", markVisibleConversationRead);
+        registered.push(() => window.removeEventListener("focus", markVisibleConversationRead));
         registered.push(() => document.removeEventListener(
           "visibilitychange",
           markVisibleConversationRead,

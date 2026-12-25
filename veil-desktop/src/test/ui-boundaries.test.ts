@@ -79,6 +79,7 @@ describe("desktop interaction boundaries", () => {
     expect(store).not.toContain("iconUrl");
     expect(store).not.toContain("icon_url");
     expect(settings).not.toMatch(/remote\s+(?:image|icon)\s+url[^\n]*(?:input|placeholder)/i);
-    expect(settings).toContain("deterministic Space mark");
+    expect(settings).toContain("generates this Space’s icon locally");
+    expect(settings).not.toMatch(/<img\b|\bicon_?url\b/i);
   });
 });
