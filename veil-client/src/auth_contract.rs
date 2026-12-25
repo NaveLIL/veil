@@ -94,6 +94,14 @@ impl CanonicalNodeOriginV1 {
     }
 }
 
+impl FromStr for CanonicalNodeOriginV1 {
+    type Err = AuthContractError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::parse(value)
+    }
+}
+
 impl TryFrom<&str> for CanonicalNodeOriginV1 {
     type Error = AuthContractError;
 
@@ -145,6 +153,14 @@ impl CanonicalUserIdV1 {
     }
 }
 
+impl FromStr for CanonicalUserIdV1 {
+    type Err = AuthContractError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::parse(value)
+    }
+}
+
 impl TryFrom<&str> for CanonicalUserIdV1 {
     type Error = AuthContractError;
 
@@ -170,6 +186,14 @@ impl CanonicalRequestTargetV2 {
 
     pub fn into_string(self) -> String {
         self.0
+    }
+}
+
+impl FromStr for CanonicalRequestTargetV2 {
+    type Err = AuthContractError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::parse(value)
     }
 }
 
@@ -631,6 +655,19 @@ mod tests {
 
     const ORIGIN: &str = "https://node.example.test:443";
     const USER_ID: &str = "11111111-2222-4333-8444-555555555555";
+
+    #[test]
+    fn string_parsing_keeps_canonical_validation() {
+        for input in [ORIGIN, "https://node.example.test:443/"] {
+            assert_eq!(input.parse(), CanonicalNodeOriginV1::try_from(input));
+        }
+        for input in [USER_ID, "00000000-0000-0000-0000-000000000000"] {
+            assert_eq!(input.parse(), CanonicalUserIdV1::try_from(input));
+        }
+        for input in ["/v3/events", "/v3/../events"] {
+            assert_eq!(input.parse(), CanonicalRequestTargetV2::try_from(input));
+        }
+    }
 
     fn signing_key() -> [u8; 32] {
         SigningKey::from_bytes(&[0x61; 32])

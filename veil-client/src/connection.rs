@@ -321,7 +321,11 @@ fn websocket_tls_root_store_v1() -> Result<RootCertStore, ConnectionConnectError
 fn websocket_tls_client_config_v1(
     root_store: RootCertStore,
 ) -> Result<ClientConfig, ConnectionConnectErrorV1> {
-    ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+    // Keep the audited provider selection local to this connector on both
+    // Android and desktop. A provider swap needs both native build chains.
+    #[expect(deprecated, reason = "ring has no hybrid post-quantum groups")]
+    let provider = rustls::crypto::ring::default_provider();
+    ClientConfig::builder_with_provider(Arc::new(provider))
         // Keep the transport contract identical across Android and desktop,
         // independent of features unified by unrelated workspace crates.
         .with_protocol_versions(&[&rustls::version::TLS13, &rustls::version::TLS12])
@@ -3495,6 +3499,7 @@ mod tests {
         // production loader rejects it before this helper can be reached.
         let config = websocket_tls_client_config_v1(RootCertStore::empty()).unwrap();
         let actual = config.crypto_provider();
+        #[expect(deprecated, reason = "check that the connector still uses ring")]
         let expected = rustls::crypto::ring::default_provider();
 
         let actual_suites: Vec<_> = actual

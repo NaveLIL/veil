@@ -1,4 +1,4 @@
-use rand::rngs::OsRng;
+use crate::keys::random_x25519_secret;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use subtle::ConstantTimeEq;
@@ -322,7 +322,7 @@ impl RatchetSession {
     /// - `shared_secret`: the SK from X3DH
     /// - `peer_ratchet_key`: Bob's SPK (used as initial ratchet key)
     pub fn init_initiator(shared_secret: &[u8; 32], peer_ratchet_key: &[u8; 32]) -> Self {
-        let dh_secret = X25519StaticSecret::random_from_rng(OsRng);
+        let dh_secret = random_x25519_secret();
         Self::init_initiator_with_secret(shared_secret, peer_ratchet_key, dh_secret)
     }
 
@@ -483,7 +483,7 @@ impl RatchetSession {
             header,
             ciphertext,
             associated_data,
-            || X25519StaticSecret::random_from_rng(OsRng),
+            random_x25519_secret,
         )?;
         *self = candidate;
         Ok(plaintext)
