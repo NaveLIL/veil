@@ -21,14 +21,17 @@ users.
   `/v3/events` is the only registered WebSocket transport.
 - Patched the actionable desktop/mobile `nanoid` and `js-yaml` dependency
   advisories with narrow version overrides and reproducible lockfile updates.
-- Upgraded the pinned Go toolchain and server build image from 1.26.5 to
-  1.26.6 after `govulncheck` found reachable standard-library advisories.
+- Upgraded the pinned Go toolchain and server build image to 1.26.12
+  and updated the affected gateway modules.
 - Replaced Tantivy's transitive `lru 0.16.4` with the published source plus
   upstream's tested panic-safety fix for `RUSTSEC-2026-0253`; the local patch
   is removed when Tantivy accepts `lru >=0.18.2`.
-- Kept only two exact, time-bounded mobile `image-size` build-tool audit
-  exceptions; their reachability, controls, expiry, and removal gate are
-  documented in `docs/reviews/mobile-image-size-audit-exception-2026-08-30.md`.
+- Updated Vite, seroval and shell-quote along with the other affected
+  desktop and mobile dependencies. Removed both mobile `image-size` audit
+  exceptions and added Metro and Expo compatibility tests to mobile CI.
+- Updated Tauri and the Rust storage, messaging and transport dependencies.
+  The Linux build now uses a patched GLib binding, so Cargo Audit no longer
+  needs an exception for RUSTSEC-2024-0429.
 - Added the v0.3 persisted messaging-state epoch barrier. An older or
   unversioned SQLCipher vault atomically drops message plaintext, attachments,
   ratchets, outboxes, Sender-Key material, inactive MLS prototype state and the
