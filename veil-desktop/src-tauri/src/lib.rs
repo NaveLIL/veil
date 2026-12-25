@@ -8547,6 +8547,7 @@ where
 /// Native-only attachment picker and bounded streaming uploader. Renderer code
 /// never supplies an arbitrary filesystem path to a privileged command.
 #[tauri::command]
+#[expect(clippy::too_many_arguments, reason = "Tauri IPC fields stay explicit")]
 async fn send_attachment_message(
     app: AppHandle,
     state: State<'_, AppState>,

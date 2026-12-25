@@ -9,12 +9,6 @@ use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc;
 use tauri::Listener;
 
-// tauri-build links this only to binary targets. The lib test now creates
-// a real Wry runtime, which also needs Common Controls v6 at process startup.
-#[cfg(target_env = "msvc")]
-#[link(name = "resource", kind = "static", modifiers = "-bundle")]
-extern "C" {}
-
 const REPLY: &str = "VEIL_TEST_REPLY ";
 const TEXTS: [&str; 6] = [
     "A-01 Привет, ёж 🦔",

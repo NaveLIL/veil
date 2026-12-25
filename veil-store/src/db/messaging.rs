@@ -3,193 +3,6 @@
 use super::*;
 use rusqlite::params;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    const ORIGIN: &str = "https://chat.example:443";
-    const CID: &str = "2cd0f210-51f4-4b0e-a928-2918d3000000";
-    const ID: &str = "1cd0f210-51f4-4b0e-a928-000000000001";
-    const SENDER: [u8; 32] = [17; 32];
-
-    fn seed(db: &VeilDb) {
-        db.conn
-            .execute(
-                "INSERT INTO conversations(id,server_origin,conv_type,peer_identity_key)
-            VALUES (?1,?2,0,?3)",
-                params![CID, ORIGIN, SENDER],
-            )
-            .unwrap();
-    }
-    #[test]
-    fn room_activity_is_origin_scoped_and_replies_address_only_local_authors() {
-        let db = VeilDb::open_memory(&[0x31; 32]).unwrap();
-        seed(&db);
-        assert!(db.set_room_alert_mode(ORIGIN, CID, "all").is_err());
-        db.conn
-            .execute(
-                "UPDATE conversations SET conv_type=2,peer_identity_key=NULL",
-                [],
-            )
-            .unwrap();
-        db.insert_message(ID, CID, &SENDER, "one", true, Some(1), None)
-            .unwrap();
-        assert_eq!(db.room_alert_mode(ORIGIN, CID).unwrap(), "all");
-        assert!(db
-            .set_room_alert_mode("https://other.test:443", CID, "muted")
-            .is_err());
-        assert!(db.set_room_alert_mode(ORIGIN, CID, "nope").is_err());
-        db.set_room_alert_mode(ORIGIN, CID, "mentions").unwrap();
-        assert_eq!(
-            db.room_alert(ORIGIN, CID, CID, "@everyone", None).unwrap(),
-            None
-        );
-        assert_eq!(
-            db.room_alert(ORIGIN, CID, CID, &format!("<@{ID}>"), None)
-                .unwrap(),
-            None
-        );
-        assert_eq!(
-            db.room_alert(ORIGIN, CID, CID, &format!("<@{CID}>"), None)
-                .unwrap(),
-            Some("mention")
-        );
-        assert_eq!(
-            db.room_alert(ORIGIN, CID, CID, "two", Some(ID)).unwrap(),
-            Some("reply")
-        );
-        assert_eq!(
-            db.room_alert(ORIGIN, CID, CID, "two", Some(CID)).unwrap(),
-            None
-        );
-        db.set_room_alert_mode(ORIGIN, CID, "muted").unwrap();
-        assert_eq!(
-            db.room_alert(ORIGIN, CID, CID, &format!("<@{CID}>"), Some(ID))
-                .unwrap(),
-            None
-        );
-        db.add_reaction(ID, CID, "veil.pin.v1", "member").unwrap();
-        assert_eq!(
-            db.room_pins(ORIGIN, CID).unwrap(),
-            vec![(ID.to_owned(), vec![CID.to_owned()])]
-        );
-        assert!(db.room_pins("https://other.test:443", CID).is_err());
-        db.conn
-            .execute("UPDATE messages SET msg_type=6", [])
-            .unwrap();
-        assert!(db.room_pins(ORIGIN, CID).unwrap().is_empty());
-        db.conn
-            .execute(
-                "UPDATE conversations SET server_origin='https://other.test:443'",
-                [],
-            )
-            .unwrap();
-        assert_eq!(
-            db.room_alert_mode("https://other.test:443", CID).unwrap(),
-            "all"
-        );
-    }
-
-    #[test]
-    fn encrypted_drafts_reopen_and_follow_their_original_conversation() {
-        let path = std::env::temp_dir().join(format!("veil-draft-{}.db", uuid::Uuid::new_v4()));
-        let key = [83; 32];
-        {
-            let db = VeilDb::open(&path, &key).unwrap();
-            seed(&db);
-            db.insert_message(ID, CID, &SENDER, "root", false, Some(12), None)
-                .unwrap();
-            db.save_draft(ORIGIN, CID, "secret unfinished message", Some(ID))
-                .unwrap();
-        }
-        let db = VeilDb::open(&path, &key).unwrap();
-        assert_eq!(
-            db.draft(ORIGIN, CID).unwrap(),
-            Some(("secret unfinished message".into(), Some(ID.into())))
-        );
-        assert!(db.draft("https://other.test:443", CID).unwrap().is_none());
-        assert!(db.save_draft(ORIGIN, ID, "misdirected", Some(ID)).is_err());
-        db.save_draft(ORIGIN, CID, "", None).unwrap();
-        assert!(db.draft(ORIGIN, CID).unwrap().is_none());
-        db.save_draft(ORIGIN, CID, "old recipient", None).unwrap();
-        db.conn
-            .execute(
-                "UPDATE conversations SET peer_identity_key=?1 WHERE id=?2",
-                params![[5_u8; 32], CID],
-            )
-            .unwrap();
-        assert!(db.draft(ORIGIN, CID).unwrap().is_none());
-        drop(db);
-        std::fs::remove_file(path).unwrap();
-    }
-    #[test]
-    fn receipts_are_monotone_hidden_and_bound_to_exact_peer_and_message() {
-        let db = VeilDb::open_memory(&[42; 32]).unwrap();
-        seed(&db);
-        db.insert_message(ID, CID, &[8; 32], "hello", true, Some(12), None)
-            .unwrap();
-        for (n, kind) in ["delivered", "read", "delivered"].into_iter().enumerate() {
-            let text = format!("{RECEIPT_PREFIX}{kind}/{ID}");
-            let ctrl = format!("ctrl-{n}");
-            assert!(db
-                .accept_direct_receipt(
-                    &ctrl,
-                    CID,
-                    &[99; 32],
-                    Some(15),
-                    parse_receipt(&text).unwrap()
-                )
-                .is_err());
-            db.accept_direct_receipt(&ctrl, CID, &SENDER, Some(15), parse_receipt(&text).unwrap())
-                .unwrap();
-            assert!(db.is_receipt(&ctrl).unwrap());
-            let rows = db.get_messages(CID, 1).unwrap();
-            assert_eq!(rows[0].id, ID);
-            assert_eq!(
-                rows[0].status,
-                if n == 0 {
-                    crate::models::MessageStatus::Delivered
-                } else {
-                    crate::models::MessageStatus::Read
-                }
-            );
-        }
-        assert_eq!(db.get_conversations().unwrap()[0].unread_count, 0);
-        assert!(db.pending_receipts(ORIGIN).unwrap().is_empty());
-        assert!(parse_receipt(&format!("{RECEIPT_PREFIX}read/{ID},{ID}")).is_none());
-    }
-    #[test]
-    fn visible_reads_coalesce_and_page_boundaries_include_equal_timestamps() {
-        let db = VeilDb::open_memory(&[43; 32]).unwrap();
-        seed(&db);
-        for n in 1..=237 {
-            let id = format!("1cd0f210-51f4-4b0e-a928-{n:012}");
-            db.insert_message(&id, CID, &SENDER, "hello", false, Some(17), None)
-                .unwrap();
-            db.queue_delivery(&id).unwrap();
-        }
-        let latest = db.get_messages(CID, 200).unwrap();
-        let older = db.messages_before(CID, 200, &latest[0].id).unwrap();
-        assert_eq!(older.len(), 37);
-        assert_eq!(older[0].id, ID);
-        db.queue_visible_reads("https://other.example:443", CID, &[ID.into()])
-            .unwrap();
-        assert!(db
-            .pending_receipts(ORIGIN)
-            .unwrap()
-            .iter()
-            .all(|(_, frame)| parse_receipt(frame).unwrap().level == 2));
-        db.queue_visible_reads(ORIGIN, CID, &[ID.into()]).unwrap();
-        let rows = db.pending_receipts(ORIGIN).unwrap();
-        assert_eq!(rows[0].1, format!("{RECEIPT_PREFIX}read/{ID}"));
-        assert_eq!(
-            rows.iter()
-                .map(|(_, frame)| parse_receipt(frame).unwrap().ids.len())
-                .sum::<usize>(),
-            237
-        );
-    }
-}
-
 const BATCH: usize = 48;
 pub const RECEIPT_PREFIX: &str = "\u{1e}veil.receipt.1/";
 pub struct Receipt<'a> {
@@ -549,4 +362,191 @@ pub(super) fn apply_early_receipt(conn: &Connection, id: &str) -> Result<(), Str
     )
     .map_err(error)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const ORIGIN: &str = "https://chat.example:443";
+    const CID: &str = "2cd0f210-51f4-4b0e-a928-2918d3000000";
+    const ID: &str = "1cd0f210-51f4-4b0e-a928-000000000001";
+    const SENDER: [u8; 32] = [17; 32];
+
+    fn seed(db: &VeilDb) {
+        db.conn
+            .execute(
+                "INSERT INTO conversations(id,server_origin,conv_type,peer_identity_key)
+            VALUES (?1,?2,0,?3)",
+                params![CID, ORIGIN, SENDER],
+            )
+            .unwrap();
+    }
+    #[test]
+    fn room_activity_is_origin_scoped_and_replies_address_only_local_authors() {
+        let db = VeilDb::open_memory(&[0x31; 32]).unwrap();
+        seed(&db);
+        assert!(db.set_room_alert_mode(ORIGIN, CID, "all").is_err());
+        db.conn
+            .execute(
+                "UPDATE conversations SET conv_type=2,peer_identity_key=NULL",
+                [],
+            )
+            .unwrap();
+        db.insert_message(ID, CID, &SENDER, "one", true, Some(1), None)
+            .unwrap();
+        assert_eq!(db.room_alert_mode(ORIGIN, CID).unwrap(), "all");
+        assert!(db
+            .set_room_alert_mode("https://other.test:443", CID, "muted")
+            .is_err());
+        assert!(db.set_room_alert_mode(ORIGIN, CID, "nope").is_err());
+        db.set_room_alert_mode(ORIGIN, CID, "mentions").unwrap();
+        assert_eq!(
+            db.room_alert(ORIGIN, CID, CID, "@everyone", None).unwrap(),
+            None
+        );
+        assert_eq!(
+            db.room_alert(ORIGIN, CID, CID, &format!("<@{ID}>"), None)
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            db.room_alert(ORIGIN, CID, CID, &format!("<@{CID}>"), None)
+                .unwrap(),
+            Some("mention")
+        );
+        assert_eq!(
+            db.room_alert(ORIGIN, CID, CID, "two", Some(ID)).unwrap(),
+            Some("reply")
+        );
+        assert_eq!(
+            db.room_alert(ORIGIN, CID, CID, "two", Some(CID)).unwrap(),
+            None
+        );
+        db.set_room_alert_mode(ORIGIN, CID, "muted").unwrap();
+        assert_eq!(
+            db.room_alert(ORIGIN, CID, CID, &format!("<@{CID}>"), Some(ID))
+                .unwrap(),
+            None
+        );
+        db.add_reaction(ID, CID, "veil.pin.v1", "member").unwrap();
+        assert_eq!(
+            db.room_pins(ORIGIN, CID).unwrap(),
+            vec![(ID.to_owned(), vec![CID.to_owned()])]
+        );
+        assert!(db.room_pins("https://other.test:443", CID).is_err());
+        db.conn
+            .execute("UPDATE messages SET msg_type=6", [])
+            .unwrap();
+        assert!(db.room_pins(ORIGIN, CID).unwrap().is_empty());
+        db.conn
+            .execute(
+                "UPDATE conversations SET server_origin='https://other.test:443'",
+                [],
+            )
+            .unwrap();
+        assert_eq!(
+            db.room_alert_mode("https://other.test:443", CID).unwrap(),
+            "all"
+        );
+    }
+
+    #[test]
+    fn encrypted_drafts_reopen_and_follow_their_original_conversation() {
+        let path = std::env::temp_dir().join(format!("veil-draft-{}.db", uuid::Uuid::new_v4()));
+        let key = [83; 32];
+        {
+            let db = VeilDb::open(&path, &key).unwrap();
+            seed(&db);
+            db.insert_message(ID, CID, &SENDER, "root", false, Some(12), None)
+                .unwrap();
+            db.save_draft(ORIGIN, CID, "secret unfinished message", Some(ID))
+                .unwrap();
+        }
+        let db = VeilDb::open(&path, &key).unwrap();
+        assert_eq!(
+            db.draft(ORIGIN, CID).unwrap(),
+            Some(("secret unfinished message".into(), Some(ID.into())))
+        );
+        assert!(db.draft("https://other.test:443", CID).unwrap().is_none());
+        assert!(db.save_draft(ORIGIN, ID, "misdirected", Some(ID)).is_err());
+        db.save_draft(ORIGIN, CID, "", None).unwrap();
+        assert!(db.draft(ORIGIN, CID).unwrap().is_none());
+        db.save_draft(ORIGIN, CID, "old recipient", None).unwrap();
+        db.conn
+            .execute(
+                "UPDATE conversations SET peer_identity_key=?1 WHERE id=?2",
+                params![[5_u8; 32], CID],
+            )
+            .unwrap();
+        assert!(db.draft(ORIGIN, CID).unwrap().is_none());
+        drop(db);
+        std::fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn receipts_are_monotone_hidden_and_bound_to_exact_peer_and_message() {
+        let db = VeilDb::open_memory(&[42; 32]).unwrap();
+        seed(&db);
+        db.insert_message(ID, CID, &[8; 32], "hello", true, Some(12), None)
+            .unwrap();
+        for (n, kind) in ["delivered", "read", "delivered"].into_iter().enumerate() {
+            let text = format!("{RECEIPT_PREFIX}{kind}/{ID}");
+            let ctrl = format!("ctrl-{n}");
+            assert!(db
+                .accept_direct_receipt(
+                    &ctrl,
+                    CID,
+                    &[99; 32],
+                    Some(15),
+                    parse_receipt(&text).unwrap()
+                )
+                .is_err());
+            db.accept_direct_receipt(&ctrl, CID, &SENDER, Some(15), parse_receipt(&text).unwrap())
+                .unwrap();
+            assert!(db.is_receipt(&ctrl).unwrap());
+            let rows = db.get_messages(CID, 1).unwrap();
+            assert_eq!(rows[0].id, ID);
+            assert_eq!(
+                rows[0].status,
+                if n == 0 {
+                    crate::models::MessageStatus::Delivered
+                } else {
+                    crate::models::MessageStatus::Read
+                }
+            );
+        }
+        assert_eq!(db.get_conversations().unwrap()[0].unread_count, 0);
+        assert!(db.pending_receipts(ORIGIN).unwrap().is_empty());
+        assert!(parse_receipt(&format!("{RECEIPT_PREFIX}read/{ID},{ID}")).is_none());
+    }
+    #[test]
+    fn visible_reads_coalesce_and_page_boundaries_include_equal_timestamps() {
+        let db = VeilDb::open_memory(&[43; 32]).unwrap();
+        seed(&db);
+        for n in 1..=237 {
+            let id = format!("1cd0f210-51f4-4b0e-a928-{n:012}");
+            db.insert_message(&id, CID, &SENDER, "hello", false, Some(17), None)
+                .unwrap();
+            db.queue_delivery(&id).unwrap();
+        }
+        let latest = db.get_messages(CID, 200).unwrap();
+        let older = db.messages_before(CID, 200, &latest[0].id).unwrap();
+        assert_eq!(older.len(), 37);
+        assert_eq!(older[0].id, ID);
+        db.queue_visible_reads("https://other.example:443", CID, &[ID.into()])
+            .unwrap();
+        assert!(db
+            .pending_receipts(ORIGIN)
+            .unwrap()
+            .iter()
+            .all(|(_, frame)| parse_receipt(frame).unwrap().level == 2));
+        db.queue_visible_reads(ORIGIN, CID, &[ID.into()]).unwrap();
+        let rows = db.pending_receipts(ORIGIN).unwrap();
+        assert_eq!(rows[0].1, format!("{RECEIPT_PREFIX}read/{ID}"));
+        assert_eq!(
+            rows.iter()
+                .map(|(_, frame)| parse_receipt(frame).unwrap().ids.len())
+                .sum::<usize>(),
+            237
+        );
+    }
 }

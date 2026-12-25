@@ -20,7 +20,7 @@ fn voice_wave(pcm: &str) -> Result<Zeroizing<Vec<u8>>, String> {
         .decode_vec(pcm, &mut data)
         .map_err(|_| "Invalid audio samples")?;
     let length = data.len() - 44;
-    if !(6400..=MAX_PCM).contains(&length) || length % 2 != 0 {
+    if !(6400..=MAX_PCM).contains(&length) || !length.is_multiple_of(2) {
         return Err("Invalid voice length".into());
     }
     let header = &mut data[..44];
@@ -264,6 +264,7 @@ pub(super) async fn send_voice_message(
 }
 
 #[tauri::command]
+#[expect(clippy::too_many_arguments, reason = "Tauri IPC fields stay explicit")]
 pub(super) async fn forward_message(
     app: AppHandle,
     state: State<'_, AppState>,

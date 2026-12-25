@@ -1523,7 +1523,7 @@ mod tests {
             client
                 .db()
                 .unwrap()
-                .upsert_identity_directory(&[known.clone()])
+                .upsert_identity_directory(std::slice::from_ref(&known))
                 .unwrap();
 
             install_authenticated_direct_conversation_v1(
