@@ -45,12 +45,17 @@ jobs:
         run: cargo test --manifest-path third_party/lru-0.16.4/Cargo.toml
 
       - name: Run cargo audit
-        # RUSTSEC-2026-0253 is suppressed only because its
-        # registry source is replaced by the exact tested upstream patch; see
-        # third_party/lru-0.16.4/UPSTREAM.md.
-        run: >-
-          cargo audit --deny unsound
-          --ignore RUSTSEC-2026-0253
+        run: cargo audit --deny warnings
+
+      - name: Check upstream versions of locally patched crates
+        run: node scripts/audit-vendored-crates.mjs
+
+      - name: Require encrypted Linux Secret Service sessions
+        run: |
+          set -euo pipefail
+          features="$(cargo tree --locked --target x86_64-unknown-linux-gnu -p veil-store -e features -i dbus-secret-service)"
+          grep -F 'keyring feature "crypto-rust"' <<< "$features"
+          grep -F 'dbus-secret-service feature "crypto-rust"' <<< "$features"
 
   cargo-deny:
     name: Cargo Deny (licenses + advisories)
@@ -172,6 +177,9 @@ jobs:
           grep -F "VEIL THIRD-PARTY SOFTWARE NOTICES" \
             "$RUNNER_TEMP/Veil-desktop-THIRD_PARTY_NOTICES.txt" \
             "$RUNNER_TEMP/Veil-gateway-THIRD_PARTY_NOTICES.txt"
+          for crate in keyring tauri-plugin-single-instance; do
+            grep -F "Cargo:${crate}@" "$RUNNER_TEMP/Veil-desktop-THIRD_PARTY_NOTICES.txt"
+          done
 
   # Check that zeroize is used where it should be (advisory)
   zeroize-check:

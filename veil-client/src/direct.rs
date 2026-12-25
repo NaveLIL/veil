@@ -347,7 +347,7 @@ fn install_authenticated_direct_directory_page_inner(
         )?;
 
     if !direct_conversations.is_empty() {
-        let observed_at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+        let observed_at = crate::timestamps::now_millis_utc();
         let snapshots = direct_page_account_snapshots(
             &direct_conversations,
             canonical_server_origin,
@@ -419,7 +419,7 @@ pub fn install_authenticated_direct_conversation_v1(
     let conversation = ValidatedDirectConversation {
         id: conversation_id.to_string(),
         name: "".to_string(),
-        created_at: chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        created_at: crate::timestamps::now_millis_utc(),
         members: vec![self_member, peer_member.clone()],
         peer: peer_member,
     };
@@ -431,7 +431,7 @@ pub fn install_authenticated_direct_conversation_v1(
     }
 
     // 2. Prepare snapshots for SQLCipher
-    let observed_at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+    let observed_at = crate::timestamps::now_millis_utc();
     let snapshots = direct_page_account_snapshots(
         &[Box::new(conversation.clone())],
         canonical_server_origin,

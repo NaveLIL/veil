@@ -8,7 +8,7 @@
 
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
+use crate::timestamps::{parse_rfc3339, unix_millis, Timestamp};
 use serde::{
     de::{DeserializeSeed, MapAccess, SeqAccess, Visitor},
     Deserialize,
@@ -176,7 +176,7 @@ impl DirectHistoryInstallError {
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct DirectHistorySortKey {
-    created_at: DateTime<Utc>,
+    created_at: Timestamp,
     message_id: [u8; 16],
 }
 
@@ -741,7 +741,7 @@ fn validate_message(
 
     let created_at = parse_canonical_utc("Direct history created_at", &wire.created_at)
         .map_err(|_| DirectHistoryInstallError::rejected(DirectHistoryRejectCode::InvalidPage))?;
-    if wire.server_timestamp < 0 || created_at.timestamp_millis() != wire.server_timestamp {
+    if wire.server_timestamp < 0 || unix_millis(created_at) != wire.server_timestamp {
         return Err(DirectHistoryInstallError::rejected(
             DirectHistoryRejectCode::InvalidPage,
         ));
@@ -752,9 +752,11 @@ fn validate_message(
         })?;
     }
     let expected_revision = if let Some(edited_at) = wire.edited_at.as_deref() {
-        parse_canonical_utc("Direct history edited_at", edited_at)
-            .map_err(|_| DirectHistoryInstallError::rejected(DirectHistoryRejectCode::InvalidPage))?
-            .timestamp_millis()
+        unix_millis(
+            parse_canonical_utc("Direct history edited_at", edited_at).map_err(|_| {
+                DirectHistoryInstallError::rejected(DirectHistoryRejectCode::InvalidPage)
+            })?,
+        )
     } else {
         wire.server_timestamp
     };
@@ -1114,14 +1116,24 @@ fn decode_lower_hex_bounded(field: &str, value: &str, limit: usize) -> Result<Ve
     hex::decode(value).map_err(|_| format!("{field} is invalid"))
 }
 
-fn parse_canonical_utc(field: &str, value: &str) -> Result<DateTime<Utc>, String> {
-    if value.len() < 20 || value.len() > 30 || !value.ends_with('Z') {
+fn parse_canonical_utc(field: &str, value: &str) -> Result<Timestamp, String> {
+    if !matches!(value.len(), 20 | 24 | 27 | 30)
+        || value.as_bytes()[10] != b'T'
+        || !value.ends_with('Z')
+        || value.as_bytes().get(17..19) == Some(b"60")
+    {
         return Err(format!("{field} must be canonical UTC RFC3339Nano"));
     }
-    let parsed = DateTime::parse_from_rfc3339(value)
-        .map_err(|_| format!("{field} must be canonical UTC RFC3339Nano"))?
-        .with_timezone(&Utc);
-    if parsed.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, true) != value {
+    let parsed =
+        parse_rfc3339(value).map_err(|_| format!("{field} must be canonical UTC RFC3339Nano"))?;
+    // The wire format uses the shortest exact group of 0, 3, 6 or 9 digits.
+    let canonical_length = match parsed.nanosecond() {
+        0 => 20,
+        ns if ns.is_multiple_of(1_000_000) => 24,
+        ns if ns.is_multiple_of(1_000) => 27,
+        _ => 30,
+    };
+    if canonical_length != value.len() {
         return Err(format!("{field} must be canonical UTC RFC3339Nano"));
     }
     Ok(parsed)
@@ -1276,7 +1288,7 @@ impl<'de> Visitor<'de> for StrictJsonVisitor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::{Duration, TimeZone};
+    use time::{macros::datetime, Duration};
 
     const ORIGIN: &str = "https://history.example.test:443";
     const SELF_USER: &str = "10000000-0000-4000-8000-000000000001";
@@ -1393,12 +1405,34 @@ mod tests {
     }
 
     fn timestamp(index: i64) -> (String, i64) {
-        let instant = Utc.with_ymd_and_hms(2026, 1, 1, 0, 0, 0).single().unwrap()
-            + Duration::milliseconds(index);
-        (
-            instant.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, true),
-            instant.timestamp_millis(),
-        )
+        let instant = datetime!(2026-01-01 00:00 UTC) + Duration::milliseconds(index);
+        let wire = crate::timestamps::format_millis_utc(instant).replace(".000Z", "Z");
+        (wire, unix_millis(instant))
+    }
+
+    #[test]
+    fn history_requires_one_exact_utc_spelling_per_instant() {
+        for suffix in ["Z", ".001Z", ".120Z", ".123001Z", ".000000001Z"] {
+            assert!(parse_canonical_utc("time", &format!("2026-01-01T00:00:00{suffix}")).is_ok());
+        }
+        for suffix in [
+            ".000Z",
+            ".1Z",
+            ".123000Z",
+            ".123456000Z",
+            ".1234567891Z",
+            "+00:00",
+            "z",
+        ] {
+            assert!(parse_canonical_utc("time", &format!("2026-01-01T00:00:00{suffix}")).is_err());
+        }
+        for bad in [
+            "2026-01-01t00:00:00Z",
+            "2026-02-30T00:00:00Z",
+            "2026-06-30T23:59:60Z",
+        ] {
+            assert!(parse_canonical_utc("time", bad).is_err());
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
