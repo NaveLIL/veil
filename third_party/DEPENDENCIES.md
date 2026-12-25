@@ -51,6 +51,13 @@ and preservation of sub-millisecond ordering.
 
 On dependency updates, review each patched parent against its latest release,
 check the full target graph with `cargo tree --target all --locked`, and run
-`cargo audit --deny warnings`. Keep the existing [lru](lru-0.16.4/UPSTREAM.md)
+`cargo audit --deny warnings` followed by `node scripts/audit-vendored-crates.mjs`.
+Cargo Audit skips path dependencies. The second check reads the resolved
+packages from Cargo metadata and queries the same advisory database using
+their upstream registry names and versions. It also fails if an expected
+package is missing. Only the verified source hash of the tested lru backport
+permits its one existing advisory exception in the upstream check.
+
+Keep the existing [lru](lru-0.16.4/UPSTREAM.md)
 and [Wayland](wayland-scanner-0.31.10/UPSTREAM.md) patches under their own
 removal criteria.
