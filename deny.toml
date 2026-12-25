@@ -2,6 +2,9 @@
 ignore = []
 
 [licenses]
+exceptions = [
+    { crate = "sqlcipher-src", allow = ["blessing", "WTFPL"] },
+]
 allow = [
     "AGPL-3.0-or-later",
     "MIT",

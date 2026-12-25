@@ -1,6 +1,7 @@
 // Exercise the consumer APIs used by Expo SDK 53 and React Navigation. The
 // lockfile overrides cross major versions for a few build-time dependencies.
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { mkdtemp, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
