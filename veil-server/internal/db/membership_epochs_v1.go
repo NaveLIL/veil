@@ -359,6 +359,19 @@ func (db *DB) storeMembershipEpochOnceV1(
 		if err := veilmembership.VerifyTransition(predecessor.Epoch, epoch, signatures); err != nil {
 			return nil, false, err
 		}
+		if conversationKind == int16(veilmembership.ConversationKindGroup) {
+			old, next := predecessor.Epoch.SuccessorPolicy, epoch.SuccessorPolicy
+			if len(old.Signers) == 1 && old.Threshold == 1 {
+				if len(next.Signers) != 1 || next.Threshold != 1 {
+					return nil, false, ErrMembershipEpochUnauthorized
+				}
+				previousID := uuid.UUID(old.Signers[0].AccountID).String()
+				nextID := uuid.UUID(next.Signers[0].AccountID).String()
+				if err := moveCircleOwner(ctx, tx, conversationID, requesterID, previousID, nextID); err != nil {
+					return nil, false, err
+				}
+			}
+		}
 	}
 
 	hash, err := epoch.Hash()

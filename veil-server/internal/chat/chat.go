@@ -593,8 +593,8 @@ func (s *Service) CreateCircle(ctx context.Context, name, creatorUserID string, 
 	if name == "" {
 		return "", errors.New("circle name required")
 	}
-	if len(name) > 100 {
-		return "", errors.New("circle name too long")
+	if !(db.CircleProfile{Name: name, Version: 1}).Valid() {
+		return "", errors.New("invalid circle name")
 	}
 	if len(members) < 1 || len(members) > 32 {
 		return "", errors.New("circle requires between 1 and 32 selected members")
@@ -626,61 +626,33 @@ func (s *Service) CreateCircle(ctx context.Context, name, creatorUserID string, 
 }
 
 // AddGroupMember adds a user to a group. Only admins/owners can add.
-func (s *Service) AddGroupMember(ctx context.Context, convID, requesterID, targetUserID string) error {
-	conversationType, err := s.db.GetConversationType(ctx, convID)
-	if err != nil || conversationType != 1 {
-		return errors.New("group conversation not found")
-	}
-	// Check requester is a member with admin or owner role
-	role, err := s.db.GetMemberRole(ctx, convID, requesterID)
-	if err != nil {
-		return ErrNotMember
-	}
-	if role < 1 { // must be admin(1) or owner(2)
+func (s *Service) AddGroupMember(ctx context.Context, convID, requesterID, targetUserID string, key []byte) error {
+	if err := s.db.ChangeCircle(ctx, convID, requesterID, "add", targetUserID, key, db.CircleProfile{}); err != nil {
 		return ErrInsufficientPermissions
 	}
-
-	// Verify target user exists
-	_, err = s.db.FindUserByID(ctx, targetUserID)
-	if err != nil {
-		return fmt.Errorf("target user not found: %w", err)
-	}
-
-	if err := s.db.AddGroupMember(ctx, convID, targetUserID, 0); err != nil {
-		return err
-	}
-	s.notifyConversationAvailable([]string{targetUserID}, convID)
+	s.refreshCircleOwner(ctx, convID, requesterID)
 	return nil
 }
 
-// RemoveGroupMember removes a user from a group.
+// The owner can advance the membership epoch when an administrator changes
+// the roster or a member leaves. Invitees are notified once it is signed.
+func (s *Service) refreshCircleOwner(ctx context.Context, id, requester string) {
+	var owner string
+	if err := s.db.Pool.QueryRow(ctx, "SELECT user_id::text FROM conversation_members WHERE conversation_id=$1::uuid AND role=2", id).Scan(&owner); err == nil && owner != requester {
+		s.notifyConversationAvailable([]string{owner}, id)
+	}
+}
+
+// Removing oneself must not leave the group without a signing owner.
 func (s *Service) RemoveGroupMember(ctx context.Context, convID, requesterID, targetUserID string) error {
-	conversationType, err := s.db.GetConversationType(ctx, convID)
-	if err != nil || conversationType != 1 {
-		return errors.New("group conversation not found")
-	}
-	// Self-leave is always allowed
-	if requesterID == targetUserID {
-		return s.db.RemoveGroupMember(ctx, convID, targetUserID)
-	}
-
-	// Otherwise, check permissions
-	requesterRole, err := s.db.GetMemberRole(ctx, convID, requesterID)
-	if err != nil {
-		return ErrNotMember
-	}
-
-	targetRole, err := s.db.GetMemberRole(ctx, convID, targetUserID)
-	if err != nil {
-		return errors.New("target not a member")
-	}
-
-	// Cannot kick someone with equal or higher role
-	if requesterRole <= targetRole {
+	if err := s.db.ChangeCircle(ctx, convID, requesterID, "remove", targetUserID, nil, db.CircleProfile{}); err != nil {
 		return ErrInsufficientPermissions
 	}
-
-	return s.db.RemoveGroupMember(ctx, convID, targetUserID)
+	s.refreshCircleOwner(ctx, convID, requesterID)
+	if targetUserID != requesterID {
+		s.notifyConversationAvailable([]string{targetUserID}, convID)
+	}
+	return nil
 }
 
 // GetGroupMembers returns detailed member info for a group.

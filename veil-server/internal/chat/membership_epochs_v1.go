@@ -298,6 +298,13 @@ func (h *Handler) StoreMembershipEpochV1(w http.ResponseWriter, r *http.Request)
 		}
 		return
 	}
+	// Initial discovery can arrive before the creator has signed the roster.
+	// Publish again only for a committed new epoch, never on replay.
+	if stored && record.Epoch.ConversationKind == veilmembership.ConversationKindGroup {
+		if members, lookupErr := h.svc.GetConversationMembers(r.Context(), conversationID); lookupErr == nil {
+			h.svc.notifyConversationAvailable(members, conversationID)
+		}
+	}
 	response, err := membershipEpochResponseV1(record)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, errorResp("failed to encode membership epoch"))

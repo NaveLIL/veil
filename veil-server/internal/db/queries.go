@@ -3639,7 +3639,7 @@ func (db *DB) AddReaction(ctx context.Context, messageID, conversationID, userID
 	}
 	defer tx.Rollback(ctx)
 
-	if err := lockAuthorizedReactionAccess(ctx, tx, conversationID, userID); err != nil {
+	if err := lockAuthorizedReactionAccess(ctx, tx, conversationID, userID, reactionPermissions(emoji)); err != nil {
 		return false, err
 	}
 
@@ -3713,7 +3713,7 @@ func (db *DB) RemoveReaction(ctx context.Context, messageID, conversationID, use
 		return false, err
 	}
 	defer tx.Rollback(ctx)
-	if err := lockAuthorizedReactionAccess(ctx, tx, conversationID, userID); err != nil {
+	if err := lockAuthorizedReactionAccess(ctx, tx, conversationID, userID, reactionPermissions(emoji)); err != nil {
 		return false, err
 	}
 	if err := lockActiveReactionMessage(ctx, tx, messageID, conversationID); err != nil {
@@ -3734,10 +3734,20 @@ func (db *DB) RemoveReaction(ctx context.Context, messageID, conversationID, use
 	return tag.RowsAffected() == 1, nil
 }
 
+func reactionPermissions(emoji string) uint64 {
+	required := uint64(PermViewChannel | PermSendMessages)
+	// A shared pin is owned by its authenticated contributor. Other users
+	// cannot mutate this row, even if they also manage the Room.
+	if emoji == "veil.pin.v1" {
+		required |= PermManageMessages | PermReadMessageHistory
+	}
+	return required
+}
+
 // lockAuthorizedReactionAccess linearizes current ACL state against every
 // roster-changing trigger. Access is checked before looking up the message so
 // an unauthorized caller cannot probe message existence.
-func lockAuthorizedReactionAccess(ctx context.Context, tx pgx.Tx, conversationID, userID string) error {
+func lockAuthorizedReactionAccess(ctx context.Context, tx pgx.Tx, conversationID, userID string, required uint64) error {
 	var revision int64
 	if err := tx.QueryRow(ctx,
 		`SELECT mutation_revision
@@ -3756,7 +3766,7 @@ func lockAuthorizedReactionAccess(ctx context.Context, tx pgx.Tx, conversationID
 		tx,
 		conversationID,
 		userID,
-		PermViewChannel|PermSendMessages,
+		required,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrConversationAccessDenied

@@ -18,12 +18,14 @@ import (
 
 	"github.com/NaveLIL/veil/veil-server/internal/authmw"
 	"github.com/NaveLIL/veil/veil-server/internal/db"
+	"github.com/NaveLIL/veil/veil-server/internal/nodeorigin"
 	"github.com/NaveLIL/veil/veil-server/internal/publicerr"
 	"github.com/google/uuid"
 )
 
 // Handler exposes REST endpoints for Spaces/Rooms/roles/Veil Links.
 type Handler struct {
+	publicOrigin   nodeorigin.Canonical
 	svc            *Service
 	mw             *authmw.Middleware
 	restDispatcher *authmw.RESTAuthVersionDispatcher
@@ -37,6 +39,12 @@ type Handler struct {
 // by tests and the all-in-one binary's local mode.
 func NewHandler(svc *Service, mw *authmw.Middleware, rl *authmw.RateLimit) *Handler {
 	return &Handler{svc: svc, mw: mw, rl: rl}
+}
+
+// Use the same validated public authority as signed REST, including when
+// TLS terminates upstream. Never derive it from forwarding headers.
+func (h *Handler) SetPublicOrigin(origin nodeorigin.Canonical) {
+	h.publicOrigin = origin
 }
 
 // SetVeilLinkRateLimits installs quotas that are intentionally independent of
@@ -798,9 +806,8 @@ func inviteDTO(inv db.Invite) inviteJSON {
 	return out
 }
 
-func veilLinkShareURL(r *http.Request, selector, secret string) string {
-	u := url.URL{Scheme: requestScheme(r), Host: r.Host, Path: "/join/v1/" + selector}
-	return u.String() + "#s=" + secret
+func (h *Handler) veilLinkShareURL(r *http.Request, selector, secret string) string {
+	return h.requestOrigin(r) + "/join/v1/" + selector + "#s=" + secret
 }
 
 func requestScheme(r *http.Request) string {
@@ -810,7 +817,11 @@ func requestScheme(r *http.Request) string {
 	return "http"
 }
 
-func requestOrigin(r *http.Request) string {
+func (h *Handler) requestOrigin(r *http.Request) string {
+	if !h.publicOrigin.IsZero() {
+		return h.publicOrigin.String()
+	}
+	// Standalone in-process handlers used in local tests have no gateway.
 	return (&url.URL{Scheme: requestScheme(r), Host: r.Host}).String()
 }
 
@@ -843,7 +854,7 @@ func (h *Handler) CreateInvite(w http.ResponseWriter, r *http.Request) {
 	}
 	out := inviteDTO(inv.Invite)
 	out.Secret = inv.Secret
-	out.ShareURL = veilLinkShareURL(r, inv.PublicSelector, inv.Secret)
+	out.ShareURL = h.veilLinkShareURL(r, inv.PublicSelector, inv.Secret)
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	writeJSON(w, http.StatusCreated, out)
@@ -974,7 +985,7 @@ func (h *Handler) PreviewInvite(w http.ResponseWriter, r *http.Request) {
 		publicerr.Write(w, http.StatusNotFound, errors.New("veil link unavailable"))
 		return
 	}
-	writeJSON(w, http.StatusOK, publicVeilLinkPreview(requestOrigin(r), srv, inv))
+	writeJSON(w, http.StatusOK, publicVeilLinkPreview(h.requestOrigin(r), srv, inv))
 }
 
 //go:embed assets/veil-link-portal.html
@@ -1007,11 +1018,11 @@ func (h *Handler) VeilLinkPortal(w http.ResponseWriter, r *http.Request) {
 	if srv.Description != nil && *srv.Description != "" {
 		description = *srv.Description
 	}
-	markSeed := publicSpaceMarkSeed(requestOrigin(r), srv.ID)
+	markSeed := publicSpaceMarkSeed(h.requestOrigin(r), srv.ID)
 	var output bytes.Buffer
 	if err := veilLinkPortalTemplate.Execute(&output, map[string]string{
 		"MarkSeed": markSeed, "MarkRef": markSeed[:12], "Name": srv.Name,
-		"Origin": requestOrigin(r), "Description": description,
+		"Origin": h.requestOrigin(r), "Description": description,
 		"Expires": inv.ExpiresAt.UTC().Format("02 Jan 2006 · 15:04 UTC"), "Nonce": nonce,
 	}); err != nil {
 		h.writeUnavailableVeilLinkPortal(w, http.StatusInternalServerError)
@@ -1052,7 +1063,7 @@ func (h *Handler) AuthenticatedPreviewInvite(w http.ResponseWriter, r *http.Requ
 		publicerr.Write(w, http.StatusNotFound, errors.New("veil link unavailable"))
 		return
 	}
-	preview := publicVeilLinkPreview(requestOrigin(r), srv, inv)
+	preview := publicVeilLinkPreview(h.requestOrigin(r), srv, inv)
 	preview["already_member"] = alreadyMember
 	preview["space_id"] = srv.ID
 	writeJSON(w, http.StatusOK, preview)

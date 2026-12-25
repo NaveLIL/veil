@@ -169,6 +169,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 
 	// Group endpoints
 	mux.HandleFunc("POST /v1/groups", signed(jsonPolicy, h.CreateGroup))
+	mux.HandleFunc("GET /v1/groups/{groupID}/circle", chatNoStore(signed(bodylessPolicy, h.CircleProfile)))
+	mux.HandleFunc("POST /v1/groups/{groupID}/circle", chatNoStore(signed(jsonPolicy, h.CircleProfile)))
 	mux.HandleFunc("POST /v1/groups/{groupID}/members", signed(jsonPolicy, h.AddGroupMember))
 	mux.HandleFunc("DELETE /v1/groups/{groupID}/members/{userID}", signed(bodylessPolicy, h.RemoveGroupMember))
 	mux.HandleFunc("GET /v1/groups/{groupID}/members", chatNoStore(signed(bodylessPolicy, h.GetGroupMembers)))
@@ -1005,7 +1007,8 @@ func (h *Handler) CreateGroup(w http.ResponseWriter, r *http.Request) {
 }
 
 type AddMemberRequest struct {
-	UserID string `json:"user_id"`
+	UserID      string `json:"user_id"`
+	IdentityKey string `json:"identity_key"`
 }
 
 func (h *Handler) AddGroupMember(w http.ResponseWriter, r *http.Request) {
@@ -1032,7 +1035,12 @@ func (h *Handler) AddGroupMember(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.svc.AddGroupMember(r.Context(), groupID, requesterID, req.UserID); err != nil {
+	key, decodeErr := hex.DecodeString(req.IdentityKey)
+	if decodeErr != nil || len(key) != 32 {
+		writeJSON(w, 400, errorResp("expected Circle identity required"))
+		return
+	}
+	if err := h.svc.AddGroupMember(r.Context(), groupID, requesterID, req.UserID, key); err != nil {
 		status := http.StatusBadRequest
 		if errors.Is(err, ErrNotMember) || errors.Is(err, ErrInsufficientPermissions) {
 			status = http.StatusForbidden
