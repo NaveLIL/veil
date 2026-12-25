@@ -4296,7 +4296,7 @@ impl VeilMobileSession {
 
     fn next_binding_generation(&self) -> Result<u64, VeilError> {
         self.next_binding_generation
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |current| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |current| {
                 current.checked_add(1)
             })
             .map(|previous| previous + 1)
