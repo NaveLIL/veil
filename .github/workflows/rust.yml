@@ -17,6 +17,7 @@ on:
       - "test-vectors/**"
       - ".gitattributes"
       - "Cargo.toml"
+      - "third_party/**"
       - "Cargo.lock"
       - ".github/workflows/rust.yml"
   pull_request:
@@ -35,6 +36,7 @@ on:
       - "test-vectors/**"
       - ".gitattributes"
       - "Cargo.toml"
+      - "third_party/**"
       - "Cargo.lock"
       - ".github/workflows/rust.yml"
 

@@ -40,7 +40,6 @@ zeroize = "1"
 rfd = { version = "=0.17.2", default-features = false, features = ["xdg-portal"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 tempfile = "3"
-chrono = "0.4"
 infer = "0.16"
 
 [dev-dependencies]
