@@ -4,26 +4,45 @@ packages:
 allowBuilds:
   unrs-resolver: true
 
-auditConfig:
-  ignoreGhsas:
-    - GHSA-w3rx-r6r6-pgpr
-    - GHSA-5p2g-fcmc-qvqq
+# Expo SDK 53 still calls the older parser interfaces. Keep these adapters
+# pinned to their callers so a Metro or query-string upgrade requires review.
+patchedDependencies:
+  "metro@0.82.5": patches/metro@0.82.5.patch
+  "query-string@7.1.3": patches/query-string@7.1.3.patch
 
 overrides:
-  "shell-quote@>=1.1.0 <=1.8.4": 1.9.0
+  "shell-quote@>=1.1.0 <1.11.0": 1.12.0
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.2
   "form-data@>=4.0.0 <4.0.6": 4.0.6
-  "@expo/cli>undici": 6.28.0
-  "ws@>=8.0.0 <8.21.0": 8.21.0
-  "ws@>=7.0.0 <7.5.11": 7.5.11
-  "ws@>=6.0.0 <6.2.4": 6.2.4
+  "@expo/cli>undici": 6.29.2
+  "ws@>=8.0.0 <8.23.0": 8.23.4
+  "ws@>=7.0.0 <7.5.14": 7.5.16
+  "ws@>=6.0.0 <6.2.7": 6.2.9
   "postcss@>=8.0.0 <8.5.23": 8.5.23
-  "tar@>=7.0.0 <7.5.21": 7.5.21
-  "js-yaml@<3.15.1": 3.15.1
-  "js-yaml@>=4.0.0 <4.3.1": 4.3.1
+  "tar@<8.0.2": 8.2.0
+  "js-yaml@<3.15.2": 3.15.3
+  "js-yaml@>=4.0.0 <4.3.2": 4.3.3
+  "node-forge@<=1.4.3": 1.4.5
+  "@xmldom/xmldom@>=0.7.0 <0.8.15": 0.8.15
+  "@xmldom/xmldom@>=0.9.0 <0.9.12": 0.9.12
+  "image-size@<=2.0.2": 2.4.0
+  "decode-uri-component@<=0.5.0": 0.5.1
+  "css-what@>=2.0.0 <8.1.0": 8.1.0
+  "domutils@>=3.1.0 <=4.0.2": 4.1.2
+  "semver@>=6.0.0 <6.3.2": 6.3.2
+  "semver@>=7.0.0 <7.8.6": 7.8.6
+  "compression@<1.8.2": 1.8.2
+  "terser@<5.51.3": 5.51.4
+  "source-map-js@>=1.0.0 <1.2.2": 1.3.0
+  "browserslist@<=4.28.6": 4.30.0
+  "baseline-browser-mapping@>=2.0.0 <2.11.0": 2.11.46
+  "parse5@<8.1.1": 8.1.1
+  "glob@>=9.0.0 <13.0.7": 14.0.9
+  "minimatch@>=7.0.0 <=11.0.7": 11.0.22
   "nanoid@<3.3.18": 3.3.18
-  "brace-expansion@<1.1.18": 1.1.18
-  "brace-expansion@>=2.0.0 <2.1.4": 2.1.4
-  "brace-expansion@>=4.0.0 <5.0.9": 5.0.9
+  "brace-expansion@<1.1.21": 1.1.22
+  "brace-expansion@>=2.0.0 <2.1.7": 2.1.8
+  "brace-expansion@>=4.0.0 <5.0.12": 5.1.6
   "@tootallnate/once@<2.0.1": 2.0.1
   "@babel/core@>=7.0.0 <=7.29.0": 7.29.6
   "xcode>uuid": 11.1.1
