@@ -1,5 +1,10 @@
 # Mobile `image-size` audit exception — 2026-08-30
 
+**Closed on 2026-12-25.** Both audit exceptions have been removed. Metro
+now uses `image-size` 2.4.0 through a compatibility patch. The
+[dependency tests](../../veil-mobile/scripts/dependency-compat.test.mjs)
+exercise image decoding in mobile CI. The original decision follows.
+
 ## Decision
 
 Mobile CI temporarily ignores only these two pnpm advisories:
