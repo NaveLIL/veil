@@ -356,8 +356,17 @@ func TestChat_CreateGroupAndAddMember(t *testing.T) {
 		t.Fatalf("create group: missing conversation_id (%v)", body)
 	}
 
-	status, _, addBody := h.Do(owner, http.MethodPost, "/v1/groups/"+groupID+"/members", map[string]string{
-		"user_id": lateMate.ID,
+	membersURL := "/v1/groups/" + groupID + "/members"
+	for _, key := range []string{"", hex.EncodeToString(initialMate.IdentityKey)} {
+		status, _, _ = h.Do(owner, http.MethodPost, membersURL, map[string]string{
+			"user_id": lateMate.ID, "identity_key": key,
+		})
+		if status != http.StatusBadRequest && status != http.StatusForbidden {
+			t.Fatalf("unexpected status for missing or mismatched Circle identity: %d", status)
+		}
+	}
+	status, _, addBody := h.Do(owner, http.MethodPost, membersURL, map[string]string{
+		"user_id": lateMate.ID, "identity_key": hex.EncodeToString(lateMate.IdentityKey),
 	})
 	if status != http.StatusOK {
 		t.Fatalf("add member: status=%d body=%v", status, addBody)
@@ -453,8 +462,9 @@ func TestChat_AddGroupMember_NonMemberCannotAdd(t *testing.T) {
 		t.Fatalf("create group prerequisite: missing conversation_id in status=%d body=%s", createStatus, createRaw)
 	}
 
+	target := h.CreateUser("target")
 	status, _, errBody := h.Do(intruder, http.MethodPost, "/v1/groups/"+groupID+"/members", map[string]string{
-		"user_id": mate.ID,
+		"user_id": target.ID, "identity_key": hex.EncodeToString(target.IdentityKey),
 	})
 	if status == http.StatusOK {
 		t.Fatalf("intruder must not add members; got 200 body=%v", errBody)
