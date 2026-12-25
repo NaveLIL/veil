@@ -30,3 +30,8 @@ ignore-transitive-dependencies = false
 
 [private]
 ignore = true
+
+# sqlcipher-src declares the SQLite blessing and libtomcrypt dedication
+# alongside the MIT wrapper and BSD-3-Clause SQLCipher distribution.
+[sqlcipher-src]
+accepted = ["blessing", "WTFPL"]
