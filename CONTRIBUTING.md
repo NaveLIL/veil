@@ -70,11 +70,18 @@ go -C veil-server test -count=1 -tags=integration -timeout 15m ./internal/integr
 pnpm --dir veil-desktop install --frozen-lockfile
 pnpm --dir veil-desktop test:run
 pnpm --dir veil-desktop build
-pnpm --dir veil-desktop exec playwright install chromium
-pnpm --dir veil-desktop test:visual
 ~~~
 
-При изменении интерфейса сравните снимки вручную, прежде чем обновлять эталоны.
+Перед визуальными тестами на чистой системе Linux установите Chromium
+и системные библиотеки, как в [Desktop UI CI](.github/workflows/desktop-ui.yml).
+
+~~~sh
+pnpm --dir veil-desktop exec playwright install --with-deps chromium
+~~~
+
+На Windows и macOS достаточно `pnpm --dir veil-desktop exec playwright install chromium`.
+Затем выполните `pnpm --dir veil-desktop test:visual`. Сравните снимки
+вручную, прежде чем обновлять эталоны.
 
 ### Android
 

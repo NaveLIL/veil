@@ -20,8 +20,12 @@ sending until clients rotate keys and distribute them to the remaining devices.
 | Data | On the device | On the Veil node |
 | --- | --- | --- |
 | Chat | Plaintext and session state | Ciphertext, recipients, size and delivery times |
-| File | Key, filename and media type | Encrypted chunks and their sizes |
+| File | Content key, filename and media type | Encrypted chunks, wrapped key, size, file ID, uploader, upload times and link to a message |
 | Search | In-memory index | No history queries reach the node |
+
+The node can link an [upload](veil-server/migrations/007_uploads.sql) to a
+sender and conversation through the [attachment record](veil-server/migrations/010_message_attachments.sql).
+The [wrapping key](veil-client/src/attachments.rs) travels inside the end-to-end encrypted message.
 
 The operator can see network addresses and who communicates with whom.
 Recipients can keep what they read. Removing someone protects future messages.
