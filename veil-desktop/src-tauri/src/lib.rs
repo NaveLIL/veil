@@ -6199,7 +6199,7 @@ fn connect_to_server(
     require_unlocked(&state)?;
     let previous_generation = state
         .rest_binding_generation
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |value| {
+        .try_update(Ordering::AcqRel, Ordering::Acquire, |value| {
             value.checked_add(1)
         })
         .map_err(|_| "REST binding generation exhausted".to_string())?;
