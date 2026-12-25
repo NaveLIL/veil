@@ -196,10 +196,16 @@ pub fn validate_mnemonic(mnemonic: &str) -> bool {
     mnemonic.parse::<Mnemonic>().is_ok()
 }
 
+pub(crate) fn random_x25519_secret() -> X25519StaticSecret {
+    let mut seed = zeroize::Zeroizing::new([0u8; 32]);
+    rand::RngCore::fill_bytes(&mut OsRng, &mut *seed);
+    X25519StaticSecret::from(*seed)
+}
+
 /// Generate a random X25519 ephemeral keypair.
 /// Used in X3DH and ratchet DH steps.
 pub fn generate_x25519_keypair() -> (X25519StaticSecret, X25519PublicKey) {
-    let secret = X25519StaticSecret::random_from_rng(OsRng);
+    let secret = random_x25519_secret();
     let public = X25519PublicKey::from(&secret);
     (secret, public)
 }

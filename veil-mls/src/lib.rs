@@ -514,6 +514,7 @@ impl<S: MlsKeyStore> MlsClient<S> {
         let group = Self::load_group_from(&self.provider, group_id)?;
         group
             .export_secret(self.provider.crypto(), EXPORTER_LABEL, context, length)
+            .map(|secret| secret.as_slice().to_vec())
             .map_err(|e| MlsError::Protocol(format!("export: {e:?}")))
     }
 

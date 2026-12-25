@@ -45,7 +45,7 @@ jobs:
         run: cargo test --manifest-path third_party/lru-0.16.4/Cargo.toml
 
       - name: Run cargo audit
-      # RUSTSEC-2026-0253 is suppressed only because its
+        # RUSTSEC-2026-0253 is suppressed only because its
         # registry source is replaced by the exact tested upstream patch; see
         # third_party/lru-0.16.4/UPSTREAM.md.
         run: >-
