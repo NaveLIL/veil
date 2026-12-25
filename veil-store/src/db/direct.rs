@@ -3,161 +3,6 @@
 use super::*;
 use rusqlite::params;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    const O: &str = "https://chat.example:443";
-    const C: &str = "2cd0f210-51f4-4b0e-a928-2918d3000000";
-    const P: &str = "3cd0f210-51f4-4b0e-a928-2918d3000000";
-    const ME: &str = "4cd0f210-51f4-4b0e-a928-2918d3000000";
-    const M: &str = "5cd0f210-51f4-4b0e-a928-2918d3000000";
-    const K: [u8; 32] = [14; 32];
-    fn seed() -> VeilDb {
-        let db = VeilDb::open_memory(&[12; 32]).unwrap();
-        db.conn.execute("INSERT INTO conversations(id,server_origin,conv_type,peer_user_id,peer_identity_key) VALUES(?1,?2,0,?3,?4)",params![C,O,P,K]).unwrap();
-        db.insert_message(
-            M,
-            C,
-            &K,
-            "Пример https://example.test/",
-            false,
-            Some(1),
-            None,
-        )
-        .unwrap();
-        db
-    }
-    #[test]
-    fn privacy_is_origin_scoped_and_cancels_only_unsent_reads() {
-        let db = seed();
-        db.require_direct_outgoing_allowed(C).unwrap();
-        db.queue_delivery(M).unwrap();
-        let delivery = db.pending_receipts(O).unwrap();
-        assert_eq!(delivery.len(), 1);
-        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
-        assert_ne!(db.pending_receipts(O).unwrap(), delivery);
-        db.save_desktop_privacy(O, false, true).unwrap();
-        assert_eq!(
-            db.desktop_privacy("https://other.test:443").unwrap(),
-            (true, false)
-        );
-        assert_eq!(db.desktop_privacy(O).unwrap(), (false, true));
-        assert!(db.require_direct_outgoing_allowed(C).is_err());
-        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
-        assert_eq!(db.pending_receipts(O).unwrap(), delivery);
-        db.save_desktop_privacy(O, true, false).unwrap();
-        db.require_direct_outgoing_allowed(C).unwrap();
-        assert_eq!(db.pending_receipts(O).unwrap(), delivery);
-    }
-
-    #[test]
-    fn preferences_require_exact_origin_peer_and_key_and_do_not_lift_blocks() {
-        let db = seed();
-        assert!(db
-            .set_direct_preference("https://wrong.test:443", C, P, &K, "muted")
-            .is_err());
-        assert!(db
-            .set_direct_preference(O, C, P, &[16; 32], "block")
-            .is_err());
-        assert!(db.set_direct_preference(O, C, ME, &K, "block").is_err());
-        assert!(db.set_direct_preference(O, C, P, &K, "bad").is_err());
-        db.queue_delivery(M).unwrap();
-        db.set_direct_preference(O, C, P, &K, "block").unwrap();
-        db.set_direct_preference(O, C, P, &K, "pin").unwrap();
-        db.set_direct_preference(O, C, P, &K, "all").unwrap();
-        assert_eq!(db.direct_alert(O, C, None).unwrap(), None);
-        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
-        assert!(db.pending_receipts(O).unwrap().is_empty());
-        assert!(db.require_direct_outgoing_allowed(C).is_err());
-        db.conn
-            .execute(
-                "UPDATE conversations SET peer_identity_key=?1",
-                [[17u8; 32]],
-            )
-            .unwrap();
-        assert!(!db.direct_blocked(C).unwrap());
-        assert!(!db.direct_preferences(O, C).unwrap().pinned);
-        db.conn
-            .execute(
-                "UPDATE conversations SET conv_type=1,peer_identity_key=?1",
-                [K],
-            )
-            .unwrap();
-        assert!(!db.direct_blocked(C).unwrap());
-        assert!(db.direct_preferences(O, C).is_err());
-        assert!(db.direct_library(O, C, ME, "files", "", None).is_err());
-    }
-    #[test]
-    fn only_current_participants_can_pin_and_control_rows_never_surface() {
-        let db = seed();
-        let library = |tab| db.direct_library(O, C, ME, tab, "", None).unwrap().ids;
-        db.add_reaction(M, C, "veil.direct.pin.v1", "stranger")
-            .unwrap();
-        assert!(library("pins").is_empty());
-        assert!(db.direct_marks(O, C, ME).unwrap().is_empty());
-        db.add_reaction(M, P, "veil.direct.pin.v1", "peer").unwrap();
-        db.save_direct_message(O, C, M, true).unwrap();
-        assert_eq!(
-            db.direct_marks(O, C, ME).unwrap(),
-            vec![(M.to_owned(), true, false, true)]
-        );
-        assert_eq!(library("links"), vec![M]);
-        assert!(db
-            .save_direct_message("https://wrong.test:443", C, M, true)
-            .is_err());
-        db.discard_blocked_direct(ME, C, &K, Some(9)).unwrap();
-        assert!(db.is_receipt(ME).unwrap());
-        assert!(!db.direct_message_visible(C, ME).unwrap());
-        assert!(db.save_direct_message(O, C, ME, true).is_err());
-        assert_eq!(library("search"), vec![M]);
-        db.conn
-            .execute("UPDATE messages SET expires_at='2001-01-01 00:00:00'", [])
-            .unwrap();
-        for tab in ["search", "links", "saved", "pins"] {
-            assert!(library(tab).is_empty());
-        }
-        assert!(db.direct_marks(O, C, ME).unwrap().is_empty());
-        db.conn.execute("DELETE FROM messages", []).unwrap();
-        assert_eq!(
-            db.conn
-                .query_row("SELECT count(*) FROM direct_saved_v1", [], |r| r
-                    .get::<_, i64>(0))
-                .unwrap(),
-            0
-        );
-    }
-    #[test]
-    fn sparse_search_and_full_pages_continue_without_repeats() {
-        let db = seed();
-        for i in 1..=135 {
-            db.insert_message(
-                &format!("2cd0f210-51f4-4b0e-a928-{i:012}"),
-                C,
-                &K,
-                "later",
-                false,
-                Some(i),
-                None,
-            )
-            .unwrap();
-        }
-        let page = |q: &str, b| db.direct_library(O, C, ME, "search", q, b).unwrap();
-        let first = page("ПРИМЕР", None);
-        assert!(first.ids.is_empty() && first.next.is_some());
-        assert_eq!(page("пример", first.next).ids, vec![M]);
-        let all = page("", None);
-        assert_eq!(all.ids.len(), 24);
-        assert!(page("", all.next)
-            .ids
-            .iter()
-            .all(|id| !all.ids.contains(id)));
-        assert!(db
-            .direct_library(O, C, ME, "search", &"x".repeat(513), None)
-            .is_err());
-        assert!(db.direct_library(O, C, ME, "unknown", "", None).is_err());
-    }
-}
-
 fn error(e: rusqlite::Error) -> String {
     format!("Direct storage: {e}")
 }
@@ -498,5 +343,160 @@ impl VeilDb {
             }
         }
         Ok(page)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const O: &str = "https://chat.example:443";
+    const C: &str = "2cd0f210-51f4-4b0e-a928-2918d3000000";
+    const P: &str = "3cd0f210-51f4-4b0e-a928-2918d3000000";
+    const ME: &str = "4cd0f210-51f4-4b0e-a928-2918d3000000";
+    const M: &str = "5cd0f210-51f4-4b0e-a928-2918d3000000";
+    const K: [u8; 32] = [14; 32];
+    fn seed() -> VeilDb {
+        let db = VeilDb::open_memory(&[12; 32]).unwrap();
+        db.conn.execute("INSERT INTO conversations(id,server_origin,conv_type,peer_user_id,peer_identity_key) VALUES(?1,?2,0,?3,?4)",params![C,O,P,K]).unwrap();
+        db.insert_message(
+            M,
+            C,
+            &K,
+            "Пример https://example.test/",
+            false,
+            Some(1),
+            None,
+        )
+        .unwrap();
+        db
+    }
+    #[test]
+    fn privacy_is_origin_scoped_and_cancels_only_unsent_reads() {
+        let db = seed();
+        db.require_direct_outgoing_allowed(C).unwrap();
+        db.queue_delivery(M).unwrap();
+        let delivery = db.pending_receipts(O).unwrap();
+        assert_eq!(delivery.len(), 1);
+        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
+        assert_ne!(db.pending_receipts(O).unwrap(), delivery);
+        db.save_desktop_privacy(O, false, true).unwrap();
+        assert_eq!(
+            db.desktop_privacy("https://other.test:443").unwrap(),
+            (true, false)
+        );
+        assert_eq!(db.desktop_privacy(O).unwrap(), (false, true));
+        assert!(db.require_direct_outgoing_allowed(C).is_err());
+        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
+        assert_eq!(db.pending_receipts(O).unwrap(), delivery);
+        db.save_desktop_privacy(O, true, false).unwrap();
+        db.require_direct_outgoing_allowed(C).unwrap();
+        assert_eq!(db.pending_receipts(O).unwrap(), delivery);
+    }
+
+    #[test]
+    fn preferences_require_exact_origin_peer_and_key_and_do_not_lift_blocks() {
+        let db = seed();
+        assert!(db
+            .set_direct_preference("https://wrong.test:443", C, P, &K, "muted")
+            .is_err());
+        assert!(db
+            .set_direct_preference(O, C, P, &[16; 32], "block")
+            .is_err());
+        assert!(db.set_direct_preference(O, C, ME, &K, "block").is_err());
+        assert!(db.set_direct_preference(O, C, P, &K, "bad").is_err());
+        db.queue_delivery(M).unwrap();
+        db.set_direct_preference(O, C, P, &K, "block").unwrap();
+        db.set_direct_preference(O, C, P, &K, "pin").unwrap();
+        db.set_direct_preference(O, C, P, &K, "all").unwrap();
+        assert_eq!(db.direct_alert(O, C, None).unwrap(), None);
+        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
+        assert!(db.pending_receipts(O).unwrap().is_empty());
+        assert!(db.require_direct_outgoing_allowed(C).is_err());
+        db.conn
+            .execute(
+                "UPDATE conversations SET peer_identity_key=?1",
+                [[17u8; 32]],
+            )
+            .unwrap();
+        assert!(!db.direct_blocked(C).unwrap());
+        assert!(!db.direct_preferences(O, C).unwrap().pinned);
+        db.conn
+            .execute(
+                "UPDATE conversations SET conv_type=1,peer_identity_key=?1",
+                [K],
+            )
+            .unwrap();
+        assert!(!db.direct_blocked(C).unwrap());
+        assert!(db.direct_preferences(O, C).is_err());
+        assert!(db.direct_library(O, C, ME, "files", "", None).is_err());
+    }
+    #[test]
+    fn only_current_participants_can_pin_and_control_rows_never_surface() {
+        let db = seed();
+        let library = |tab| db.direct_library(O, C, ME, tab, "", None).unwrap().ids;
+        db.add_reaction(M, C, "veil.direct.pin.v1", "stranger")
+            .unwrap();
+        assert!(library("pins").is_empty());
+        assert!(db.direct_marks(O, C, ME).unwrap().is_empty());
+        db.add_reaction(M, P, "veil.direct.pin.v1", "peer").unwrap();
+        db.save_direct_message(O, C, M, true).unwrap();
+        assert_eq!(
+            db.direct_marks(O, C, ME).unwrap(),
+            vec![(M.to_owned(), true, false, true)]
+        );
+        assert_eq!(library("links"), vec![M]);
+        assert!(db
+            .save_direct_message("https://wrong.test:443", C, M, true)
+            .is_err());
+        db.discard_blocked_direct(ME, C, &K, Some(9)).unwrap();
+        assert!(db.is_receipt(ME).unwrap());
+        assert!(!db.direct_message_visible(C, ME).unwrap());
+        assert!(db.save_direct_message(O, C, ME, true).is_err());
+        assert_eq!(library("search"), vec![M]);
+        db.conn
+            .execute("UPDATE messages SET expires_at='2001-01-01 00:00:00'", [])
+            .unwrap();
+        for tab in ["search", "links", "saved", "pins"] {
+            assert!(library(tab).is_empty());
+        }
+        assert!(db.direct_marks(O, C, ME).unwrap().is_empty());
+        db.conn.execute("DELETE FROM messages", []).unwrap();
+        assert_eq!(
+            db.conn
+                .query_row("SELECT count(*) FROM direct_saved_v1", [], |r| r
+                    .get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+    }
+    #[test]
+    fn sparse_search_and_full_pages_continue_without_repeats() {
+        let db = seed();
+        for i in 1..=135 {
+            db.insert_message(
+                &format!("2cd0f210-51f4-4b0e-a928-{i:012}"),
+                C,
+                &K,
+                "later",
+                false,
+                Some(i),
+                None,
+            )
+            .unwrap();
+        }
+        let page = |q: &str, b| db.direct_library(O, C, ME, "search", q, b).unwrap();
+        let first = page("ПРИМЕР", None);
+        assert!(first.ids.is_empty() && first.next.is_some());
+        assert_eq!(page("пример", first.next).ids, vec![M]);
+        let all = page("", None);
+        assert_eq!(all.ids.len(), 24);
+        assert!(page("", all.next)
+            .ids
+            .iter()
+            .all(|id| !all.ids.contains(id)));
+        assert!(db
+            .direct_library(O, C, ME, "search", &"x".repeat(513), None)
+            .is_err());
+        assert!(db.direct_library(O, C, ME, "unknown", "", None).is_err());
     }
 }
