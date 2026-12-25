@@ -1,5 +1,5 @@
+use crate::keys::random_x25519_secret;
 use ed25519_dalek::Signer;
-use rand::rngs::OsRng;
 use x25519_dalek::{PublicKey as X25519PublicKey, StaticSecret as X25519StaticSecret};
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
@@ -85,7 +85,7 @@ impl Drop for OneTimePreKey {
 impl SignedPreKey {
     /// Generate a new signed prekey, signed with the identity's Ed25519 key.
     pub fn generate(identity: &IdentityKeyPair, id: u32) -> Self {
-        let secret = X25519StaticSecret::random_from_rng(OsRng);
+        let secret = random_x25519_secret();
         let public = X25519PublicKey::from(&secret);
 
         let signature_message = signed_prekey_signature_message(public.as_bytes());
@@ -103,7 +103,7 @@ impl SignedPreKey {
 impl OneTimePreKey {
     /// Generate a new one-time prekey.
     pub fn generate(id: u32) -> Self {
-        let secret = X25519StaticSecret::random_from_rng(OsRng);
+        let secret = random_x25519_secret();
         let public = X25519PublicKey::from(&secret);
         Self { secret, public, id }
     }
@@ -128,7 +128,7 @@ pub fn initiate(
 ) -> Result<X3DHResult, String> {
     verify_peer_bundle_signature(peer_bundle)?;
 
-    let ek_secret = X25519StaticSecret::random_from_rng(OsRng);
+    let ek_secret = random_x25519_secret();
     initiate_with_ephemeral_secret(identity, peer_bundle, ek_secret)
 }
 

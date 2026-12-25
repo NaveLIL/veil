@@ -11,11 +11,11 @@ description = "OpenMLS (RFC 9420) wrapper for Veil — Phase 6 group E2EE."
 
 [dependencies]
 # OpenMLS — single cipher suite: MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519.
-openmls = { version = "0.9", default-features = false }
-openmls_rust_crypto = "0.6"
-openmls_traits = "0.6"
-openmls_basic_credential = "0.6"
-openmls_memory_storage = "0.6"
+openmls = { version = "0.10", default-features = false }
+openmls_rust_crypto = "0.7"
+openmls_traits = "0.7"
+openmls_basic_credential = "0.7"
+openmls_memory_storage = "0.7"
 
 # Encoded payloads on the wire are TLS-serialized opaque blobs. Text encoding
 # belongs to the transport boundary, not the cryptographic crate.

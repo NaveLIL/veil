@@ -44,4 +44,4 @@ chrono = "0.4"
 infer = "0.16"
 
 [dev-dependencies]
-ed25519-dalek = "2"
+ed25519-dalek = "3"

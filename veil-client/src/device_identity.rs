@@ -112,14 +112,17 @@ impl DeviceIdentityV1 {
         if device_id == [0u8; 16] {
             return Err("refusing to bind an all-zero device id".to_string());
         }
-        let generated_x25519 = X25519StaticSecret::random_from_rng(OsRng);
-        let mut x25519_bytes = generated_x25519.to_bytes();
-        drop(generated_x25519);
-        canonicalize_x25519_secret(&mut x25519_bytes);
-        let x25519_secret = X25519StaticSecret::from(x25519_bytes);
-        x25519_bytes.zeroize();
+        let mut seed = zeroize::Zeroizing::new([0u8; 32]);
+        rand::RngCore::try_fill_bytes(&mut OsRng, &mut *seed)
+            .map_err(|_| "device entropy unavailable")?;
+        canonicalize_x25519_secret(&mut seed);
+        let x25519_secret = X25519StaticSecret::from(*seed);
+        seed.zeroize();
         let x25519_public = X25519PublicKey::from(&x25519_secret);
-        let ed25519_signing = SigningKey::generate(&mut OsRng);
+        rand::RngCore::try_fill_bytes(&mut OsRng, &mut *seed)
+            .map_err(|_| "device entropy unavailable")?;
+        let ed25519_signing = SigningKey::from_bytes(&seed);
+        seed.zeroize();
         let device_identity_key = *x25519_public.as_bytes();
         let device_signing_key = ed25519_signing.verifying_key().to_bytes();
         let account_identity_key = account.x25519_public_bytes();
