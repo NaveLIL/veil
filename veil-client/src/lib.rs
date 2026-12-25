@@ -14,6 +14,7 @@ pub mod attachments;
 pub mod auth_contract;
 pub mod connection;
 mod device_identity;
+pub use device_identity::DeviceBindingPublicV1;
 #[cfg(feature = "test-utils")]
 pub use device_identity::DeviceIdentityV1;
 pub mod direct;

@@ -1,0 +1,274 @@
+.veil-guard {
+  --ink: var(--veil-text-strong);
+  --soft: color-mix(in srgb, var(--ink) 72%, transparent);
+  --line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --wash: color-mix(in srgb, var(--veil-accent) 11%, transparent);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 0 2px 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  container-type: inline-size;
+}
+.veil-guard :is(button, select, input),
+.veil-qr button,
+.veil-trust-mark {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+.veil-guard :is(input, select, button:not(.guard-row)),
+.veil-qr button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--line, currentColor);
+  border-radius: 10px;
+  background: var(--wash, transparent);
+  max-width: 100%;
+}
+.veil-guard :is(input, select) {
+  background: var(--veil-bg-base, #1b1b26);
+  color: var(--veil-text-strong, #fff);
+  min-width: 0;
+}
+.veil-guard input {
+  cursor: text;
+}
+.veil-guard :is(button, select):disabled {
+  opacity: 0.63;
+  cursor: default;
+}
+.veil-guard button:not(:disabled):hover,
+.veil-qr button:hover {
+  background: var(--wash, #8272fa26);
+}
+.veil-guard :is(button, select, input):focus-visible,
+.veil-qr button:focus-visible,
+.veil-trust-mark:focus-visible {
+  outline: 2px solid var(--veil-accent);
+  outline-offset: 2px;
+}
+.veil-guard .guard-head,
+.veil-guard .guard-row,
+.guard-pin,
+.guard-words {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.veil-guard .guard-head {
+  justify-content: space-between;
+  margin: 22px 0 8px;
+}
+.veil-guard .guard-head:first-child {
+  margin-top: 0;
+}
+.guard-head strong {
+  font-weight: 650;
+  font-size: 15px;
+}
+.veil-guard .guard-row {
+  text-align: start;
+  padding: 12px 8px;
+  border-radius: 12px;
+  transition: background 0.18s;
+}
+.guard-row > svg {
+  color: var(--soft);
+  flex-shrink: 0;
+  transition: transform 0.24s ease;
+}
+.guard-row[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.guard-row > span:not(.guard-glyph),
+.guard-pin input,
+.guard-words label {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.veil-guard small,
+.guard-log {
+  display: block;
+  color: var(--soft);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.guard-words input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+}
+.guard-pin {
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+.guard-glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--veil-accent);
+  background: var(--wash);
+  border-radius: 12px;
+}
+.guard-glyph.live::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--veil-success);
+}
+.guard-switch {
+  display: block;
+  width: 34px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: var(--line);
+  transition: background 0.2s;
+}
+.guard-switch::after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  margin: 3px;
+  transition: transform 0.22s cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+.guard-row[aria-checked="true"] .guard-switch {
+  background: var(--veil-accent);
+}
+.guard-row[aria-checked="true"] .guard-switch::after {
+  transform: translateX(14px);
+  background: #13141b;
+}
+.guard-detail,
+.guard-log,
+.veil-qr {
+  animation: guard-reveal 0.21s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.guard-detail {
+  padding: 5px 12px 12px 28px;
+  word-break: break-word;
+}
+.guard-detail code {
+  display: block;
+  margin: 3px 0 6px;
+  overflow-wrap: anywhere;
+}
+.veil-guard button.guard-danger {
+  color: var(--veil-danger);
+  background: transparent;
+}
+.guard-log {
+  padding: 6px 0 4px 16px;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+}
+.guard-log li {
+  border-left: 1px solid var(--line);
+  padding: 0 0 14px 15px;
+  position: relative;
+}
+.guard-log li::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--veil-accent);
+}
+.guard-log li:last-child {
+  border-color: transparent;
+}
+.guard-log b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.veil-guard p[role="status"] {
+  color: var(--soft);
+  padding: 4px 0;
+}
+.veil-trust-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 3px;
+  color: var(--veil-text-strong);
+}
+.veil-trust-mark[data-state="identity_changed"] {
+  color: var(--veil-danger);
+  font-weight: 650;
+}
+.veil-trust-mark[data-state="verified_on_this_device"] {
+  color: var(--veil-success);
+}
+.veil-qr {
+  padding: 8px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+.veil-qr svg {
+  margin: 0 auto;
+  display: block;
+  max-width: 100%;
+  width: 200px;
+  height: auto;
+}
+.veil-qr p,
+.veil-qr div {
+  width: 100%;
+  margin: 0;
+  white-space: normal;
+}
+@keyframes guard-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@container (max-width:390px) {
+  .veil-guard .guard-row {
+    gap: 8px;
+    padding: 10px 3px;
+    flex-wrap: wrap;
+  }
+  .veil-guard .guard-detail {
+    padding-left: 5px;
+  }
+  .guard-pin input {
+    flex-basis: 110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veil-guard *,
+  .veil-guard *::after,
+  .veil-qr {
+    animation: none !important;
+    transition: none !important;
+  }
+}

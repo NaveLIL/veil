@@ -1,7 +1,7 @@
 {
   "name": "veil-desktop",
   "private": true,
-  "version": "0.2.7",
+  "version": "0.2.8",
   "author": "NaveLIL",
   "license": "AGPL-3.0-or-later",
   "homepage": "https://veil.erez.pro",
@@ -31,8 +31,10 @@
     "@tauri-apps/plugin-os": "^2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "jsqr": "1.4.0",
     "lucide-solid": "^1.24.0",
     "solid-js": "^1.9",
+    "uqr": "0.1.2",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3"
   },

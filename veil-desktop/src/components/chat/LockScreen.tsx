@@ -1,4 +1,5 @@
 import { Component, createSignal, For, onCleanup, onMount } from "solid-js";
+import { invoke } from "@tauri-apps/api/core";
 import { appStore } from "@/stores/app";
 import { appearanceStore } from "@/stores/appearance";
 import { VeilMark } from "@/components/brand/VeilMark";
@@ -80,20 +81,26 @@ export const LockScreen: Component = () => {
     timers.clear();
   });
 
-  const handleSubmit = async (currentPin: string) => {
-    if (submitting || currentPin.length < MIN_PIN) return;
+  const [hello, setHello] = createSignal(false);
+  onMount(() => {
+    void invoke<{ hello: boolean }>("desktop_guard_status")
+      .then((value) => setHello(!!value?.hello))
+      .catch(() => setHello(false));
+  });
+  const handleSubmit = async (currentPin: string, useHello = false) => {
+    if (submitting || (!useHello && currentPin.length < MIN_PIN)) return;
     submitting = true;
     setLoading(true);
 
     try {
-      const ok = await appStore.verifyPin(currentPin);
+      const ok = useHello ? await appStore.verifyPin("", true) : await appStore.verifyPin(currentPin);
       if (ok) {
         setSuccess(true);
         // Show green dots briefly, then go straight to chat
         later(() => appStore.setScreen("chat"), 600);
       } else {
         setError(true);
-        setErrorMsg("Incorrect PIN");
+        setErrorMsg(useHello ? "Windows Hello was not confirmed" : "Incorrect PIN");
         setShake(true);
         later(() => setShake(false), 600);
         later(() => {
@@ -493,6 +500,12 @@ export const LockScreen: Component = () => {
           </button>
         </div>
 
+        {hello() && pin().length === 0 && !inputDisabled() && (
+          <button type="button" class="veil-trust-mark" style={{ "margin-top": "12px" }}
+            onClick={() => void handleSubmit("", true)}>
+            Unlock with Windows Hello
+          </button>
+        )}
         {pin().length >= MIN_PIN && pin().length < MAX_PIN && !inputDisabled() && (
           <button
             type="button"

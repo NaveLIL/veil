@@ -1,10 +1,10 @@
 import { Component, createSignal, Show, For, onMount, onCleanup } from "solid-js";
 import { invoke } from "@tauri-apps/api/core";
 import { appStore, friendlyNodeAccessError, StaleUiSessionError } from "@/stores/app";
-import { AlertTriangle, ArrowRightLeft, Check, Copy, Eye, EyeOff, KeyRound, LogIn, ShieldCheck, TicketCheck, X } from "lucide-solid";
+import { AlertTriangle, ArrowRightLeft, Eye, EyeOff, KeyRound, LogIn, ShieldCheck, TicketCheck, X } from "lucide-solid";
 import { VeilMark } from "@/components/brand/VeilMark";
 import { Z } from "@/lib/zIndex";
-import { confirmDecision, promptDecision } from "@/lib/decisionDialog";
+import { promptDecision } from "@/lib/decisionDialog";
 
 /* ═══════════════════════════════════════════════════════
    ONBOARDING — Hebrew rain + bottom island + transitions
@@ -50,7 +50,6 @@ export const OnboardingScreen: Component = () => {
   const [rainDrops, setRainDrops] = createSignal<RainDrop[]>([]);
   const [leaving, setLeaving] = createSignal(false);
   const [entering, setEntering] = createSignal(false);
-  const [phraseCopied, setPhraseCopied] = createSignal(false);
   const [accessPassLoading, setAccessPassLoading] = createSignal(false);
 
   const words = () => mnemonic().split(" ").filter(Boolean);
@@ -89,7 +88,6 @@ export const OnboardingScreen: Component = () => {
   });
 
   let taglineTimer: ReturnType<typeof setInterval>;
-  let copiedTimer: ReturnType<typeof setTimeout> | undefined;
   onMount(() => {
     taglineTimer = setInterval(() => {
       setTaglineFade(false);
@@ -101,7 +99,6 @@ export const OnboardingScreen: Component = () => {
   });
   onCleanup(() => {
     clearInterval(taglineTimer);
-    if (copiedTimer) clearTimeout(copiedTimer);
   });
 
   const tagline = () => TAGLINES[taglineIdx()];
@@ -241,26 +238,6 @@ export const OnboardingScreen: Component = () => {
       setError(friendlyNodeAccessError(e));
     } finally {
       setAccessPassLoading(false);
-    }
-  };
-
-  const copyRecoveryPhrase = async () => {
-    if (!mnemonic().trim() || loading()) return;
-    const approved = await confirmDecision({
-      title: "Copy recovery phrase?",
-      message: "Windows Clipboard History, cloud sync, screen recorders, and other applications may retain clipboard contents after Veil closes. Copy only to paste immediately into a trusted password manager. Veil cannot guarantee deletion from clipboard history.",
-      confirmLabel: "Copy phrase",
-      cancelLabel: "Keep it off clipboard",
-      danger: true,
-    });
-    if (!approved) return;
-    try {
-      await navigator.clipboard.writeText(mnemonic());
-      setPhraseCopied(true);
-      if (copiedTimer) clearTimeout(copiedTimer);
-      copiedTimer = setTimeout(() => setPhraseCopied(false), 3_000);
-    } catch {
-      setError("Windows denied clipboard access. Write the phrase down or save it directly in your password manager.");
     }
   };
 
@@ -704,13 +681,8 @@ export const OnboardingScreen: Component = () => {
               </div>
               <div class="onboarding-vault-rule" />
               <div style={{ "font-size": "11px", color: "color-mix(in srgb, var(--veil-warning) 72%, transparent)", "line-height": "1.55" }}>
-                Clipboard use is guarded because Windows history and cloud sync may retain secrets.
+                Keep these words off the clipboard. Windows history and cloud sync can retain copies.
               </div>
-              <button class="onboarding-copy-phrase" onClick={() => void copyRecoveryPhrase()} disabled={loading()}>
-                {phraseCopied() ? <Check size={14} /> : <Copy size={14} />}
-                {phraseCopied() ? "Copied — paste it now" : "Copy with warning"}
-              </button>
-              <span class="sr-only" aria-live="polite">{phraseCopied() ? "Recovery phrase copied" : ""}</span>
             </aside>
           </div>
           <div class="onboarding-vault-actions">

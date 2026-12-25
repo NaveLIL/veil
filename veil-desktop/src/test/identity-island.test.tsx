@@ -805,14 +805,9 @@ describe("Identity Island", () => {
   });
 
   it("announces clipboard feedback and clears the previous feedback timer", async () => {
-    const clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
-    const writeText = vi.fn().mockResolvedValue(undefined);
+    const invoke = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
     const clearTimeout = vi.spyOn(window, "clearTimeout");
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { writeText },
-    });
-
     try {
       const { unmount } = render(() => (
         <IdentityIslandContent profile={completeProfile} canMessage={false} onMessage={vi.fn()} />
@@ -825,18 +820,16 @@ describe("Identity Island", () => {
 
       clearTimeout.mockClear();
       fireEvent.click(screen.getByRole("button", { name: "Copy identity key" }));
-      await Promise.resolve();
-      expect(screen.getByText("Identity key copied.")).toBeInTheDocument();
       expect(clearTimeout).toHaveBeenCalledTimes(1);
+      expect(await screen.findByText("Identity key copied.")).toBeInTheDocument();
 
       clearTimeout.mockClear();
       unmount();
       expect(clearTimeout).toHaveBeenCalledTimes(1);
-      expect(writeText).toHaveBeenNthCalledWith(1, USER_ID);
-      expect(writeText).toHaveBeenNthCalledWith(2, IDENTITY_KEY);
+      expect(invoke).toHaveBeenNthCalledWith(1, "copy_ephemeral", { text: USER_ID }, undefined);
+      expect(invoke).toHaveBeenNthCalledWith(2, "copy_ephemeral", { text: IDENTITY_KEY }, undefined);
     } finally {
-      if (clipboardDescriptor) Object.defineProperty(navigator, "clipboard", clipboardDescriptor);
-      else Reflect.deleteProperty(navigator, "clipboard");
+      vi.unstubAllGlobals();
     }
   });
 

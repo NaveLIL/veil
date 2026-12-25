@@ -6953,7 +6953,7 @@ dependencies = [
 
 [[package]]
 name = "veil-desktop"
-version = "0.2.7"
+version = "0.2.8"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -6981,6 +6981,8 @@ dependencies = [
  "veil-search",
  "veil-store",
  "veil-uploads",
+ "windows",
+ "windows-future",
  "zeroize",
 ]
 

@@ -1,6 +1,6 @@
 [package]
 name = "veil-desktop"
-version = "0.2.7"
+version = "0.2.8"
 edition = "2021"
 authors.workspace = true
 license.workspace = true
@@ -41,6 +41,10 @@ rfd = { version = "=0.17.2", default-features = false, features = ["xdg-portal"]
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 tempfile = "3"
 infer = "0.16"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = ["Foundation", "Security_Credentials_UI", "Win32_System_WinRT", "Win32_System_RemoteDesktop", "Win32_UI_Shell", "Win32_System_DataExchange"] }
+windows-future = "0.3.2"
 
 [dev-dependencies]
 ed25519-dalek = "3"

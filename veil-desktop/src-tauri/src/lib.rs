@@ -131,6 +131,8 @@ mod circle;
 mod desktop_messages;
 mod direct;
 mod media;
+mod security_center;
+mod windows_guard;
 use attachment_transfer::{AttachmentSession, AttachmentTransfer};
 
 struct AppState {
@@ -1696,11 +1698,17 @@ async fn set_pin(
 async fn verify_pin(state: State<'_, AppState>, pin: String) -> Result<bool, String> {
     // Run Argon2id off the main thread under the shared native throttle so
     // parallel IPC calls cannot multiply brute-force throughput.
+    let stamp = windows_guard::lock_stamp();
     let matches = verify_pin_throttled(&state, pin).await?;
-
+    finish_unlock(state, matches, stamp)
+}
+fn finish_unlock(state: State<'_, AppState>, matches: bool, stamp: u64) -> Result<bool, String> {
     if matches {
         let mnemonic = Zeroizing::new(keychain::get_seed(KEYCHAIN_ACCOUNT)?);
         let _transition = state.session_transition.lock().map_err(|e| e.to_string())?;
+        if stamp != windows_guard::lock_stamp() {
+            return Err("Windows session changed".into());
+        }
         if let Err(e) = initialize_client(&state, &mnemonic) {
             return match reset_sensitive_state_locked(&state) {
                 Ok(()) => Err(e),
@@ -13778,6 +13786,7 @@ pub fn run() {
                     }
                 }
             }
+            windows_guard::install(app.handle());
             let watchdog_app = app.handle().clone();
             std::thread::spawn(move || loop {
                 std::thread::sleep(std::time::Duration::from_secs(1));
@@ -13940,6 +13949,16 @@ pub fn run() {
             attachment_queue::resume_attachment_transfer,
             create_attachment_media_source,
             list_push_subscriptions,
+            security_center::account_security,
+            security_center::set_contact_policy,
+            security_center::set_local_privacy,
+            security_center::check_backup,
+            security_center::revoke_device,
+            windows_guard::desktop_guard_status,
+            windows_guard::set_capture_shield,
+            windows_guard::set_hello,
+            windows_guard::unlock_hello,
+            windows_guard::copy_ephemeral,
             delete_push_subscription,
             update_push_subscription_policy,
             discard_failed_outgoing_message,

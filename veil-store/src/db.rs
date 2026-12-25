@@ -2970,6 +2970,12 @@ impl VeilDb {
             CREATE INDEX IF NOT EXISTS idx_messages_conv
                 ON messages(conversation_id, server_timestamp);
 
+            CREATE TABLE IF NOT EXISTS desktop_privacy_v1 (
+                origin TEXT PRIMARY KEY NOT NULL,
+                share_reads INTEGER NOT NULL CHECK(share_reads IN (0,1)),
+                verified_only INTEGER NOT NULL CHECK(verified_only IN (0,1))
+            );
+
             CREATE TABLE IF NOT EXISTS direct_preferences_v1 (
                 origin TEXT NOT NULL,
                 peer_id TEXT NOT NULL,

@@ -1912,6 +1912,43 @@ impl VeilClient {
         self.device_id
     }
 
+    /// Verify the previous account signature before signing a terminal binding.
+    pub fn revoke_other_device(
+        &self,
+        mut device: crate::DeviceBindingPublicV1,
+    ) -> Result<crate::DeviceBindingPublicV1, String> {
+        self.require_crypto_runtime_active_v1()?;
+        let account = self.identity.as_ref().ok_or("account unavailable")?;
+        if device.device_id == self.device_id()
+            || device.device_id == [0; 16]
+            || device.version == 0
+            || device.version >= i64::MAX as u64
+            || !matches!(device.status, 1 | 2)
+        {
+            return Err("Device cannot be revoked".into());
+        }
+        let signing = account.ed25519_public_bytes();
+        let bytes = |d: &crate::DeviceBindingPublicV1| {
+            crate::device_identity::device_binding_signing_bytes(
+                &account.x25519_public_bytes(),
+                &signing,
+                &d.device_id,
+                d.version,
+                &d.device_identity_key,
+                &d.device_signing_key,
+                d.capabilities,
+                d.status,
+            )
+        };
+        if !veil_crypto::signature::verify(&signing, &bytes(&device), &device.account_signature) {
+            return Err("Invalid account signature on device".into());
+        }
+        device.version += 1;
+        device.status = 3;
+        device.account_signature = veil_crypto::signature::sign(account, &bytes(&device));
+        Ok(device)
+    }
+
     pub fn current_device_binding_version_v1(&self) -> Option<u64> {
         self.device_identity
             .as_ref()
@@ -11687,6 +11724,29 @@ impl Drop for VeilClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn device_revocation_requires_another_device_bound_to_the_same_account() {
+        let account = IdentityKeyPair::generate();
+        let peer = DeviceIdentityV1::generate_stored(&account, [4; 16]).unwrap();
+        let original = DeviceIdentityV1::from_stored(&account, peer)
+            .unwrap()
+            .binding()
+            .clone();
+        let mut client = VeilClient::from_identity(account);
+        let mut tampered = original.clone();
+        tampered.device_identity_key[5] ^= 1;
+        assert!(client.revoke_other_device(tampered).is_err());
+        let foreign = VeilClient::from_identity(IdentityKeyPair::generate());
+        assert!(foreign.revoke_other_device(original.clone()).is_err());
+        let revoked = client.revoke_other_device(original.clone()).unwrap();
+        assert_eq!(revoked.status, 3);
+        assert_eq!(revoked.version, original.version + 1);
+        assert_ne!(revoked.account_signature, original.account_signature);
+        assert!(client.revoke_other_device(revoked).is_err());
+        client.device_id = original.device_id;
+        assert!(client.revoke_other_device(original).is_err());
+    }
 
     #[test]
     fn direct_identity_qr_v1_is_canonical_bounded_and_exact() {

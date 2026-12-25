@@ -28,6 +28,29 @@ mod tests {
         db
     }
     #[test]
+    fn privacy_is_origin_scoped_and_cancels_only_unsent_reads() {
+        let db = seed();
+        db.require_direct_outgoing_allowed(C).unwrap();
+        db.queue_delivery(M).unwrap();
+        let delivery = db.pending_receipts(O).unwrap();
+        assert_eq!(delivery.len(), 1);
+        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
+        assert_ne!(db.pending_receipts(O).unwrap(), delivery);
+        db.save_desktop_privacy(O, false, true).unwrap();
+        assert_eq!(
+            db.desktop_privacy("https://other.test:443").unwrap(),
+            (true, false)
+        );
+        assert_eq!(db.desktop_privacy(O).unwrap(), (false, true));
+        assert!(db.require_direct_outgoing_allowed(C).is_err());
+        db.queue_visible_reads(O, C, &[M.into()]).unwrap();
+        assert_eq!(db.pending_receipts(O).unwrap(), delivery);
+        db.save_desktop_privacy(O, true, false).unwrap();
+        db.require_direct_outgoing_allowed(C).unwrap();
+        assert_eq!(db.pending_receipts(O).unwrap(), delivery);
+    }
+
+    #[test]
     fn preferences_require_exact_origin_peer_and_key_and_do_not_lift_blocks() {
         let db = seed();
         assert!(db
@@ -206,7 +229,62 @@ impl VeilDb {
             WHERE c.id=?1 AND c.conv_type=0 AND p.blocked=1)",[id],|r|r.get(0)).map_err(error)
     }
 
+    /// Both settings belong to this account database and the authenticated node.
+    pub fn desktop_privacy(&self, origin: &str) -> Result<(bool, bool), String> {
+        self.conn
+            .query_row(
+                "SELECT share_reads,verified_only FROM desktop_privacy_v1 WHERE origin=?1",
+                [origin],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()
+            .map(|v| v.unwrap_or((true, false)))
+            .map_err(error)
+    }
+
+    pub fn save_desktop_privacy(
+        &self,
+        origin: &str,
+        reads: bool,
+        verified: bool,
+    ) -> Result<(), String> {
+        let tx = self.conn.unchecked_transaction().map_err(error)?;
+        tx.execute("INSERT INTO desktop_privacy_v1(origin,share_reads,verified_only) VALUES(?1,?2,?3)
+            ON CONFLICT(origin) DO UPDATE SET share_reads=excluded.share_reads,verified_only=excluded.verified_only",
+            params![origin,reads,verified]).map_err(error)?;
+        if !reads {
+            // Cancel read intents that have not yet been sealed. Never rewrite an authenticated outbox frame.
+            tx.execute("UPDATE direct_receipt_queue_v1 SET requested=2 WHERE requested=3 AND queued<3 AND message_id IN
+              (SELECT m.id FROM messages m JOIN conversations c ON m.conversation_id=c.id WHERE c.server_origin=?1)",[origin]).map_err(error)?;
+        }
+        tx.commit().map_err(error)
+    }
+
     pub fn require_direct_outgoing_allowed(&self, id: &str) -> Result<(), String> {
+        let peer = self
+            .conn
+            .query_row(
+                "SELECT c.server_origin,c.peer_user_id,c.peer_identity_key FROM conversations c
+            JOIN desktop_privacy_v1 p ON p.origin=c.server_origin
+            WHERE c.id=?1 AND c.conv_type=0 AND p.verified_only=1",
+                [id],
+                |r| {
+                    Ok(ProfileLocator {
+                        canonical_server_origin: r.get(0)?,
+                        user_id: r.get(1)?,
+                        identity_key: r.get(2)?,
+                    })
+                },
+            )
+            .optional()
+            .map_err(error)?;
+        if let Some(peer) = peer {
+            if self.local_identity_verification(&peer)?
+                != LocalIdentityVerification::VerifiedOnThisDevice
+            {
+                return Err("Compare the contact fingerprint before sending on this device".into());
+            }
+        }
         if self.direct_blocked(id)? {
             return Err("Direct is blocked on this device".into());
         }

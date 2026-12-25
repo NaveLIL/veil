@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import type { Component } from "solid-js";
 import { SpacePermission as P, spacePermissions } from "@/security/spacePermissions";
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
@@ -375,7 +376,7 @@ const ServerMemberRow: Component<{
             Message
           </ContextMenuItem>
         </Show>
-        <ContextMenuItem onSelect={() => { void navigator.clipboard.writeText(props.member.userId); }}>
+        <ContextMenuItem onSelect={() => { void invoke("copy_ephemeral", { text: props.member.userId }).catch(() => {}); }}>
           <ContextMenuIcon><Copy size={14} strokeWidth={2} /></ContextMenuIcon>
           Copy User ID
           <ContextMenuShortcut>{props.member.userId.slice(0, 6)}…</ContextMenuShortcut>

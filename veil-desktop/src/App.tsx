@@ -70,6 +70,7 @@ import {
   mergeIdentityProofState,
   type IdentityIslandProfile,
 } from "@/components/identity/identityProfile";
+import { DeviceAlerts, TrustMark } from "@/components/chat/SecurityCenter";
 import { toast, ToastViewport } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { CommandPalette, useCommandPaletteHotkey } from "@/components/ui/CommandPalette";
@@ -3271,6 +3272,10 @@ const App: Component = () => {
                             : sendNotice() === "security"
                             ? "Encryption update pending"
                             : encryptionLabel()}
+                          <Show when={c().type === "dm"}>
+                            <TrustMark chat={c()} version={identityVerification()}
+                              open={el => openIdentityIsland(dmIdentityProfile(c()), el)} />
+                          </Show>
                         </div>
                       </div>
                       <direct.Controls />
@@ -3661,7 +3666,8 @@ const App: Component = () => {
                                     </ContextMenuItem>
                                   </Show>
                                   <ContextMenuSeparator />
-                                  <ContextMenuItem onSelect={() => navigator.clipboard.writeText(activity.display(msg.text))}>
+                                  <ContextMenuItem onSelect={() => invoke("copy_ephemeral", { text: activity.display(msg.text) })
+                                    .catch(() => toast.error("Could not copy message"))}>
                                     <ContextMenuIcon>
                                       <Copy size={16} strokeWidth={2} />
                                     </ContextMenuIcon>
@@ -4069,6 +4075,7 @@ const App: Component = () => {
 
       {/* Phase 1: global toast viewport (Kobalte-backed). */}
       <media.Dialogs/>
+      <DeviceAlerts />
       <ToastViewport />
       <DecisionDialogHost />
       {/* Phase 2: Cmd/Ctrl+K command palette (Tantivy local search). */}

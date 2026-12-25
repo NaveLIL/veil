@@ -2494,9 +2494,9 @@ export const appStore = {
   },
 
   /** Verify PIN and unlock. */
-  verifyPin: async (pin: string): Promise<boolean> => {
+  verifyPin: async (pin: string, hello = false): Promise<boolean> => {
     const unlockAttemptEpoch = captureUiSessionEpoch();
-    const ok = await invoke<boolean>("verify_pin", { pin });
+    const ok = hello ? await invoke<boolean>("unlock_hello") : await invoke<boolean>("verify_pin", { pin });
     if (ok) {
       // Native PIN verification has already initialized the identity and
       // SQLCipher database atomically. It also replaces the native VeilClient,

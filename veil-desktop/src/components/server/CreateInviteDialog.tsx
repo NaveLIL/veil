@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { Component, createSignal, Show, createEffect } from "solid-js";
 import { UserPlus, Copy, Check, Loader2, RefreshCw } from "lucide-solid";
 import { appStore, captureUiSessionEpoch, isUiSessionEpochCurrent } from "@/stores/app";
@@ -69,7 +70,7 @@ export const CreateInviteDialog: Component<Props> = (props) => {
     if (!v) return;
     const sessionEpoch = captureUiSessionEpoch();
     try {
-      await navigator.clipboard.writeText(v);
+      await invoke("copy_ephemeral", { text: v });
       if (!isUiSessionEpochCurrent(sessionEpoch)) return;
       setCopied(true);
       setTimeout(() => {

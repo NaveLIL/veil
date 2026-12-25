@@ -1,5 +1,7 @@
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, type Component, type JSX } from "solid-js";
 import { Copy, ImagePlus, LockKeyhole, MessageCircle, Pencil, Save, ShieldQuestion, Trash2, UserRound, X } from "lucide-solid";
+import { invoke } from "@tauri-apps/api/core";
+import { FingerprintQR } from "./FingerprintQR";
 import { UserAvatar } from "@/components/identity/UserAvatar";
 import {
   boundedIdentityText,
@@ -105,6 +107,7 @@ const DetailRow: Component<{ label: string; value: string; mono?: boolean }> = (
 
 export const IdentityIslandContent: Component<IdentityIslandContentProps> = (props) => {
   const [copied, setCopied] = createSignal<"user" | "identity" | "signing" | "fingerprint" | null>(null);
+  const [qrBlocked, setQrBlocked] = createSignal(false);
   const [copyStatus, setCopyStatus] = createSignal("");
   const [editingProfile, setEditingProfile] = createSignal(false);
   const [draftDisplayName, setDraftDisplayName] = createSignal("");
@@ -265,7 +268,7 @@ export const IdentityIslandContent: Component<IdentityIslandContentProps> = (pro
     setCopied(null);
     setCopyStatus("");
     try {
-      await navigator.clipboard.writeText(value);
+      await invoke("copy_ephemeral", { text: value });
       if (disposed || epoch !== copyEpoch) return;
       setCopied(kind);
       const label = kind === "user"
@@ -621,6 +624,9 @@ export const IdentityIslandContent: Component<IdentityIslandContentProps> = (pro
                     {value().fingerprintEmoji}
                   </div>
                   <code class="veil-identity-fingerprint-hex">{formatFingerprint(value().fingerprintHex)}</code>
+                  <Show when={value().fingerprintHex} keyed>
+                    {hex => <FingerprintQR fingerprint={hex} onBlocked={setQrBlocked} />}
+                  </Show>
                   <div class="veil-identity-verification-guidance">
                     Account fingerprint v2 binds this server origin, both account IDs, both X25519 encryption identities, and both Ed25519 signing identities.{" "}
                     Compare the entire fingerprint in person or over a separate trusted channel.
@@ -633,7 +639,7 @@ export const IdentityIslandContent: Component<IdentityIslandContentProps> = (pro
                     <Show when={proofState() !== "verified-on-device" && proofState() !== "identity-changed" && props.onConfirmVerification}>
                       <button
                         type="button"
-                        disabled={props.verificationBusy}
+                        disabled={props.verificationBusy || qrBlocked()}
                         onClick={() => void props.onConfirmVerification?.(value().fingerprintHex)}
                       >
                         <LockKeyhole size={11} /> {props.verificationBusy ? "Confirming…" : "I compared this exact fingerprint"}

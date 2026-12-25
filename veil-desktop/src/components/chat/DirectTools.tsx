@@ -178,7 +178,7 @@ export function createDirectTools(options: Options) {
   const togglePanel = (next: Tab | "options") => show(panel() === next ? null : next);
   const jump = (m: Message) => { show(null); void options.jump(m.id); };
   const copy = async (link: string) => {
-    try { await navigator.clipboard.writeText(link); toast.info("Link copied"); }
+    try { await invoke("copy_ephemeral", { text: link }); toast.info("Link copied"); }
     catch { toast.error("Couldn’t copy this link"); }
   };
   const Media = (props: { m: Message; file: MessageAttachment }) => {

@@ -1,5 +1,6 @@
 import { Component, createEffect, createSignal, Show, For, Switch, Match, onMount, onCleanup } from "solid-js";
 import { invoke } from "@tauri-apps/api/core";
+import { SecurityCenter } from "./SecurityCenter";
 import { getVersion } from "@tauri-apps/api/app";
 import { appStore, captureUiSessionEpoch, isUiSessionEpochCurrent, type PushSubscription } from "@/stores/app";
 import { appearanceStore, THEME_OPTIONS, UI_SCALE_OPTIONS } from "@/stores/appearance";
@@ -216,7 +217,7 @@ export const SettingsScreen: Component = () => {
       setRecoveryError("Configure a PIN before revealing the recovery phrase.");
       return;
     }
-    if (recoveryPin().length < 4) {
+    if (recoveryPin().length < 6) {
       setRecoveryError("Enter your current PIN.");
       return;
     }
@@ -303,7 +304,7 @@ export const SettingsScreen: Component = () => {
   };
 
   const copyText = async (text: string, label: string) => {
-    await navigator.clipboard.writeText(text);
+    await invoke("copy_ephemeral", { text });
     setCopied(label);
     later(() => setCopied(""), 2000);
   };
@@ -859,7 +860,8 @@ export const SettingsScreen: Component = () => {
   const SecuritySection = () => (
     <>
       <div style={S.heading}>Security</div>
-      <div style={S.subHeading}>PIN lock, auto-lock, and session management</div>
+      <div style={S.subHeading}>Device access, recovery and local protection</div>
+      <SecurityCenter hasPin={hasPin()} />
 
       <div style={S.card}>
         <div style={S.cardTitle}>PIN Lock</div>
@@ -1332,7 +1334,8 @@ export const SettingsScreen: Component = () => {
   const PrivacySection = () => (
     <>
       <div style={S.heading}>Privacy & Terms</div>
-      <div style={S.subHeading}>How Veil protects your data</div>
+      <div style={S.subHeading}>Contact permissions and local privacy</div>
+      <SecurityCenter privacy hasPin={hasPin()} />
 
       <div style={S.card}>
         <div style={S.cardTitle}>Privacy Principles</div>

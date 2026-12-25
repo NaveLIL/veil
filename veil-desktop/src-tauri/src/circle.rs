@@ -172,11 +172,14 @@ pub(super) fn circle_visible(
     if client.sender_key_distribution_status(&conversation_id) != "ready" {
         return Err("Waiting for Circle keys".into());
     }
-    let ids = client.db().ok_or("Missing database")?.circle_visible(
-        &conversation_id,
-        &client.identity_key()?,
-        &ids,
-    )?;
+    let db = client.db().ok_or("Missing database")?;
+    if !db
+        .desktop_privacy(&binding.origin.canonical_server_origin())?
+        .0
+    {
+        return Ok(());
+    }
+    let ids = db.circle_visible(&conversation_id, &client.identity_key()?, &ids)?;
     drop(client);
     if ids.is_empty() {
         return Ok(());
@@ -184,6 +187,14 @@ pub(super) fn circle_visible(
     check_send(&state, &binding, &conversation_id)?;
     let mut client = state.client.lock().map_err(|e| e.to_string())?;
     require_conversation_crypto_available(&state, &conversation_id)?;
+    if !client
+        .db()
+        .ok_or("Missing database")?
+        .desktop_privacy(&binding.origin.canonical_server_origin())?
+        .0
+    {
+        return Ok(());
+    }
     for page in ids.chunks(48) {
         let body = format!("{}{}", veil_store::db::circle::READ_PREFIX, page.join(","));
         require_confirmed_live_action_binding_current(&state, &binding)?;

@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import { SpacePermission as P, spacePermissions, togglePermission } from "@/security/spacePermissions";
 import { RoomAccessEditor } from "./RoomAccessEditor";
 import { Component, createSignal, createMemo, Show, For, Switch, Match, onMount, onCleanup, createEffect, on } from "solid-js";
@@ -239,7 +240,7 @@ export const ServerSettingsScreen: Component = () => {
   };
 
   const copyText = async (text: string, label: string) => {
-    await navigator.clipboard.writeText(text);
+    await invoke("copy_ephemeral", { text });
     setCopied(label);
     later(() => setCopied(""), 2000);
   };

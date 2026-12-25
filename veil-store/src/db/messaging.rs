@@ -293,6 +293,9 @@ impl VeilDb {
         conversation: &str,
         ids: &[String],
     ) -> Result<(), String> {
+        if !self.desktop_privacy(origin)?.0 {
+            return Ok(());
+        }
         if ids.len() > 200 {
             return Err("too many visible messages".into());
         }
