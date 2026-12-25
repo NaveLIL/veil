@@ -1,41 +1,29 @@
-## Что изменено / What changed
-
-<!-- Кратко опишите проблему и результат. Describe the problem and outcome. -->
-
-## Scope
-
-<!-- Какие компоненты затронуты и что намеренно не входит в PR? -->
-
-## Security, privacy, compatibility
-
 <!--
-Укажите влияние на crypto, identity/origin, protocol, ACL, storage, logs,
-migrations, deployment/release и обратную совместимость. Напишите "None",
-если влияния действительно нет, и объясните почему.
+Пишите по-русски или по-английски. Удалите неприменимые разделы.
+Use English or Russian. Remove sections that do not apply.
+Report unpatched security issues privately at https://github.com/NaveLIL/veil/security/advisories/new
 -->
 
-## Проверки / Validation
+## Что изменилось / Change
 
-<!-- Перечислите точные команды и результаты. Не пишите просто "tests pass". -->
+<!-- Что происходило до исправления и что происходит теперь? Ссылка на задачу, если есть.
+Describe the behavior before and after this change. Link the issue if applicable. -->
 
-- [ ] git diff --check
-- [ ] Релевантные автоматические тесты выполнены
-- [ ] UI проверен визуально и с клавиатуры, если применимо
-- [ ] Migration/rollback проверены, если применимо
+## Как проверить / Verification
 
-## Evidence
+<!-- Команды, результаты и пропущенные проверки. Для UI используйте только тестовые данные.
+List commands, outcomes and skipped checks. Use synthetic data in screenshots. -->
+
+## Безопасность и совместимость / Security and compatibility
 
 <!--
-Ссылки на Issue/ADR/review, очищенные логи или скриншоты тестовых данных.
-Do not include secrets, recovery material, real messages, or personal data.
+Кто получает доступ к каким данным? Что происходит при обрыве связи,
+повторе операции или смене устройства? Для изменений протокола и базы
+опишите порядок обновления и отката.
+Who can access which data? What happens on disconnect, retry or device
+change? Include migration and rollback steps for protocol or storage changes.
 -->
 
-## Checklist
-
-- [ ] PR небольшой, сфокусированный и не содержит несвязанных dependency updates
-- [ ] Нет секретов, локального .env, build artifacts или несаницированных логов
-- [ ] Изменение не добавляет plaintext/weak crypto fallback
-- [ ] Контракты и документация обновлены, если поведение изменилось
-- [ ] Pre-release статус описан честно; PR не заявляет внешний аудит
-- [ ] Я имею право предоставить вклад на условиях AGPL-3.0-or-later
-- [ ] Сторонние материалы сохраняют авторство и лицензионные notices
+- [ ] Проверил изменения на секреты и персональные данные / Checked for secrets and personal data
+- [ ] Обновил затронутую документацию / Updated affected documentation
+- [ ] Могу предоставить вклад по AGPL-3.0-or-later, сохранив сторонние лицензии / I can contribute under AGPL-3.0-or-later and have preserved third-party notices

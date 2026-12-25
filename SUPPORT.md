@@ -1,54 +1,50 @@
-# Поддержка Veil / Veil Support
+# Поддержка Veil
 
-Veil — pre-release проект без стабильной версии, внешнего security-аудита,
-гарантии обратной совместимости или SLA. Поддержка предоставляется best effort.
-Не используйте Preview как единственное средство хранения критичных данных.
+[English](#english-summary) · [Настройка](docs/development.md) · [Выпуски](https://github.com/NaveLIL/veil/releases)
 
 ## Куда обращаться
 
-| Ситуация | Канал |
-|---|---|
-| Воспроизводимая ошибка | [GitHub Bug Report](https://github.com/NaveLIL/veil/issues/new?template=bug_report.yml) |
-| Предложение или изменение продукта | [GitHub Feature Request](https://github.com/NaveLIL/veil/issues/new?template=feature_request.yml) |
-| Установка локального Node | [deploy/README.md](deploy/README.md) и затем Bug Report |
-| Вопрос по архитектуре | [docs/README.md](docs/README.md), затем тематический Issue |
-| Уязвимость | Только приватно по [SECURITY.md](SECURITY.md) |
-| Нарушение правил сообщества | Приватно по [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
-
-Адрес **security@erez.pro** не предназначен для обычной настройки, feature
-requests или восстановления аккаунта.
+| Что произошло | Куда написать |
+| --- | --- |
+| Ошибка установки, отправки или синхронизации | [Сообщить об ошибке](https://github.com/NaveLIL/veil/issues/new?template=bug_report.yml) |
+| Есть предложение по клиенту, протоколу или документации | [Предложить изменение](https://github.com/NaveLIL/veil/issues/new?template=feature_request.yml) |
+| Не запускается собственный узел | [Локальный запуск](docs/development.md) или [инструкция оператора](deploy/README.md), затем отчёт об ошибке |
+| Возможен доступ к чужим данным или обход проверки прав | [Приватный отчёт](https://github.com/NaveLIL/veil/security/advisories/new) по [политике безопасности](SECURITY.md) |
+| Нарушены правила общения | [Конфиденциальное обращение](CODE_OF_CONDUCT.md) |
 
 ## Что приложить к обычному Issue
 
-- точную Preview-версию и Git commit;
-- ОС, архитектуру и способ установки;
-- компонент и минимальные шаги воспроизведения;
-- ожидаемое и фактическое поведение;
-- очищенный фрагмент логов;
-- сведения о собственном Node без паролей, токенов и приватных адресов.
+Сначала проверьте [открытые обращения](https://github.com/NaveLIL/veil/issues)
+и [контрольную сумму сборки](docs/development.md#проверка-сборки). Укажите версию,
+способ установки, ОС и архитектуру. Если собирали из исходников, добавьте
+результат `git rev-parse --short HEAD`.
 
-Никогда не прикладывайте recovery phrase, PIN, private keys, access tokens,
-message plaintext, production database или полные несаницированные логи.
-Скриншоты должны использовать тестовые аккаунты.
+Пример отчёта о сбое доставки на вымышленных аккаунтах
+
+> Windows 11 x64, два клиента одной версии, локальный узел.
+> Отключил сеть на A, отправил одно сообщение в Direct и перезапустил клиент.
+> Вернул сеть. На B сообщение появилось один раз, на A осталось в очереди.
+> Ожидал, что после синхронизации очередь опустеет.
+
+Оставьте только относящиеся к ошибке строки журнала, предварительно удалив
+адреса, имена и идентификаторы. Не прикладывайте реальные переписки, фразы
+восстановления, PIN-коды, ключи, токены, базы данных и полные журналы.
+Для снимков экрана используйте тестовые аккаунты.
 
 ## Границы поддержки
 
-Maintainers не могут восстановить E2EE-ключи, recovery phrase, удалённые
-сообщения или данные стороннего self-hosted Node. За резервные копии,
-сертификаты, DNS, обновления и retention своего Node отвечает его оператор.
-Старые Preview и неофициальные сборки не получают обещанных backport-исправлений.
-
-Перед Issue проверьте актуальный master, открытые Issues, документацию и
-целостность официального artifact по SHA256SUMS.
+У Preview нет гарантированных сроков ответа и обратной совместимости.
+Сопровождающий проекта не может восстановить ключи, фразу восстановления,
+удалённые сообщения или содержимое стороннего узла. За резервные копии,
+сертификаты, обновления и сроки хранения данных отвечает оператор узла.
 
 ## English summary
 
-Veil is unaudited pre-release software with best-effort support and no SLA.
-Use the Bug Report or Feature Request forms for public, non-sensitive topics.
-Read [deploy/README.md](deploy/README.md) for self-hosting. Report
-vulnerabilities privately according to [SECURITY.md](SECURITY.md).
+Use the [bug form](https://github.com/NaveLIL/veil/issues/new?template=bug_report.yml)
+or [feature form](https://github.com/NaveLIL/veil/issues/new?template=feature_request.yml)
+for public issues. Report suspected vulnerabilities [privately](SECURITY.md#english).
 
-Include the exact Preview version/commit, platform, installation method,
-minimal reproduction, and sanitized logs. Never post recovery phrases,
-private keys, tokens, message plaintext, production data, or unsanitized
-logs. Maintainers cannot recover E2EE secrets or data from third-party Nodes.
+Include versions, platform, installation method and a minimal reproduction
+using test accounts. Remove personal data and secrets. Never share raw logs,
+private messages, tokens, recovery phrases or databases. Support is best effort.
+The maintainer cannot restore encryption keys or recover data from other nodes.

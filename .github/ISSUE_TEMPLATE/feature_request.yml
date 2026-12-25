@@ -1,26 +1,26 @@
 name: "Feature request / Предложить изменение"
-description: "Предложение для продукта, протокола, документации или эксплуатации"
-title: "[Feature]: "
+description: "Изменение клиента, узла или протокола / Client, node or protocol change"
+title: "[Feature] "
 labels:
   - "enhancement"
 body:
   - type: markdown
     attributes:
       value: |
-        Veil находится в pre-release разработке. Предложение может потребовать protocol,
-        schema, privacy и security review и не означает обещания реализации.
-        Для уязвимостей используйте приватный канал из SECURITY.md.
+        Опишите задачу и результат, который можно проверить. Describe the use case and a testable outcome.
+
+        **[Сообщить об уязвимости приватно / Report a vulnerability privately](https://github.com/NaveLIL/veil/security/advisories/new)**
 
   - type: checkboxes
     id: preflight
     attributes:
       label: "Предварительная проверка / Preflight"
       options:
-        - label: "Я проверил открытые Issues и roadmap-документы."
+        - label: "Проверил открытые задачи и план работ / I checked existing issues and the roadmap."
           required: true
-        - label: "Это предложение, а не нераскрытая уязвимость."
+        - label: "В предложении нет сведений о нераскрытой уязвимости / No undisclosed vulnerability is described."
           required: true
-        - label: "Форма не содержит секретов или реальных пользовательских данных."
+        - label: "Удалил секреты и личные данные / I removed secrets and personal data."
           required: true
 
   - type: dropdown
@@ -43,7 +43,7 @@ body:
     id: problem
     attributes:
       label: "Проблема / Problem"
-      description: "Какую пользовательскую или операторскую проблему нужно решить? Не начинайте только с UI."
+      description: "Что сейчас не получается у пользователя или оператора? What is difficult for a user or operator today?"
     validations:
       required: true
 
@@ -51,7 +51,7 @@ body:
     id: proposal
     attributes:
       label: "Предлагаемое решение / Proposed solution"
-      description: "Опишите observable behavior, ограничения и критерии готовности."
+      description: "Как проверить результат? How would you verify the result?"
     validations:
       required: true
 
@@ -64,18 +64,16 @@ body:
   - type: textarea
     id: security
     attributes:
-      label: "Security и privacy impact"
-      description: "Ключи, metadata, identity/origin, ACL, abuse, logs, storage, threat model."
-      placeholder: "None, because... / Влияет на..."
+      label: "Безопасность и приватность / Security and privacy"
+      description: "Кому станут доступны новые данные или действия? Who gains access to new data or actions?"
     validations:
       required: true
 
   - type: textarea
     id: compatibility
     attributes:
-      label: "Compatibility, schema и migration"
-      description: "Изменения wire/storage форматов, rollout, rollback и поведение старых Preview."
-      placeholder: "Not applicable, because... / Потребуется..."
+      label: "Совместимость / Compatibility"
+      description: "Нужно ли обновить узел, клиенты или локальные данные? Would nodes, clients or stored data need an update?"
     validations:
       required: true
 
