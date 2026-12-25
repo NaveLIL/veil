@@ -16,7 +16,7 @@ crate-type = ["lib", "cdylib", "staticlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = ["tray-icon"] }
+tauri = { version = "2.13.1", features = ["tray-icon"] }
 tauri-plugin-os = "2"
 tauri-plugin-deep-link = "2"
 tauri-plugin-clipboard-manager = "2"
