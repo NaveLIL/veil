@@ -2142,6 +2142,9 @@ func (db *DB) FindOrCreateDM(ctx context.Context, userID1, userID2 string) (stri
 		return "", false, fmt.Errorf("find existing DM: %w", err)
 	}
 
+	if err = authorizeContact(ctx, tx, userID1, userID2, false); err != nil {
+		return "", false, err
+	}
 	err = tx.QueryRow(ctx,
 		`INSERT INTO conversations (conv_type) VALUES (0) RETURNING id`,
 	).Scan(&convID)
@@ -2306,6 +2309,9 @@ func (db *DB) CreateGroupWithMembers(ctx context.Context, name string, creatorUs
 		return "", fmt.Errorf("add group owner: %w", err)
 	}
 	for _, member := range members {
+		if err := authorizeContact(ctx, tx, creatorUserID, member.UserID, true); err != nil {
+			return "", err
+		}
 		var exists bool
 		if err := tx.QueryRow(ctx,
 			`SELECT EXISTS(SELECT 1 FROM users WHERE id=$1::uuid AND identity_key=$2)`,
@@ -3861,9 +3867,10 @@ type FriendRequest struct {
 }
 
 type Friendship struct {
-	UserID    string
-	Username  string
-	CreatedAt time.Time
+	HidePresence bool
+	UserID       string
+	Username     string
+	CreatedAt    time.Time
 }
 
 // CreateFriendRequest sends a new friend request. Returns the request ID.
@@ -3872,7 +3879,7 @@ func (db *DB) CreateFriendRequest(ctx context.Context, fromUserID, toUserID stri
 	var createdAt time.Time
 	err := db.Pool.QueryRow(ctx,
 		`INSERT INTO friend_requests (from_user_id, to_user_id, message)
-		 VALUES ($1, $2, $3)
+ SELECT $1::uuid,target.id,$3 FROM (SELECT id FROM users WHERE id=$2::uuid AND accept_friends FOR SHARE) target
 		 ON CONFLICT (from_user_id, to_user_id) DO UPDATE SET status = 0, message = $3, created_at = now()
 		 RETURNING id, created_at`,
 		fromUserID, toUserID, message,
@@ -3992,7 +3999,7 @@ func (db *DB) RemoveFriend(ctx context.Context, userID1, userID2 string) error {
 // GetFriends returns all friends for a user.
 func (db *DB) GetFriends(ctx context.Context, userID string) ([]Friendship, error) {
 	rows, err := db.Pool.Query(ctx,
-		`SELECT u.id, u.username, f.created_at
+		`SELECT u.id, u.username, f.created_at, NOT u.show_presence
 		 FROM friendships f
 		 JOIN users u ON u.id = CASE
 		     WHEN f.user_id_1 = $1 THEN f.user_id_2
@@ -4009,7 +4016,7 @@ func (db *DB) GetFriends(ctx context.Context, userID string) ([]Friendship, erro
 	var out []Friendship
 	for rows.Next() {
 		var f Friendship
-		if err := rows.Scan(&f.UserID, &f.Username, &f.CreatedAt); err != nil {
+		if err := rows.Scan(&f.UserID, &f.Username, &f.CreatedAt, &f.HidePresence); err != nil {
 			return nil, err
 		}
 		out = append(out, f)

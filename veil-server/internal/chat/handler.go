@@ -628,6 +628,10 @@ func (h *Handler) CreateDM(w http.ResponseWriter, r *http.Request) {
 	}
 
 	convID, created, err := h.svc.db.FindOrCreateDM(r.Context(), requesterID, peerID)
+	if errors.Is(err, db.ErrContactUnavailable) {
+		writeJSON(w, http.StatusForbidden, errorResp("new Direct unavailable"))
+		return
+	}
 	if err != nil {
 		log.Printf("create DM error: class=%s", logsafe.ErrorClass(err))
 		writeJSON(w, http.StatusInternalServerError, errorResp("failed to create DM"))

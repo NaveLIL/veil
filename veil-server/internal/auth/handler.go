@@ -25,6 +25,7 @@ import (
 // Prekey management, device registry, user lookup.
 // (Challenge-response stays in the gateway — it's WS-bound.)
 type Handler struct {
+	sessions                   AccountSessions
 	svc                        *Service
 	mw                         *authmw.Middleware
 	restDispatcher             *authmw.RESTAuthVersionDispatcher
@@ -89,6 +90,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/prekeys", preKeyNoStore(signed(jsonPolicy, h.UploadPreKeys)))
 	mux.HandleFunc("GET /v1/prekeys/{identityKey}", preKeyNoStore(signed(bodylessPolicy, h.GetPreKeyBundle)))
 	mux.HandleFunc("GET /v1/prekeys/{identityKey}/count", preKeyNoStore(signed(bodylessPolicy, h.GetOPKCount)))
+	mux.HandleFunc("GET /v1/account/security", preKeyNoStore(signed(bodylessPolicy, h.AccountSecurity)))
+	mux.HandleFunc("PUT /v1/account/privacy", preKeyNoStore(signed(jsonPolicy, h.SetContactPrivacy)))
 	mux.HandleFunc("GET /v1/devices/{userID}", signed(bodylessPolicy, h.ListDevices))
 	mux.HandleFunc("GET /v1/device-bindings/{deviceKey}", signed(bodylessPolicy, h.GetDeviceBinding))
 	mux.HandleFunc("PUT /v1/device-bindings/{deviceKey}", signed(jsonPolicy, h.PutDeviceBinding))

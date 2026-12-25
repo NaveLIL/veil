@@ -159,11 +159,13 @@ var upgrader = websocket.Upgrader{
 
 // Client represents a connected WebSocket client.
 type Client struct {
-	hub    *Hub
-	conn   *websocket.Conn
-	send   chan outboundBatch
-	ctx    context.Context
-	cancel context.CancelFunc
+	// Only during handshake, under hub.mu. Prevent a racing revoked device from publishing.
+	revokedDuringHandshake map[string]bool
+	hub                    *Hub
+	conn                   *websocket.Conn
+	send                   chan outboundBatch
+	ctx                    context.Context
+	cancel                 context.CancelFunc
 	// activeCommand belongs exclusively to the synchronous reader/dispatcher.
 	activeCommand context.Context
 
@@ -445,12 +447,13 @@ func (h *Hub) publishAuthenticatedClient(client *Client, gate *publicationGate) 
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if gate == nil || client == nil || !h.clients[client] || client.closing.Load() ||
-		client.userID == "" || client.deviceID == "" {
+		client.userID == "" || client.deviceID == "" || client.revokedDuringHandshake[client.deviceID] {
 		if gate != nil {
 			gate.resolve(false)
 		}
 		return false
 	}
+	client.revokedDuringHandshake = nil
 	client.authenticated = true
 	h.indexClientLocked(client)
 	gate.resolve(true)
@@ -1553,6 +1556,10 @@ func authorizedTypingRecipients(ctx context.Context, store authorizedConversatio
 }
 
 func (c *Client) handlePresence(ctx context.Context, ev *pb.PresenceUpdate) {
+	p, err := c.hub.chatSvc.DB().ContactPrivacy(ctx, c.userID)
+	if err != nil || !p.Presence {
+		return
+	}
 	ev.IdentityKey = c.identityKey
 	// Only broadcast presence to friends
 	friendIDs, err := c.hub.chatSvc.DB().GetFriendIDs(ctx, c.userID)
@@ -1572,6 +1579,10 @@ func (c *Client) handlePresence(ctx context.Context, ev *pb.PresenceUpdate) {
 func (h *Hub) broadcastPresenceOnDisconnect(userID string, identityKey []byte) {
 	ctx, cancel := context.WithTimeout(h.lifecycleContext(), h.budgets.Ephemeral)
 	defer cancel()
+	p, err := h.chatSvc.DB().ContactPrivacy(ctx, userID)
+	if err != nil || !p.Presence {
+		return
+	}
 	friendIDs, err := h.chatSvc.DB().GetFriendIDs(ctx, userID)
 	if err != nil || len(friendIDs) == 0 {
 		return
@@ -1801,7 +1812,7 @@ func (c *Client) handleFriendListRequest(ctx context.Context, seq uint64) {
 		}
 		// Check if friend is currently online
 		c.hub.mu.RLock()
-		if clients, ok := c.hub.userClients[f.UserID]; ok {
+		if clients, ok := c.hub.userClients[f.UserID]; ok && !f.HidePresence {
 			for client := range clients {
 				if !client.closing.Load() {
 					entry.Status = pb.PresenceStatus_PRESENCE_ONLINE

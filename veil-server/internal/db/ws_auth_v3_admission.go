@@ -154,6 +154,10 @@ func (db *DB) AdmitWSAuthV3(ctx context.Context, request WSAuthV3AdmissionReques
 	}
 
 	device, err := findWSAuthV3DeviceTx(ctx, tx, request.DeviceKey[:])
+	eventKind := "login"
+	if errors.Is(err, pgx.ErrNoRows) {
+		eventKind = "linked"
+	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		device, err = createWSAuthV3DeviceTx(ctx, tx, user.ID, request.DeviceKey[:], request.DeviceName)
 		if err != nil {
@@ -209,6 +213,9 @@ func (db *DB) AdmitWSAuthV3(ctx context.Context, request WSAuthV3AdmissionReques
 		}
 	}
 
+	if err := recordSecurityEvent(ctx, tx, user.ID, device.ID, eventKind); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, fmt.Errorf("commit WebSocket auth v3 admission: %w", err)
 	}

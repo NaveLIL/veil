@@ -88,6 +88,11 @@ func (db *DB) StoreDeviceBinding(ctx context.Context, binding *DeviceBinding) (*
 		return nil, err
 	}
 	if appended {
+		if stored.Status == DeviceBindingRevoked {
+			if err := recordSecurityEvent(ctx, tx, stored.UserID, stored.DeviceID, "revoked"); err != nil {
+				return nil, err
+			}
+		}
 		if err := db.appendIdentityTransparencyDeviceBindingTx(ctx, tx, stored); err != nil {
 			return nil, fmt.Errorf("append device-binding transparency event: %w", err)
 		}

@@ -312,6 +312,7 @@ func main() {
 	authHandler := auth.NewHandler(authSvc, signedMw, rl)
 	authHandler.SetRESTAuthVersionDispatcher(restDispatcher)
 	authHandler.SetIdentityTransparencySigner(identityTransparencySigner)
+	authHandler.SetAccountSessions(hub)
 	authHandler.RegisterRoutes(mux)
 	profileStore := profiles.NewPostgresStore(database.Pool)
 	profilesHandler := profiles.NewHandler(profileStore, signedMw, rl, profileMutationRL, hub)

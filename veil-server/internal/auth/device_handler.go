@@ -214,5 +214,8 @@ func (h *Handler) PutDeviceBinding(w http.ResponseWriter, r *http.Request) {
 		publicerr.Write(w, status, mapped)
 		return
 	}
+	if stored.Status == db.DeviceBindingRevoked && h.sessions != nil {
+		h.sessions.EndDeviceSessions(stored.DeviceID)
+	}
 	writeJSON(w, http.StatusOK, bindingResponse(stored))
 }

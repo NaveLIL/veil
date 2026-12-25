@@ -82,6 +82,9 @@ func (d *DB) ChangeCircle(ctx context.Context, id, actor, action, target string,
 	other, lookup := role(target)
 	switch action {
 	case "add":
+		if authorizeContact(ctx, tx, actor, target, true) != nil {
+			return ErrCircleDenied
+		}
 		if own < 1 || !errors.Is(lookup, pgx.ErrNoRows) {
 			return ErrCircleDenied
 		}
