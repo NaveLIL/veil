@@ -573,7 +573,7 @@ impl RestOrigin {
 }
 
 fn identity_observed_at() -> String {
-    chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
+    veil_client::timestamps::now_millis_utc()
 }
 
 fn persist_identity_directory_with_signal(
@@ -2758,7 +2758,7 @@ struct ParsedDeviceRoster {
 struct CurrentTargetAdmissionEvidence {
     target_device_id: [u8; 16],
     binding_version: u64,
-    first_binding_created_at: chrono::DateTime<chrono::Utc>,
+    first_binding_created_at: veil_client::timestamps::Timestamp,
     roster_version: u64,
     roster_commitment: [u8; 32],
 }
@@ -4529,9 +4529,8 @@ fn current_target_admission_evidence(
     {
         return Err("current device admission evidence is not eligible".to_string());
     }
-    let first_binding_created_at = chrono::DateTime::parse_from_rfc3339(&binding.created_at)
-        .map_err(|_| "current device binding created_at is invalid".to_string())?
-        .with_timezone(&chrono::Utc);
+    let first_binding_created_at = veil_client::timestamps::parse_rfc3339(&binding.created_at)
+        .map_err(|_| "current device binding created_at is invalid".to_string())?;
     Ok(CurrentTargetAdmissionEvidence {
         target_device_id,
         binding_version: binding.version,
@@ -4570,9 +4569,8 @@ fn proves_future_only_sender_key_history(
     {
         return Ok(false);
     }
-    let message_created_at = chrono::DateTime::parse_from_rfc3339(message_created_at)
-        .map_err(|_| "message created_at is invalid for device admission comparison".to_string())?
-        .with_timezone(&chrono::Utc);
+    let message_created_at = veil_client::timestamps::parse_rfc3339(message_created_at)
+        .map_err(|_| "message created_at is invalid for device admission comparison".to_string())?;
     Ok(evidence.first_binding_created_at > message_created_at)
 }
 
@@ -8435,7 +8433,7 @@ async fn attachment_token(
         .map_err(|error| format!("invalid attachment token response: {error}"))?;
     if token.token.is_empty()
         || token.base_path != "/v1/uploads/files/"
-        || chrono::DateTime::parse_from_rfc3339(&token.expires_at).is_err()
+        || veil_client::timestamps::parse_rfc3339(&token.expires_at).is_err()
     {
         return Err("attachment token response violates the protocol".to_string());
     }
@@ -10505,13 +10503,13 @@ fn parse_push_subscription_views(
             let created_at = row
                 .get("created_at")
                 .and_then(serde_json::Value::as_str)
-                .filter(|timestamp| chrono::DateTime::parse_from_rfc3339(timestamp).is_ok())
+                .filter(|timestamp| veil_client::timestamps::parse_rfc3339(timestamp).is_ok())
                 .ok_or("push subscription creation time is invalid")?;
             let last_used = row
                 .get("last_used")
                 .and_then(serde_json::Value::as_str)
                 .map(|timestamp| {
-                    if chrono::DateTime::parse_from_rfc3339(timestamp).is_err() {
+                    if veil_client::timestamps::parse_rfc3339(timestamp).is_err() {
                         Err("push subscription last-used time is invalid")
                     } else {
                         Ok(timestamp.to_string())
@@ -10538,7 +10536,7 @@ fn parse_push_subscription_views(
                 .get("muted_until")
                 .and_then(serde_json::Value::as_str)
                 .map(|timestamp| {
-                    if chrono::DateTime::parse_from_rfc3339(timestamp).is_err() {
+                    if veil_client::timestamps::parse_rfc3339(timestamp).is_err() {
                         Err("push subscription mute time is invalid")
                     } else {
                         Ok(timestamp.to_string())
@@ -16097,11 +16095,10 @@ mod e2ee_rest_tests {
         let evidence = CurrentTargetAdmissionEvidence {
             target_device_id: [0x10; 16],
             binding_version: 1,
-            first_binding_created_at: chrono::DateTime::parse_from_rfc3339(
+            first_binding_created_at: veil_client::timestamps::parse_rfc3339(
                 "2026-07-13T19:05:17.714129Z",
             )
-            .unwrap()
-            .with_timezone(&chrono::Utc),
+            .unwrap(),
             roster_version: 2,
             roster_commitment: [0x22; 32],
         };
@@ -16255,11 +16252,10 @@ mod e2ee_rest_tests {
         let evidence = CurrentTargetAdmissionEvidence {
             target_device_id: [0x73; 16],
             binding_version: 1,
-            first_binding_created_at: chrono::DateTime::parse_from_rfc3339(
+            first_binding_created_at: veil_client::timestamps::parse_rfc3339(
                 "2026-07-13T19:05:17.714129Z",
             )
-            .unwrap()
-            .with_timezone(&chrono::Utc),
+            .unwrap(),
             roster_version: 2,
             roster_commitment: [0x74; 32],
         };

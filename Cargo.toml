@@ -11,6 +11,10 @@ members = [
     "veil-mls",
 ]
 exclude = [
+    "third_party/askama_derive-0.13.1",
+    "third_party/core-models-0.0.7",
+    "third_party/keyring-3.6.3",
+    "third_party/tauri-plugin-single-instance-2.4.3",
     "third_party/lru-0.16.4",
     "third_party/wayland-scanner-0.31.10",
 ]
@@ -24,6 +28,13 @@ homepage = "https://veil.erez.pro"
 publish = false
 
 [patch.crates-io]
+# Keep UniFFI's template API, the optional verification tooling and Tauri's
+# single-instance protocol while updating their dependencies. See third_party/DEPENDENCIES.md.
+askama_derive = { path = "third_party/askama_derive-0.13.1" }
+core-models = { path = "third_party/core-models-0.0.7" }
+keyring = { path = "third_party/keyring-3.6.3" }
+tauri-plugin-single-instance = { path = "third_party/tauri-plugin-single-instance-2.4.3" }
+
 # Tantivy 0.26 pins lru 0.16, while the upstream panic-safety fix is only
 # published in lru 0.18.2. Keep the released 0.16.4 API with upstream's exact
 # detach-before-drop fix until Tantivy accepts the maintained lru line.

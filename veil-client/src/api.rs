@@ -3988,7 +3988,7 @@ impl VeilClient {
             identity_key: view.peer_identity_key,
         };
         let db = self.db.as_ref().ok_or("database not initialized")?;
-        let verified_at = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true);
+        let verified_at = crate::timestamps::now_millis_utc();
         db.mark_account_verified_v2(&locator, &verified_at)?;
         view.proof = db
             .local_identity_verification_for_unlocked_account(

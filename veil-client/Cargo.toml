@@ -36,7 +36,7 @@ zeroize = { version = "1", features = ["derive"] }
 subtle = "2"
 sha2 = "0.10"
 base64 = "0.22"
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+time = { version = "0.3.53", features = ["formatting", "parsing", "macros"] }
 
 [dev-dependencies]
 rusqlite = { version = "0.44", features = ["bundled-sqlcipher-vendored-openssl"] }

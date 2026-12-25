@@ -1,0 +1,35 @@
+# Adapted from the crates.io manifest. See ../DEPENDENCIES.md.
+[package]
+edition = "2021"
+name = "core-models"
+version = "0.0.7"
+authors = ["Cryspen"]
+build = false
+autolib = false
+autobins = false
+autoexamples = false
+autotests = false
+autobenches = false
+description = "Models of the Rust core library"
+homepage = "https://github.com/cryspen/libcrux"
+readme = "readme.md"
+license = "Apache-2.0"
+repository = "https://github.com/cryspen/libcrux"
+
+[lib]
+name = "core_models"
+path = "src/lib.rs"
+
+[dependencies.hax-lib]
+version = "0.4.2"
+
+[dependencies.pastey]
+version = "0.2.0"
+
+[dependencies.rand]
+version = "0.10"
+
+[lints.rust.unexpected_cfgs]
+level = "warn"
+priority = 0
+check-cfg = ["cfg(hax)"]
