@@ -1,166 +1,151 @@
-# Краткая архитектура Veil
+# Как устроен Veil
 
-Veil — native-first E2EE messenger и self-hosted Veil Node. Текущая система
-находится в pre-release разработке: отдельные completion gates закрыты, но
-стабильный релиз и независимый security-аудит ещё отсутствуют.
+[English summary](#architecture-at-a-glance) · [Исходники](../README.md#где-искать-код) · [Локальный запуск](development.md) · [Решения по протоколу](adr/)
 
-## Контекст
+Проверку ключей и шифрование выполняют устройства. Узел Veil отвечает за
+регистрацию, доступ к каналам, хранение зашифрованных сообщений и доставку.
+Из этого разделения следует важное правило. Одного разрешения на сервере
+недостаточно, чтобы устройство получило новые ключи группы.
+
+## Путь личного сообщения
+
+Упрощённая схема показывает один уже установленный сеанс Direct. Получатель
+возвращается в сеть после отправки. Порядок служебных пакетов опущен.
 
 ~~~mermaid
-flowchart LR
-    subgraph Device["Пользовательское устройство"]
-        UI["Desktop: SolidJS / Tauri"]
-        Mobile["Android Direct Preview: React Native + Kotlin"]
-        FFI["Tauri commands / UniFFI"]
-        Core["Rust protocol + crypto core"]
-        Store["SQLCipher + OS key storage"]
-        Search["Tantivy index in process memory"]
-
-        UI --> FFI
-        Mobile -. "UniFFI" .-> FFI
-        FFI --> Core
-        Core --> Store
-        Core --> Search
-    end
-
-    Core <-->|"TLS/WSS, Protobuf, signed requests"| Node["Go Veil Node gateway"]
-    Node --> DB["PostgreSQL: accounts, routing state, ciphertext"]
-    Node --> Uploads["Upload volume: encrypted chunks"]
-    Node --> Push["ntfy / push: generic wake-up"]
-    Browser["Static site, Veil Link; Secure Share planned"] --> Node
+sequenceDiagram
+    participant A as Отправитель
+    participant G as Узел Veil
+    participant B as Получатель
+    A->>A: Проверка сеанса и шифрование
+    A->>G: Шифротекст и данные маршрутизации
+    G->>G: Проверка доступа и сохранение
+    G-->>A: Подтверждение приёма
+    B->>G: Запрос пропущенных сообщений
+    G-->>B: Зашифрованная история
+    B->>B: Проверка, расшифровка и сохранение
 ~~~
 
-Veil не имеет полноценного browser client. Web surfaces ограничены сайтом,
-origin-hosted invitation preview и будущим узким Secure Share Viewer; они не
-получают native account session или долговременные E2EE-ключи desktop-клиента.
-Текущий share viewer является prototype и не подключён к production gateway.
+Подтверждение от шлюза говорит о приёме сообщения сервером. Из него нельзя
+заключить, что второе устройство получило текст или что человек его прочитал.
 
-## Компоненты репозитория
+### Адрес узла и устройство
 
-| Компонент | Ответственность |
-|---|---|
-| **veil-crypto** | Identity keys, X3DH, Double Ratchet, Sender Keys, AEAD и recovery primitives |
-| **veil-store** | Origin-scoped SQLCipher state и интеграция с системным key storage |
-| **veil-client** | WebSocket/Protobuf session, queue и crypto orchestration |
-| **veil-search** | Локальный process-memory Tantivy index |
-| **veil-uploads** | Resumable encrypted upload/download primitives |
-| **veil-ffi** | UniFFI boundary для native mobile integration |
-| **veil-mls** | OpenMLS 0.9 с atomic SQLCipher checkpoint/outbox/inbox и OS rollback anchor; runtime пока выключен |
-| **veil-desktop** | SolidJS UI и Tauri/Rust application boundary |
-| **veil-mobile** | React Native shell + Kotlin/Rust Direct runtime; закрытый Android Preview |
-| **veil-server** | Go gateway, auth, messaging, Spaces/ACL, push, uploads и Veil Link |
-| **veil-proto** | Versioned wire contracts |
-| **veil-share-viewer** | Экспериментальный WASM viewer prototype; production Secure Share не подключён |
+Аккаунт определяется адресом узла, идентификатором пользователя и ключом
+идентичности. Два узла могут выдать одинаковый UUID разным людям. Поэтому
+клиент учитывает схему, имя хоста и порт при выборе ключей и базы данных.
 
-Публичный production entry point Node — единый gateway. PostgreSQL migrations
-выполняются отдельным one-shot этапом до запуска gateway; ошибка migration
-должна блокировать partial deployment.
+- **Direct v2.** [Описание сеанса](../veil-client/src/direct_v2.rs) связывает
+  результат X3DH с адресом узла, обоими аккаунтами, устройствами, версиями
+  их привязок и конкретным обменом ключами. Сообщения используют
+  [Double Ratchet](../veil-crypto/src/ratchet.rs). Клиент, закрепивший v2,
+  отклоняет переход на v1.
+- **Первое сообщение.** Устройство получателя [заранее публикует открытые
+  ключи](../veil-client/src/prekeys.rs). Поэтому отправитель может установить
+  сеанс, даже когда получатель вне сети. Отложенные сообщения могут
+  потребовать предыдущего подписанного ключа. Граница поддержки нескольких
+  устройств описана [в документации сервера](../veil-server/README.md#current-direct-multi-device-limitation).
+- **Проверка собеседника.** Имя и аватар можно поменять. Для проверки ключа
+  сравните отпечаток по независимому каналу. Отметка о проверке относится к
+  конкретному ключу на этом устройстве. Новый ключ нужно проверить заново.
 
-## Trust boundaries
+[Журнал ключей](../veil-client/src/transparency.rs) позволяет сверить включение
+записи и согласованность новой версии журнала с уже принятой. Для сравнения
+представлений журнала у разных клиентов нужны [независимые наблюдатели](operations/transparency-witness-rollout.md).
+Наличие кода наблюдателя ещё не означает, что оператор его развернул.
 
-### Устройство
+### Доставка и повторное подключение
 
-Приватные ключи, ratchet/Sender-Key state и расшифрованное долговременное
-хранилище принадлежат native Rust boundary. На Android recovery phrase
-отображается только отдельной screenshot-protected native Activity и не входит
-в React Native, clipboard, autofill, accessibility, content capture или
-системный IME. JS UI не должен становиться API чтения ключевого материала.
+Клиенты открывают один WebSocket [`/v3/events`](../veil-server/cmd/gateway/main.go)
+для команд, подтверждений и событий. [Подпись при подключении](../veil-client/src/ws_auth_v3.rs)
+учитывает адрес узла, аккаунт, устройство и намерение зарегистрироваться.
+Прежний маршрут `/ws` удалён. Устаревшая переменная `VEIL_ALLOW_LEGACY_WS_V2`
+[блокирует запуск](../veil-server/internal/config/config.go), даже если задано `false`.
 
-Отправка E2EE сообщения работает fail closed: отсутствие необходимой сессии,
-roster proof или key distribution не разрешает plaintext либо ослабленный
-fallback.
+Для [подписанных запросов REST v2](../veil-client/src/rest_auth_v2.rs)
+клиент подписывает в том числе адрес узла, метод, путь с параметрами,
+одноразовое значение и хеш тела. [Сервер](../veil-server/internal/authmw/)
+хранит сведения для защиты от повторной обработки в PostgreSQL.
+Общие примеры для обеих реализаций находятся в [transport-auth](../test-vectors/transport-auth/).
 
-### Veil Node
+## Что происходит при исключении из группы
 
-Node маршрутизирует сообщения и хранит ciphertext, но неизбежно видит
-метаданные транспорта: IP-адреса, время, размеры, account/conversation
-membership и delivery state. E2EE не скрывает эту информацию.
+1. **Доступ.** Шлюз проверяет права на изменение состава Circle или
+   текстового канала Room внутри Space. Назначение роли на сервере и
+   выдача криптографического ключа — разные операции.
+2. **Состав.** Каждая версия состава, или эпоха, ссылается на хеш предыдущей.
+   Прежняя политика задаёт, чьи подписи и в каком количестве нужны для перехода.
+   [Rust](../veil-crypto/src/membership.rs) и [Go](../veil-server/internal/membership/epoch_v1.go)
+   проверяют один [набор тестовых данных](../test-vectors/membership/v1.json).
+3. **Новые сообщения.** Контекст Sender Keys v6 включает номер и хеш эпохи.
+   После изменения состава отправители меняют ключи. Пока новая раздача
+   не завершена, отправка блокируется. Старые получатели могут хранить
+   уже прочитанную историю.
 
-Canonical HTTPS origin входит в identity аккаунта. Одинаковый user ID на двух
-Node не означает одну identity. Wildcard origin, HTTP downgrade и
-автоматическое доверие self-signed сертификату нарушают эту границу. Live
-desktop/Android transport использует exact `/v3/events`: WS v3 подписывает
-canonical origin, account, device и registration intent, а один socket несёт
-commands, ACK и events. Signed HTTP routes принимают REST v2, где transcript
-связывает origin, account, method, raw target, nonce и body hash; replay state
-хранится в PostgreSQL. Legacy `/ws` выключен по умолчанию и доступен только по
-явному аварийному operator flag без client-side downgrade. Disposable
-PostgreSQL two-Node relay/downgrade matrix теперь входит в CI; cross-client,
-physical-device и независимый audit evidence остаются blocking release gate.
+[ADR о Sender Keys v5](adr/0001-authenticated-sender-keys-v5-for-server-channels.md)
+документирует раннюю версию. В [обработчике событий](../veil-client/src/connection.rs)
+ветка для `sender_key_v5` доступна только в тестах и с функцией `test-utils`.
+Текущие решения описаны в [ADR о смене протокола](adr/0004-clean-slate-v0.3-and-open-source-crypto.md)
+и [ADR о составе групп](adr/0002-witnessed-key-transparency-and-membership-epochs.md).
 
-### Локальные данные и поиск
+## Какие данные покидают устройство
 
-Долговременные данные клиента находятся в SQLCipher. Поисковый индекс
-перестраивается из exact-origin хранилища и существует только в памяти
-процесса; lock, account switch и origin switch должны очищать его.
+| Область | На устройстве | За пределами устройства |
+| --- | --- | --- |
+| Сообщения | Клиент расшифровывает текст для отображения | Узел видит шифротекст, участников, сетевые адреса, время, размеры и состояние доставки |
+| [Вложения](../veil-client/src/attachments.rs) | Клиент шифрует [блоки файла](../veil-crypto/src/chunked_aead.rs) до загрузки | Узел хранит шифротекст, размер, ID файла, автора, время загрузки, связь с сообщением, зашифрованный ключ и nonce |
+| [Поиск по истории](../veil-search/) | Индекс Tantivy строится в памяти из SQLCipher и очищается при блокировке, смене аккаунта или узла | Строка поиска по локальной истории не отправляется на сервер |
+| [Уведомления](../veil-server/internal/push/) | Клиент получает сигнал и запрашивает события | Служба push видит доставку сигнала без имени отправителя, текста и названия беседы |
 
-Изолированный MLS foundation использует тот же SQLCipher authority: полный
-OpenMLS checkpoint, точные неподтверждённые network outputs и recoverable
-receive projection фиксируются одной транзакцией. Отдельный монотонный anchor
-в OS keychain обнаруживает откат заменяемого файла базы. При штатной работе и
-аварийном восстановлении это не добавляет пользователю ручных действий; MLS
-runtime остаётся выключенным до identity, transport и platform gates.
+Для каждого вложения клиент создаёт отдельный ключ, которым шифрует ключ
+содержимого. В [записи о вложении](../veil-server/migrations/010_message_attachments.sql)
+видны зашифрованный ключ и общий тип `application/octet-stream`.
+Чтобы открыть файл, получателю нужны данные из сообщения со сквозным
+шифрованием. Там передаются ключ для распаковки, имя и фактический тип файла.
+По идентификатору файла запись можно связать с [журналом загрузок](../veil-server/migrations/007_uploads.sql).
 
-### Attachments и push
+### Устройство и интерфейс
 
-Файл шифруется chunked AEAD до загрузки. Сервер получает encrypted chunks, а
-filename, MIME и ключ передаются внутри E2EE payload. Push содержит только
-ограниченный generic wake-up без plaintext preview; полные physical/device
-release matrices ещё входят в открытые Preview gates.
+На ПК [SolidJS вызывает команды Tauri](../veil-desktop/src-tauri/src/lib.rs).
+На Android оболочка React Native работает через Kotlin и [UniFFI](../veil-ffi/).
+Работу с закрытыми ключами и состоянием сеансов выполняет Rust.
+Фраза восстановления на Android отображается в отдельном нативном окне,
+изолированном от JavaScript. Долговременное состояние находится в
+[SQLCipher](../veil-store/), с привязкой к системному хранилищу ключей.
 
-## Crypto и access model
+После расшифровки текст доступен приложению и пользователю. Защита канала
+не устраняет риск захвата разблокированного устройства. Оператор также может
+задержать доставку или сделать узел недоступным.
 
-- Direct использует X3DH и Double Ratchet. Активный Direct v2 связывает
-  canonical origin, account identities, точные device bindings и X3DH
-  transcript в session commitment и запрещает sticky downgrade после первого
-  durable v2 состояния.
-- Circle и text Room используют membership-bound Sender Keys v6 после
-  авторизованной активации. Product runtime не принимает Sender Keys v5;
-  замороженные v5-векторы остаются только в test build для downgrade coverage.
-- Space/Room access задаётся server-side ACL, но presentation metadata не
-  участвует в crypto trust.
-- Изменение roster/access требует корректной key rotation/distribution.
-- Identity Transparency v1 проверяет Node-signed Merkle inclusion/consistency,
-  SQLCipher/desktop OS anchor и опциональный независимый witness quorum/gossip.
-  Never-pinned legacy Node остаётся доступным без transparency claim.
-  Account-v2 safety number можно независимо сравнить и явно отметить как
-  `Verified on this device`; замена identity снимает этот статус.
-- Production UniFFI не экспортирует raw ratchet, AEAD, X3DH, signing, KDF,
-  generic signature verification или caller-assembled fingerprint primitives.
-  Android получает высокоуровневые account/session операции и публикует в JS
-  только необходимую public projection.
-- MLS и calls не являются включёнными пользовательскими функциями Preview.
+### Границы Preview
 
-Точные решения следует сверять с
-[ADR-0001](adr/0001-authenticated-sender-keys-v5-for-server-channels.md)
-и [review gates](README.md#reviews-и-completion-gates).
+- **Регистрация и приглашения.** Node Access Pass разрешает создать аккаунт
+  на конкретном узле. Veil Link приглашает в Space. Приглашение не подтверждает
+  личность собеседника.
+- **Платформы.** Настольный клиент и Android развиваются в разном темпе.
+  [План проверок Android](reviews/android-direct-preview-physical-test-plan.md)
+  отделяет тесты на реальных устройствах от автоматических проверок.
+- **Эксперименты.** [OpenMLS](../veil-mls/) и [просмотр файлов в браузере](../veil-share-viewer/)
+  существуют в отдельных модулях. В обычном клиенте Preview обмен сообщениями
+  не использует MLS. Полноценного браузерного клиента и звонков нет.
+- **Эксплуатация.** [Инструкция оператора](../deploy/README.md) описывает
+  резервное копирование, миграции, развёртывание и проверку готовности.
+  [План работ](../INTEGRATION_ROADMAP.md) указывает, какие проверки ещё предстоят.
 
-## Build, release и deployment
+## Architecture at a glance
 
-Rust, Go и desktop jobs проверяются раздельно в GitHub Actions. Публичные
-desktop artifacts должны происходить из одного versioned tag, пройти общий
-quality gate и публиковаться вместе с checksums и точным corresponding source.
-Сайт показывает только установленный release manifest.
+Devices handle keys, encryption and decryption. The Go gateway checks access,
+stores ciphertext and routes events over `/v3/events`. A gateway acknowledgement
+says nothing about whether the recipient has read the message. The operator can
+observe network addresses, membership, timing and sizes, and can delay delivery.
 
-Production deployment использует immutable container reference, PostgreSQL,
-one-shot migrations, upload volume, optional push service и внешний TLS
-reverse proxy. Конкретная схема и rollback gate описаны в
-[deploy/README.md](../deploy/README.md).
+[Direct v2](../veil-client/src/direct_v2.rs) binds a session to the node origin,
+accounts, devices and X3DH exchange. For groups, the previous membership policy
+authorizes its successor. Clients rotate sender keys on membership changes.
+Previously delivered messages can remain on former members' devices.
 
-## Текущие ограничения
-
-- нет stable release и обещанной обратной совместимости;
-- нет независимого криптографического/security-аудита;
-- Android Direct runtime, atomic vault, native recovery, process-local typed
-  terminal failure snapshot и host-tested durable non-secret setup journal/
-  reconciler реализованы, но A04/A05 и cross-client/airplane physical
-  matrix, connected recovery/capture instrumentation, app-wide public failure
-  codes и standalone signing ещё не закрыты; `PublicFailureCodeV1` покрывает
-  Android identity setup/secure runtime gate и host-tested Direct send/delivery
-  action split, но Direct-session-specific outcome, desktop/Go consumers и
-  cross-client conformance открыты; calls и MLS runtime не включены;
-- независимое развёртывание witness-сервисов, Android OS-backed rollback anchor
-  и внешний криптографический аудит остаются release gates;
-- attachment, multi-device и platform signing matrices требуют дальнейшего
-  release evidence;
-- доступность публичного Preview не является SLA.
+SQLCipher holds local state. Search runs in memory. The UI sees decrypted
+content for display, so endpoint security matters. The normal client rejects
+legacy group events. MLS and the guest viewer remain experimental. See the
+[server guide](../veil-server/README.md), [protocol decisions](adr/) and
+[security policy](../SECURITY.md#english) for details.

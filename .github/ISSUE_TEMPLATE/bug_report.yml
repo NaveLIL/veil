@@ -1,26 +1,27 @@
 name: "Bug report / Сообщить об ошибке"
-description: "Воспроизводимая проблема в текущем Veil Preview, без чувствительных данных"
-title: "[Bug]: "
+description: "Воспроизводимый сбой на тестовых данных / Reproducible issue with test data"
+title: "[Bug] "
 labels:
   - "bug"
 body:
   - type: markdown
     attributes:
       value: |
-        Veil находится в pre-release разработке и ещё не проходил независимый security-аудит.
-        Не публикуйте уязвимости, recovery phrase, ключи, токены, реальные сообщения или production-данные.
-        Уязвимость сообщите приватно по SECURITY.md через security@erez.pro.
+        Это публичная форма. Используйте тестовые данные. Не публикуйте ключи, токены и переписку.
+        This form is public. Use test data only. Keep keys, tokens and conversations private.
+
+        **[Сообщить об уязвимости приватно / Report a vulnerability privately](https://github.com/NaveLIL/veil/security/advisories/new)**
 
   - type: checkboxes
     id: preflight
     attributes:
       label: "Предварительная проверка / Preflight"
       options:
-        - label: "Я проверил открытые Issues и не нашёл такого же сообщения."
+        - label: "Проверил открытые задачи / I checked for duplicates."
           required: true
-        - label: "Это обычная ошибка, а не нераскрытая уязвимость."
+        - label: "В отчёте нет сведений о нераскрытой уязвимости / No undisclosed vulnerability is described."
           required: true
-        - label: "В форме нет секретов, персональных данных или приватного содержимого."
+        - label: "Удалил секреты и личные данные / I removed secrets and personal data."
           required: true
 
   - type: dropdown
@@ -30,7 +31,7 @@ body:
       options:
         - "Desktop client"
         - "Veil Node / Go server"
-        - "Mobile foundation"
+        - "Android"
         - "Protocol / cryptography"
         - "Storage / search / uploads"
         - "Website / releases / deployment"
@@ -42,9 +43,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: "Версия и commit / Version and commit"
-      description: "Укажите Preview-версию и полный или короткий Git SHA."
-      placeholder: "v0.1.0-preview, abcdef0"
+      label: "Версия или коммит / Version or commit"
+      description: "Укажите версии клиента и узла, если известны. Include client and node versions if available."
     validations:
       required: true
 
@@ -52,8 +52,8 @@ body:
     id: environment
     attributes:
       label: "Окружение / Environment"
-      description: "ОС, архитектура, способ установки, self-hosted Node и релевантные версии инструментов."
-      placeholder: "Windows 11 x64; official Preview installer; Node at a synthetic test origin"
+      description: "ОС, архитектура, способ установки и тип узла. OS, architecture, install method and node type."
+      placeholder: "Windows 11 x64, MSI, local node"
     validations:
       required: true
 
@@ -61,11 +61,11 @@ body:
     id: reproduction
     attributes:
       label: "Шаги воспроизведения / Reproduction"
-      description: "Минимальная последовательность на тестовых данных."
+      description: "Для ошибок доставки укажите порядок событий и состояние сети. Include event order and network state."
       placeholder: |
-        1. Запустить...
-        2. Открыть...
-        3. Выполнить...
+        1. Отключить сеть на устройстве A.
+        2. Отправить одно сообщение для B.
+        3. Вернуть сеть и проверить оба устройства.
     validations:
       required: true
 
@@ -87,7 +87,7 @@ body:
     id: logs
     attributes:
       label: "Очищенные логи / Sanitized logs"
-      description: "Оставьте пустым, если нельзя безопасно очистить. Не прикладывайте полный дамп."
+      description: "Только очищенный фрагмент. Если сомневаетесь, пропустите. Redacted excerpt only. Skip if unsure."
       render: "shell"
 
   - type: dropdown
