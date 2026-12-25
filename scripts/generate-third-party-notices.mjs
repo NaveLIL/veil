@@ -235,16 +235,27 @@ function collectCargoComponents(repositoryRoot) {
   }
 
   const components = new Map();
+  const vendoredIds = new Set();
   for (const entry of report.crates || []) {
     const item = entry.package;
-    if (!item?.source) continue;
+    if (!item) continue;
+    // Cargo reports both workspace members and patched upstream crates as
+    // path packages. Preserve the bundled upstream license files for patches.
+    const vendored = !item.source &&
+      join(repositoryRoot, "third_party", `${item.name}-${item.version}`);
+    if (vendored && !existsSync(join(vendored, "Cargo.toml"))) continue;
+    const files = vendored ? findNoticeFiles(vendored) : [];
+    if (vendored && !files.length) {
+      throw new Error(`Missing vendored license for Cargo:${item.name}@${item.version}`);
+    }
+    if (vendored) vendoredIds.add(item.id);
     components.set(item.id, {
       ecosystem: "Cargo",
       name: item.name,
       version: item.version,
       license: entry.license || item.license || "(not declared)",
-      source: item.repository || item.homepage || item.source,
-      files: [],
+      source: item.repository || item.homepage || item.source || `https://crates.io/crates/${item.name}`,
+      files,
     });
   }
 
@@ -254,7 +265,7 @@ function collectCargoComponents(repositoryRoot) {
     }
     for (const use of license.used_by || []) {
       const component = components.get(use.crate?.id);
-      if (!component) continue;
+      if (!component || vendoredIds.has(use.crate.id)) continue;
       component.files.push({
         name: license.source_path ? basename(license.source_path) : `SPDX-${license.id}.txt`,
         text: normalizeText(license.text),
